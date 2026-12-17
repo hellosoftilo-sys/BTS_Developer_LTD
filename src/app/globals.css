@@ -109,3 +109,13 @@ html {
 .dark .scrollbar-thin:hover::-webkit-scrollbar-thumb {
   background-color: rgba(100, 116, 139, 0.5);
 }
+
+/* Hide scrollbars for horizontal snap-scroll galleries */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

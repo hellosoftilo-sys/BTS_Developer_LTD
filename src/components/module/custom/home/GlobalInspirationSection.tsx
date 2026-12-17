@@ -1,192 +1,265 @@
 "use client";
 
-import React, { useState } from "react";
-import { Compass, Globe2, Sparkles } from "lucide-react";
+import React, { useRef, useState } from "react";
 import { useLanguage } from "@/src/context/LanguageContext";
 import Reveal from "@/src/components/module/custom/common/Reveal";
+import FallbackImage from "@/src/components/module/custom/common/FallbackImage";
 
 export default function GlobalInspirationSection() {
   const { t } = useLanguage();
-  const [selectedId, setSelectedId] = useState<string>("burj-khalifa");
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [mobileActiveIndex, setMobileActiveIndex] = useState<number>(0);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const items = t.inspirations.items;
-  const activeItem = items.find((item) => item.id === selectedId) ?? items[0];
+  const totalLabel = String(items.length).padStart(2, "0");
+
+  const handleMobileScroll = () => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const containerCenter = container.scrollLeft + container.clientWidth / 2;
+    let closestIndex = 0;
+    let minDistance = Infinity;
+
+    cardRefs.current.forEach((card, index) => {
+      if (!card) return;
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const distance = Math.abs(containerCenter - cardCenter);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    if (closestIndex !== mobileActiveIndex) {
+      setMobileActiveIndex(closestIndex);
+    }
+  };
+
+  const scrollToCard = (index: number) => {
+    const card = cardRefs.current[index];
+    if (!card) return;
+    setMobileActiveIndex(index);
+    card.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  };
 
   return (
     <section
       id="inspirations"
-      className="relative z-25 w-full overflow-hidden bg-[#0A1628] px-5 py-28 text-white sm:px-8 lg:px-12"
+      className="relative z-25 w-full overflow-hidden bg-[#081426] px-5 py-24 text-white sm:px-8 sm:py-28 lg:px-12 lg:py-32"
     >
-      {/* Subtle Architectural Grid & Brand Glow */}
+      {/* Subtle Ambient Architectural Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-        }}
+        className="pointer-events-none absolute -top-48 right-0 h-96 w-96 rounded-full bg-[#0F2442]/70 blur-[140px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 right-0 h-96 w-96 rounded-full bg-[#1D4ED8]/20 blur-[120px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 left-0 h-80 w-80 rounded-full bg-[#C81E2B]/15 blur-[120px]"
+        className="pointer-events-none absolute -bottom-40 left-0 h-80 w-80 rounded-full bg-[#C81E2B]/10 blur-[140px]"
       />
 
       <div className="relative mx-auto max-w-7xl">
-        {/* Section Header */}
+        {/* Minimal Luxury Section Header */}
         <Reveal>
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-3xl">
-              <div className="mb-3 flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[#C81E2B]" />
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-blue-300">
-                  {t.inspirations.eyebrow}
-                </span>
-              </div>
-              <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
-                {t.inspirations.heading}
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-                {t.inspirations.sub}
-              </p>
+          <div className="mb-12 max-w-3xl lg:mb-16">
+            <div className="mb-3 flex items-center gap-2.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C81E2B]" />
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-slate-300">
+                {t.inspirations.eyebrow}
+              </span>
             </div>
-
-            <div className="inline-flex items-center gap-2 self-start rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-300 backdrop-blur-md lg:self-auto">
-              <Globe2 className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
-              <span>{t.inspirations.selectHint}</span>
-            </div>
+            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
+              {t.inspirations.heading}
+            </h2>
           </div>
         </Reveal>
 
-        {/* Interactive Editorial Spotlight + 5-Icon Bento Selector */}
-        <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left: Featured Landmark Spotlight & Architectural Takeaway */}
-          <Reveal className="lg:col-span-7">
-            <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0F2442]/75 shadow-2xl backdrop-blur-md">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A1628]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  key={activeItem.id}
-                  src={activeItem.image}
-                  alt={`${activeItem.name} — ${activeItem.city}`}
-                  onError={(e) => {
-                    const img = e.currentTarget;
-                    if (!img.dataset.fallbackApplied) {
-                      img.dataset.fallbackApplied = "1";
-                      img.src = "/finale-cityscape.jpg";
-                    }
-                  }}
-                  className="h-full w-full object-cover transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A1628] via-[#0A1628]/35 to-transparent" />
+        {/* Desktop Experience: Interactive Expanding Accordion Gallery */}
+        <Reveal>
+          <div className="hidden h-[560px] w-full gap-3 lg:flex xl:h-[620px]">
+            {items.map((item, index) => {
+              const isActive = index === activeIndex;
+              const indexNumber = String(index + 1).padStart(2, "0");
 
-                {/* Top Badge */}
-                <div className="absolute top-5 left-5 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-white/20 bg-[#0A1628]/75 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
-                    {activeItem.city}
-                  </span>
-                  <span className="rounded-full bg-[#1D4ED8] px-3.5 py-1 font-mono text-[11px] font-semibold text-white">
-                    {activeItem.heightOrTag}
-                  </span>
-                </div>
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveIndex(index)}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onFocus={() => setActiveIndex(index)}
+                  aria-pressed={isActive}
+                  aria-label={`${item.name} — ${item.city}`}
+                  className={`group relative h-full overflow-hidden rounded-2xl bg-[#0F2442] text-left transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                    isActive
+                      ? "flex-[4] border border-white/25"
+                      : "flex-[1] cursor-pointer border border-white/10 brightness-75 hover:brightness-95"
+                  }`}
+                >
+                  <FallbackImage
+                    src={item.image}
+                    fallbackSrc="/finale-cityscape.jpg"
+                    alt={`${item.name} — ${item.city}`}
+                    fill
+                    sizes={isActive ? "(min-width: 1280px) 60vw, 55vw" : "18vw"}
+                    quality={95}
+                    className={`object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive ? "scale-100" : "scale-105 group-hover:scale-100"
+                    }`}
+                  />
 
-                {/* Bottom Title Overlay */}
-                <div className="absolute right-6 bottom-5 left-6">
-                  <h3 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                    {activeItem.name}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-200">
-                    {activeItem.inspiration}
-                  </p>
-                </div>
-              </div>
+                  {/* Bottom Dark Gradient Overlay */}
+                  <div
+                    aria-hidden="true"
+                    className={`absolute inset-0 transition-opacity duration-500 ${
+                      isActive
+                        ? "bg-gradient-to-t from-[#081426]/90 via-[#081426]/20 to-transparent"
+                        : "bg-gradient-to-t from-[#081426]/85 via-[#081426]/30 to-[#081426]/40"
+                    }`}
+                  />
 
-              {/* Architectural Takeaway Panel */}
-              <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-[#C81E2B] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white">
-                      <Sparkles className="h-3 w-3" aria-hidden="true" />
-                      <span>{t.inspirations.takeawayLabel}</span>
+                  {/* Subtle Crimson Top Accent Line on Active Panel */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-0 right-0 left-0 h-[2px] bg-[#C81E2B] transition-opacity duration-500 ${
+                      isActive ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+
+                  {/* Top Index Number */}
+                  <div className="absolute top-6 left-6 z-10 flex items-center gap-2">
+                    <span
+                      className={`font-mono text-xs font-medium tracking-[0.2em] transition-colors duration-300 ${
+                        isActive ? "text-white/90" : "text-white/60"
+                      }`}
+                    >
+                      {indexNumber}
                     </span>
-                    <span className="rounded-md border border-blue-400/25 bg-[#1D4ED8]/20 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-200">
-                      {activeItem.engineeringTag}
-                    </span>
+                    {isActive && (
+                      <span className="h-px w-6 bg-[#C81E2B]" aria-hidden="true" />
+                    )}
                   </div>
 
-                  <h4 className="mt-3 text-xl font-semibold text-white sm:text-2xl">
-                    {activeItem.takeawayTitle}
-                  </h4>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">
-                    {activeItem.takeawayDesc}
-                  </p>
-                </div>
-
-                <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs font-medium text-slate-400">
-                  <Compass className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
-                  <span>BTS Developer&apos;s LTD &middot; Zenki Developer Limited Group</span>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Right: 5 Interactive Global Icons Stack */}
-          <div className="flex flex-col gap-3.5 lg:col-span-5">
-            {items.map((item, index) => {
-              const isSelected = item.id === activeItem.id;
-              return (
-                <Reveal key={item.id} delayMs={index * 50}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(item.id)}
-                    aria-pressed={isSelected}
-                    className={`group flex w-full items-center gap-4 rounded-2xl border p-3.5 text-left transition-all duration-300 ${
-                      isSelected
-                        ? "border-[#C81E2B] bg-[#0F2442] shadow-lg ring-1 ring-[#C81E2B]/50"
-                        : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]"
+                  {/* Active Panel Bottom-Left Content */}
+                  <div
+                    className={`absolute right-8 bottom-8 left-8 z-10 transition-all duration-500 ${
+                      isActive
+                        ? "translate-y-0 opacity-100 delay-150"
+                        : "pointer-events-none translate-y-3 opacity-0"
                     }`}
                   >
-                    <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-[#0A1628]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        loading="lazy"
-                        onError={(e) => {
-                          const img = e.currentTarget;
-                          if (!img.dataset.fallbackApplied) {
-                            img.dataset.fallbackApplied = "1";
-                            img.src = "/finale-cityscape.jpg";
-                          }
-                        }}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                    <div className="mb-2.5 flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]" />
+                      <span className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-slate-200">
+                        {item.city}
+                      </span>
                     </div>
+                    <h3 className="text-3xl font-semibold tracking-tight text-white">
+                      {item.name}
+                    </h3>
+                  </div>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-blue-300">
-                          {item.city}
-                        </span>
-                        <span
-                          className={`h-2 w-2 rounded-full transition-colors ${
-                            isSelected ? "bg-[#C81E2B]" : "bg-white/20"
-                          }`}
-                        />
-                      </div>
-                      <h3 className="mt-1 truncate text-base font-semibold text-white">
-                        {item.name}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-300">
-                        {item.inspiration}
-                      </p>
+                  {/* Inactive Panel Minimal Vertical Editorial Title */}
+                  <div
+                    aria-hidden={isActive}
+                    className={`absolute right-0 bottom-7 left-0 z-10 flex justify-center transition-all duration-300 ${
+                      isActive
+                        ? "pointer-events-none translate-y-2 opacity-0"
+                        : "translate-y-0 opacity-100"
+                    }`}
+                  >
+                    <span className="max-h-[280px] truncate text-sm font-medium tracking-wide text-white/85 [writing-mode:vertical-rl] rotate-180">
+                      {item.name}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        {/* Mobile & Tablet Experience: Cinematic Snap-Scroll Story Cards */}
+        <div className="flex flex-col lg:hidden">
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleMobileScroll}
+            className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8"
+          >
+            {items.map((item, index) => {
+              const indexNumber = String(index + 1).padStart(2, "0");
+
+              return (
+                <div
+                  key={item.id}
+                  ref={(el) => {
+                    cardRefs.current[index] = el;
+                  }}
+                  className="relative h-[440px] min-w-[82vw] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/15 bg-[#0F2442] sm:min-w-[60vw]"
+                >
+                  <FallbackImage
+                    src={item.image}
+                    fallbackSrc="/finale-cityscape.jpg"
+                    alt={`${item.name} — ${item.city}`}
+                    fill
+                    sizes="(max-width: 640px) 82vw, 60vw"
+                    quality={95}
+                    className="object-cover"
+                  />
+
+                  {/* Clean Bottom Gradient Overlay */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#081426]/90 via-[#081426]/25 to-transparent"
+                  />
+
+                  {/* Bottom-Left Index, City Label & Crisp Title */}
+                  <div className="absolute right-6 bottom-6 left-6 z-10">
+                    <div className="mb-3 font-mono text-[11px] font-medium tracking-[0.22em] text-white/75">
+                      {indexNumber} / {totalLabel}
                     </div>
-                  </button>
-                </Reveal>
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]" />
+                      <span className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-slate-200">
+                        {item.city}
+                      </span>
+                    </div>
+                    <h3 className="text-2xl font-semibold tracking-tight text-white">
+                      {item.name}
+                    </h3>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Minimal Progress Indicator Dots */}
+          <div
+            className="mt-4 flex items-center justify-center gap-2"
+            role="tablist"
+            aria-label={t.inspirations.heading}
+          >
+            {items.map((item, index) => {
+              const isActive = index === mobileActiveIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToCard(index)}
+                  aria-label={`${item.name} (${index + 1}/${items.length})`}
+                  aria-selected={isActive}
+                  role="tab"
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    isActive
+                      ? "w-7 bg-[#C81E2B]"
+                      : "w-1.5 bg-white/25 hover:bg-white/45"
+                  }`}
+                />
               );
             })}
           </div>
