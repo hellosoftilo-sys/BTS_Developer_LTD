@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import * as THREE from 'three';
 import { useLanguage } from '@/src/context/LanguageContext';
 
@@ -3220,7 +3221,7 @@ export default function Hero() {
       {/* 1. Opening Full-Bleed Architectural Hero (Buttonless Scroll Transition) */}
       <div
         aria-hidden={introDismissed}
-        className={`fixed inset-0 z-30 flex flex-col justify-end pt-16 ${
+        className={`fixed inset-0 z-30 flex flex-col justify-end bg-[#0F2442] pt-16 ${
           introDismissed ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
         style={{
@@ -3228,24 +3229,28 @@ export default function Hero() {
         }}
       >
         {/* Full-Bleed Architectural Tower Photograph (gently scales 1 -> 1.06 on scroll) */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0A1628]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+        <div className="pointer-events-none absolute inset-x-0 top-0 min-h-[75vh] overflow-hidden bg-[#0F2442] sm:min-h-[82vh] md:inset-0 md:min-h-[90vh]">
+          {/* Dedicated mobile portrait image (/images/hero-mobile.jpg) can be added here with block md:hidden if created later */}
+          <Image
             src="/flagship-tower.jpg"
             alt="BTS Developer's LTD Flagship Architectural Tower"
-            className="h-full w-full object-cover"
+            fill
+            preload
+            quality={95}
+            sizes="100vw"
+            className="object-cover object-[50%_25%] md:object-center"
             style={{
               transform: `scale(${1 + introProgress * 0.06})`,
               transformOrigin: 'center center',
             }}
           />
-          {/* Rich Deep-Navy Scrim Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1628]/90 via-[#0F2442]/55 to-[#0A1628]/40" />
+          {/* Smooth Cinematic Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0F2442]/65 via-[#0F2442]/45 to-[#0F2442]/85 md:from-[#0F2442]/55 md:via-[#0F2442]/35 md:to-[#0F2442]/75" />
         </div>
 
         {/* Minimal Typography Anchored Bottom-Left + Bottom Hairline Scroll Cue */}
         <div
-          className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 md:pb-12"
+          className="relative z-10 mx-auto w-full max-w-7xl px-5 py-16 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-12 md:pb-12"
           style={{
             transform: `translate3d(0, -${introProgress * 28}px, 0)`,
           }}
@@ -3260,7 +3265,7 @@ export default function Hero() {
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-3xl font-light leading-[1.1] tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-6xl">
+            <h1 className="text-3xl font-light leading-[1.1] tracking-tight text-[#F8FAFC] sm:text-4xl md:text-6xl">
               {t.hero.headline}
             </h1>
 

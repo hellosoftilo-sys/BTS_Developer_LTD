@@ -15,6 +15,7 @@ import type {
   PropertyStatusKey,
 } from "@/src/data/translations";
 import Reveal from "@/src/components/module/custom/common/Reveal";
+import Image from "next/image";
 
 type FilterTab = "all" | PropertyCategory;
 
@@ -96,11 +97,10 @@ export default function PropertiesSection() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveFilter(tab.key)}
-                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-all ${
-                    isActive
+                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-all ${isActive
                       ? "bg-[#0F2442] text-white shadow-sm"
                       : "border border-[#0F2442]/20 bg-[#F8FAFC] text-[#0F2442] hover:border-[#C81E2B] hover:text-[#C81E2B]"
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -117,9 +117,10 @@ export default function PropertiesSection() {
                 {/* Architectural Photo */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F2442]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={item.image}
                     alt={item.title}
+                    fill
                     loading="lazy"
                     onError={(e) => {
                       const img = e.currentTarget;
@@ -134,9 +135,8 @@ export default function PropertiesSection() {
 
                   {/* Status Pill */}
                   <span
-                    className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold tracking-wide shadow-sm ${
-                      STATUS_BADGE_STYLES[item.status]
-                    }`}
+                    className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold tracking-wide shadow-sm ${STATUS_BADGE_STYLES[item.status]
+                      }`}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-white" />
                     {t.properties.status[item.status]}
