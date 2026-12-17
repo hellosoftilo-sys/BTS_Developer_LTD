@@ -300,7 +300,7 @@ export default function Hero() {
     renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x08090c, 0.0082);
+    scene.fog = new THREE.FogExp2(0xf8fafc, 0.0068);
 
     const camera = new THREE.PerspectiveCamera(
       44,
@@ -309,8 +309,8 @@ export default function Hero() {
       260
     );
 
-    // Lighting Rig
-    scene.add(new THREE.HemisphereLight(0xc2cedd, 0x1a1714, 0.65));
+    // Lighting Rig (bright architectural daylight)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05));
 
     const keyLight = new THREE.DirectionalLight(0xffe2ba, 1.18);
     keyLight.position.set(32, 54, 34);
@@ -358,24 +358,24 @@ export default function Hero() {
 
     const plaza = new THREE.Mesh(
       new THREE.BoxGeometry(52, 0.5, 52),
-      new THREE.MeshStandardMaterial({ color: 0x111419, roughness: 0.88 })
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
     );
     plaza.position.y = -0.25;
     plaza.receiveShadow = true;
     towerGroup.add(plaza);
 
-    const grid = new THREE.GridHelper(130, 52, 0x3b3428, 0x181c24);
+    const grid = new THREE.GridHelper(130, 52, 0x94a3b8, 0xe2e8f0);
     grid.position.y = 0.02;
     towerGroup.add(grid);
 
     const pool = new THREE.Mesh(
       new THREE.PlaneGeometry(18, 6),
       new THREE.MeshPhysicalMaterial({
-        color: 0x1b3a4a,
+        color: 0x3b82f6,
         roughness: 0.12,
-        metalness: 0.6,
+        metalness: 0.35,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.72,
       })
     );
     pool.rotation.x = -Math.PI / 2;
@@ -383,9 +383,9 @@ export default function Hero() {
     towerGroup.add(pool);
 
     const skyMat = new THREE.MeshStandardMaterial({
-      color: 0x12151d,
-      roughness: 0.9,
-      metalness: 0.1,
+      color: 0xcbd5e1,
+      roughness: 0.85,
+      metalness: 0.08,
     });
     [
       [-28, -22, 9, 20, 9],
@@ -1031,13 +1031,13 @@ export default function Hero() {
   }, []);
 
   return (
-    <div id="showcase" className="relative w-full bg-[#060b1d] text-[#f3f0ea]">
+    <div id="showcase" className="relative w-full bg-white text-[#0B1648]">
       {/* Fixed 3D Stage (stays locked even after the 45s film ends) */}
       <div
         className="fixed inset-0 z-0 h-screen w-screen overflow-hidden"
         style={{
           background:
-            'radial-gradient(ellipse 75% 55% at 50% 45%, rgba(29, 78, 216, 0.14), transparent 70%), #060b1d',
+            'radial-gradient(ellipse 80% 60% at 50% 42%, rgba(29, 78, 216, 0.08), rgba(248, 250, 252, 0.95) 70%), #ffffff',
         }}
         aria-hidden="true"
       >
@@ -1046,10 +1046,10 @@ export default function Hero() {
 
       {/* Floating Film Controls Bar (positioned below the sticky public Navbar) */}
       <div className="pointer-events-none fixed left-0 right-0 top-20 z-30 flex items-center justify-between px-6 py-2 md:px-10">
-        <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-white/15 bg-[#0b1648]/75 px-3.5 py-1.5 backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-[#ef4444] shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white">
-            <span className="text-[#ef4444]">BTS</span> Developer&apos;s LTD
+        <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1.5 shadow-sm backdrop-blur-md">
+          <span className="h-2 w-2 rounded-full bg-[#B91C1C]" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B1648]">
+            <span className="text-[#B91C1C]">BTS</span> Developer&apos;s LTD
           </span>
         </div>
 
@@ -1058,10 +1058,10 @@ export default function Hero() {
             type="button"
             onClick={handleToggleSound}
             title="Toggle Web Audio soundscape"
-            className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
+            className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] shadow-sm backdrop-blur-md transition-all ${
               soundOn
-                ? 'border-blue-400/70 bg-blue-600/25 text-blue-100'
-                : 'border-white/15 bg-[#0b1648]/75 text-white/75 hover:border-blue-400/60 hover:text-white'
+                ? 'border-[#1D4ED8] bg-[#1D4ED8]/10 text-[#1D4ED8]'
+                : 'border-slate-200 bg-white/90 text-slate-700 hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
             }`}
           >
             {soundOn ? 'Sound: ON' : 'Sound: OFF'}
@@ -1070,7 +1070,7 @@ export default function Hero() {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white shadow-[0_8px_24px_-8px_rgba(29,78,216,0.75)] transition-transform hover:-translate-y-0.5"
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white shadow-md transition-transform hover:-translate-y-0.5"
           >
             {isPlaying ? '❚❚ Pause Film' : progressPct >= 99 ? '▶ Replay 45s Film' : '▶ Play 45s Film'}
           </button>
@@ -1078,7 +1078,7 @@ export default function Hero() {
           <button
             type="button"
             onClick={handleReset}
-            className="pointer-events-auto hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#0b1648]/75 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/75 transition-all hover:border-[#ef4444]/60 hover:text-white sm:inline-flex"
+            className="pointer-events-auto hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-700 shadow-sm backdrop-blur-md transition-all hover:border-[#B91C1C] hover:text-[#B91C1C] sm:inline-flex"
           >
             ↺ Reset
           </button>
@@ -1093,27 +1093,25 @@ export default function Hero() {
         {/* Phase Narrative Card */}
         <div className="pointer-events-none absolute bottom-24 left-5 max-w-md md:bottom-28 md:left-10">
           <div
-            className="rounded-2xl border border-white/15 px-4 py-3.5"
+            className="rounded-2xl border border-slate-200/90 bg-white/88 px-4 py-3.5 shadow-lg"
             style={{
-              background:
-                'linear-gradient(135deg, rgba(11, 22, 72, 0.85), rgba(6, 11, 29, 0.7))',
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
             }}
           >
             <div className="mb-2 flex items-center gap-3">
-              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#ef4444]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B91C1C]">
                 {beat.num}
               </span>
-              <span className="h-px w-7 bg-blue-400/50" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-blue-200/80">
+              <span className="h-px w-7 bg-[#1D4ED8]/40" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1D4ED8]">
                 {beat.tag}
               </span>
             </div>
-            <h1 className="mb-1.5 text-2xl font-light leading-[1.1] tracking-tight text-white sm:text-3xl">
+            <h1 className="mb-1.5 text-2xl font-semibold leading-[1.1] tracking-tight text-[#0B1648] sm:text-3xl">
               {beat.title}
             </h1>
-            <p className="text-xs font-light leading-relaxed text-slate-200/85 sm:text-sm">
+            <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
               {beat.desc}
             </p>
           </div>
@@ -1122,20 +1120,20 @@ export default function Hero() {
         {/* Timeline Scrubber */}
         <div className="pointer-events-auto absolute bottom-5 left-5 right-5 md:bottom-7 md:left-10 md:right-10">
           <div
-            className="rounded-2xl border border-white/15 bg-[#0b1648]/75 px-4 py-3 md:px-6 md:py-3.5"
+            className="rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 shadow-lg md:px-6 md:py-3.5"
             style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
           >
             <div className="mb-2 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs tracking-[0.14em] text-blue-200">
+                <span className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0B1648]">
                   {displayTime} / 00:45
                 </span>
-                <span className="hidden text-white/25 sm:inline">|</span>
-                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-white/70 sm:inline">
+                <span className="hidden text-slate-300 sm:inline">|</span>
+                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 sm:inline">
                   {beat.title}
                 </span>
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#ef4444]">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B91C1C]">
                 {progressPct}%
               </div>
             </div>
@@ -1143,14 +1141,14 @@ export default function Hero() {
             <div
               ref={timelineTrackRef}
               onClick={handleScrub}
-              className="relative h-[5px] cursor-pointer rounded-full bg-white/15"
+              className="relative h-[5px] cursor-pointer rounded-full bg-slate-200"
             >
               <div
-                className="absolute bottom-0 left-0 top-0 rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#3B82F6] to-[#ef4444]"
+                className="absolute bottom-0 left-0 top-0 rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#B91C1C]"
                 style={{ width: `${progressPct}%` }}
               />
               <div
-                className="pointer-events-none absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_rgba(59,130,246,0.9)]"
+                className="pointer-events-none absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#1D4ED8] bg-white shadow-sm"
                 style={{ left: `${progressPct}%` }}
               />
             </div>

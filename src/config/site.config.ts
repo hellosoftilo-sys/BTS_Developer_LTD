@@ -74,9 +74,9 @@ export const siteConfig: ISiteConfig = {
     secondaryColor: "#0B1648",
     accentColor: "#B91C1C",
 
-    // Color Mode Governance
+    // Color Mode Governance (locked to white/light mode)
     defaultMode: "light",
-    allowModeToggle: true,
+    allowModeToggle: false,
   },
 
   // ── Feature Flags (application mode switch) ───────────────────────────────
