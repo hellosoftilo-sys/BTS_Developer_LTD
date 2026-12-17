@@ -27,14 +27,16 @@ const STATUS_BADGE_STYLES: Record<PropertyStatusKey, string> = {
 };
 
 export default function PropertiesSection() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
+  const isBn = lang === "bn";
 
   const items = t.properties.items;
-  const filteredItems =
+  const filteredItems = (
     activeFilter === "all"
       ? items
-      : items.filter((item) => item.category === activeFilter);
+      : items.filter((item) => item.category === activeFilter)
+  ).slice(0, 3);
 
   const handleReplay = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -209,6 +211,22 @@ export default function PropertiesSection() {
             </Reveal>
           ))}
         </div>
+
+        {/* Centered View All Properties CTA */}
+        <Reveal delayMs={120}>
+          <div className="mt-12 flex justify-center">
+            <Link
+              href="/properties"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-[#C81E2B] px-8 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#9F1220] hover:shadow-md hover:shadow-[#C81E2B]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]/40"
+            >
+              <span>{isBn ? "সকল প্রপার্টি দেখুন" : "View All Properties"}</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

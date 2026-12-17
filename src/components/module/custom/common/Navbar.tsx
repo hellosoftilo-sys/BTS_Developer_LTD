@@ -26,7 +26,7 @@ export default function Navbar() {
     }, []);
 
     const navLinks = [
-        { label: t.nav.residences, href: "/#residences", isRoute: false },
+        { label: t.nav.residences, href: "/properties", isRoute: true },
         { label: t.nav.inspirations, href: "/#inspirations", isRoute: false },
         { label: t.nav.about, href: "/about", isRoute: true },
         { label: t.nav.contact, href: "/#contact", isRoute: false },

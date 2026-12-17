@@ -83,12 +83,12 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <a
-                  href="/#residences"
+                <Link
+                  href="/properties"
                   className="text-slate-600 transition-colors hover:text-[#C81E2B]"
                 >
                   {t.nav.residences}
-                </a>
+                </Link>
               </li>
               <li>
                 <a
