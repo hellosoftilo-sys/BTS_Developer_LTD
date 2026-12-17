@@ -131,8 +131,8 @@ export const aboutData: AboutData = {
     homeLabelBn: "হোম",
     currentLabelEn: "About Us",
     currentLabelBn: "আমাদের সম্পর্কে",
-    eyebrowEn: "BTS DEVELOPER'S LTD · ZENKI DEVELOPER LIMITED GROUP",
-    eyebrowBn: "বিটিএস ডেভেলপারস লিমিটেড · জেনকি ডেভেলপার লিমিটেড গ্রুপ",
+    eyebrowEn: "BTS DEVELOPER'S LTD · REAL ESTATE & CONSTRUCTION",
+    eyebrowBn: "বিটিএস ডেভেলপারস লিমিটেড · রিয়েল এস্টেট ও নির্মাণ",
     titleEn: "Engineering Trust, Crafting Landmarks.",
     titleBn: "আস্থার ভিত্তি, আগামীর আধুনিক স্থাপত্য।",
     subtitleEn:
@@ -146,18 +146,18 @@ export const aboutData: AboutData = {
     headingEn: "Built on Structural Integrity & Generational Value.",
     headingBn: "দৃঢ় কাঠামো ও দীর্ঘমেয়াদী মূল্যের ওপর প্রতিষ্ঠিত।",
     paragraphsEn: [
-      "BTS Developer's LTD, a flagship concern of Zenki Developer Limited Group, was established with a clear purpose: to raise the benchmark of residential and commercial real estate development in Bangladesh. Every structure we envision balances timeless architectural aesthetics with rigorous geotechnical and structural engineering.",
+      "BTS Developer's LTD was established with a clear purpose: to raise the benchmark of residential and commercial real estate development in Bangladesh. Every structure we envision balances timeless architectural aesthetics with rigorous geotechnical and structural engineering.",
       "From prime urban apartments to high-capacity commercial towers and planned land estates, we partner closely with homeowners, corporate investors, and landowners. Our process prioritizes legal clarity, certified materials, and disciplined execution so every handover becomes a lasting legacy.",
     ],
     paragraphsBn: [
-      "জেনকি ডেভেলপার লিমিটেড গ্রুপের অন্যতম প্রধান প্রতিষ্ঠান বিটিএস ডেভেলপারস লিমিটেড একটি সুস্পষ্ট লক্ষ্য নিয়ে যাত্রা শুরু করেছে—বাংলাদেশের আবাসিক ও বাণিজ্যিক রিয়েল এস্টেট খাতে মান ও আস্থার নতুন মানদণ্ড স্থাপন করা। আমাদের প্রতিটি প্রকল্পে নান্দনিক স্থাপত্যশৈলীর সাথে নিখুঁত ভূ-তাত্ত্বিক ও স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ের সমন্বয় ঘটে।",
+      "বিটিএস ডেভেলপারস লিমিটেড একটি সুস্পষ্ট লক্ষ্য নিয়ে যাত্রা শুরু করেছে—বাংলাদেশের আবাসিক ও বাণিজ্যিক রিয়েল এস্টেট খাতে মান ও আস্থার নতুন মানদণ্ড স্থাপন করা। আমাদের প্রতিটি প্রকল্পে নান্দনিক স্থাপত্যশৈলীর সাথে নিখুঁত ভূ-তাত্ত্বিক ও স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ের সমন্বয় ঘটে।",
       "আধুনিক আবাসিক ফ্ল্যাট থেকে শুরু করে বহুতল বাণিজ্যিক টাওয়ার ও সুপরিকল্পিত আবাসন প্রকল্পে আমরা ক্রেতা, বিনিয়োগকারী ও জমির মালিকদের সাথে নিবিড়ভাবে কাজ করি। স্বচ্ছ আইনি প্রক্রিয়া, পরীক্ষিত নির্মাণসামগ্রী এবং নির্ধারিত সময়ে হস্তান্তরের মাধ্যমে আমরা প্রতিটি স্থাপনাকে প্রজন্মের সম্পদে রূপান্তর করি।",
     ],
     image: "/flagship-tower.jpg",
     imageAltEn: "BTS Developer's LTD Flagship Architectural Tower",
     imageAltBn: "বিটিএস ডেভেলপারস লিমিটেডের ফ্ল্যাগশিপ স্থাপত্য টাওয়ার",
-    captionEn: "Zenki Tower · Flagship Engineering Standard",
-    captionBn: "জেনকি টাওয়ার · ফ্ল্যাগশিপ প্রকৌশল মানদণ্ড",
+    captionEn: "BTS Developer's LTD · Flagship Engineering Standard",
+    captionBn: "বিটিএস ডেভেলপারস লিমিটেড · ফ্ল্যাগশিপ প্রকৌশল মানদণ্ড",
   },
   stats: [
     {

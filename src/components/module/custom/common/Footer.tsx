@@ -8,7 +8,7 @@ import { siteConfig } from "@/src/config/site.config";
 import { useLanguage } from "@/src/context/LanguageContext";
 
 /**
- * Public-facing bilingual footer branded for BTS Developer's LTD & Zenki Developer Limited Group.
+ * Public-facing bilingual footer branded for BTS Developer's LTD.
  */
 export default function Footer() {
   const { lang, setLang, t } = useLanguage();

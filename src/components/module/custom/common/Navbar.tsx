@@ -9,7 +9,7 @@ import { ThemeToggle } from "@/src/components/shared/ThemeToggle";
 import { useLanguage } from "@/src/context/LanguageContext";
 
 /**
- * Public-facing navigation bar branded for BTS Developer's LTD & Zenki Developer Limited Group.
+ * Public-facing navigation bar branded for BTS Developer's LTD.
  */
 export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);

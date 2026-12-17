@@ -95,9 +95,9 @@ export const propertiesExtendedDetails: Record<
   "zenki-skyline-18a": {
     overview: {
       descriptionEn:
-        "BTS Zenki Skyline Tower rises 24 stories along Gulshan Avenue as a Grade-A commercial and executive landmark. Engineered with a reinforced seismic shear core, double-glazed Low-E curtain walling, and smart Building Management System (BMS) automation, every floorplate is column-free to empower multinational headquarters, diplomatic offices, and flagship showrooms with effortless spatial flexibility.",
+        "BTS Skyline Tower rises 24 stories along Gulshan Avenue as a Grade-A commercial and executive landmark. Engineered with a reinforced seismic shear core, double-glazed Low-E curtain walling, and smart Building Management System (BMS) automation, every floorplate is column-free to empower multinational headquarters, diplomatic offices, and flagship showrooms with effortless spatial flexibility.",
       descriptionBn:
-        "বিটিএস জেনকি স্কাইলাইন টাওয়ার গুলশান এভিনিউতে ২৪ তলা বিশিষ্ট একটি গ্রেড-এ বাণিজ্যিক ও এক্সিকিউটিভ ল্যান্ডমার্ক হিসেবে দাঁড়িয়ে আছে। রিইনফোর্সড ভূমিকম্প-সহনশীল শিয়ার কোর, ডাবল-গ্লেজড লো-ই কার্টেন ওয়াল এবং স্মার্ট বিএমএস অটোমেশনসহ নির্মিত প্রতিটি ফ্লোর কলাম-মুক্ত, যা বহুজাতিক কর্পোরেট অফিস ও ফ্ল্যাগশিপ শোরুমের জন্য সর্বোচ্চ উপযোগী।",
+        "বিটিএস স্কাইলাইন টাওয়ার গুলশান এভিনিউতে ২৪ তলা বিশিষ্ট একটি গ্রেড-এ বাণিজ্যিক ও এক্সিকিউটিভ ল্যান্ডমার্ক হিসেবে দাঁড়িয়ে আছে। রিইনফোর্সড ভূমিকম্প-সহনশীল শিয়ার কোর, ডাবল-গ্লেজড লো-ই কার্টেন ওয়াল এবং স্মার্ট বিএমএস অটোমেশনসহ নির্মিত প্রতিটি ফ্লোর কলাম-মুক্ত, যা বহুজাতিক কর্পোরেট অফিস ও ফ্ল্যাগশিপ শোরুমের জন্য সর্বোচ্চ উপযোগী।",
       status: "Ongoing",
       landAreaEn: "22 Katha",
       landAreaBn: "২২ কাঠা",
@@ -537,9 +537,9 @@ export const propertiesExtendedDetails: Record<
   "zenki-corporate-hub": {
     overview: {
       descriptionEn:
-        "Zenki Corporate Meridian is a sculpted 18-story commercial landmark on Kemal Ataturk Avenue, Banani. Built for banks, multinational headquarters, and flagship showrooms, it combines triple-glazed acoustic curtain walling, district-cooling readiness, and a 200-seat corporate auditorium.",
+        "BTS Corporate Meridian is a sculpted 18-story commercial landmark on Kemal Ataturk Avenue, Banani. Built for banks, multinational headquarters, and flagship showrooms, it combines triple-glazed acoustic curtain walling, district-cooling readiness, and a 200-seat corporate auditorium.",
       descriptionBn:
-        "জেনকি কর্পোরেট মেরিডিয়ান বনানীর কামাল আতাতুর্ক এভিনিউতে ১৮ তলা বিশিষ্ট একটি আধুনিক বাণিজ্যিক ভবন। ব্যাংক, বহুজাতিক প্রতিষ্ঠান ও ফ্ল্যাগশিপ শোরুমের জন্য নির্মিত এই ভবনে রয়েছে ট্রিপল-গ্লেজড অ্যাকোস্টিক কার্টেন ওয়াল এবং ২০০ আসনের কর্পোরেট অডিটোরিয়াম।",
+        "বিটিএস কর্পোরেট মেরিডিয়ান বনানীর কামাল আতাতুর্ক এভিনিউতে ১৮ তলা বিশিষ্ট একটি আধুনিক বাণিজ্যিক ভবন। ব্যাংক, বহুজাতিক প্রতিষ্ঠান ও ফ্ল্যাগশিপ শোরুমের জন্য নির্মিত এই ভবনে রয়েছে ট্রিপল-গ্লেজড অ্যাকোস্টিক কার্টেন ওয়াল এবং ২০০ আসনের কর্পোরেট অডিটোরিয়াম।",
       status: "Ongoing",
       landAreaEn: "16 Katha",
       landAreaBn: "১৬ কাঠা",
@@ -967,9 +967,9 @@ export const propertiesExtendedDetails: Record<
   "zenki-aurelia-plaza": {
     overview: {
       descriptionEn:
-        "Zenki Aurelia Manor brings sunlit, South-facing family apartments to tranquil Uttara Sector 4. Built on a 3-side open corner plot, every residence enjoys abundant cross-ventilation, zero wasted corridor space, and ready-to-move-in convenience.",
+        "BTS Aurelia Manor brings sunlit, South-facing family apartments to tranquil Uttara Sector 4. Built on a 3-side open corner plot, every residence enjoys abundant cross-ventilation, zero wasted corridor space, and ready-to-move-in convenience.",
       descriptionBn:
-        "জেনকি অরেলিয়া ম্যানর শান্তিপূর্ণ উত্তরা সেক্টর ৪-এ দক্ষিণমুখী আলোকিত পারিবারিক অ্যাপার্টমেন্ট নিয়ে নির্মিত। ৩ দিক খোলা কর্নার প্লটে নির্মিত প্রতিটি ফ্ল্যাটে রয়েছে পর্যাপ্ত আলো-বাতাস এবং প্রস্তুত আবাসনের সুবিধা।",
+        "বিটিএস অরেলিয়া ম্যানর শান্তিপূর্ণ উত্তরা সেক্টর ৪-এ দক্ষিণমুখী আলোকিত পারিবারিক অ্যাপার্টমেন্ট নিয়ে নির্মিত। ৩ দিক খোলা কর্নার প্লটে নির্মিত প্রতিটি ফ্ল্যাটে রয়েছে পর্যাপ্ত আলো-বাতাস এবং প্রস্তুত আবাসনের সুবিধা।",
       status: "Ready",
       landAreaEn: "8.5 Katha",
       landAreaBn: "৮.৫ কাঠা",
@@ -1172,9 +1172,9 @@ export const propertiesExtendedDetails: Record<
   "bts-purbachal-estates": {
     overview: {
       descriptionEn:
-        "Zenki Greenview Estates is a master-planned, gated freehold land township along the Purbachal Express Corridor. Featuring 100ft wide boulevards, underground electrical and fiber utilities, a lakefront promenade, and 100% mutation-ready legal clarity, it is engineered for generational wealth and custom villa living.",
+        "BTS Greenview Estates is a master-planned, gated freehold land township along the Purbachal Express Corridor. Featuring 100ft wide boulevards, underground electrical and fiber utilities, a lakefront promenade, and 100% mutation-ready legal clarity, it is engineered for generational wealth and custom villa living.",
       descriptionBn:
-        "জেনকি গ্রিনভিউ এস্টেটস পূর্বাচল এক্সপ্রেস করিডোর সংলগ্ন একটি শতভাগ নিষ্কণ্টক, গেটেড মাস্টার-প্ল্যানড ল্যান্ড টাউনশিপ। ১০০ ফুট প্রশস্ত বুলেভার্ড, ভূগর্ভস্থ বিদ্যুৎ ও ফাইবার নেটওয়ার্ক এবং লেকফ্রন্ট প্রমেনাডসহ এটি দীর্ঘমেয়াদি বিনিয়োগ ও নিজস্ব ভিলা নির্মাণের জন্য আদর্শ।",
+        "বিটিএস গ্রিনভিউ এস্টেটস পূর্বাচল এক্সপ্রেস করিডোর সংলগ্ন একটি শতভাগ নিষ্কণ্টক, গেটেড মাস্টার-প্ল্যানড ল্যান্ড টাউনশিপ। ১০০ ফুট প্রশস্ত বুলেভার্ড, ভূগর্ভস্থ বিদ্যুৎ ও ফাইবার নেটওয়ার্ক এবং লেকফ্রন্ট প্রমেনাডসহ এটি দীর্ঘমেয়াদি বিনিয়োগ ও নিজস্ব ভিলা নির্মাণের জন্য আদর্শ।",
       status: "Upcoming",
       landAreaEn: "120 Bigha Township",
       landAreaBn: "১২০ বিঘা টাউনশিপ",
