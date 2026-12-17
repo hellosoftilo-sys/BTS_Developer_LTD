@@ -99,12 +99,12 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a
-                  href="/#about"
+                <Link
+                  href="/about"
                   className="text-slate-600 transition-colors hover:text-[#C81E2B]"
                 >
                   {t.nav.about}
-                </a>
+                </Link>
               </li>
               <li>
                 <Link

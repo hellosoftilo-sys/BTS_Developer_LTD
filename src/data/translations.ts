@@ -42,7 +42,7 @@ export const translations = {
     nav: {
       residences: "Properties",
       inspirations: "Global Vision",
-      about: "About Group",
+      about: "About Us",
       contact: "Contact",
       portal: "Client Portal",
     },

@@ -16,10 +16,10 @@ export default function Navbar() {
     const { lang, setLang, t } = useLanguage();
 
     const navLinks = [
-        { label: t.nav.residences, href: "/#residences" },
-        { label: t.nav.inspirations, href: "/#inspirations" },
-        { label: t.nav.about, href: "/#about" },
-        { label: t.nav.contact, href: "/#contact" },
+        { label: t.nav.residences, href: "/#residences", isRoute: false },
+        { label: t.nav.inspirations, href: "/#inspirations", isRoute: false },
+        { label: t.nav.about, href: "/about", isRoute: true },
+        { label: t.nav.contact, href: "/#contact", isRoute: false },
     ];
 
     return (
@@ -54,15 +54,25 @@ export default function Navbar() {
                     aria-label="Primary navigation"
                     className="hidden items-center gap-6 lg:flex"
                 >
-                    {navLinks.map((item) => (
-                        <a
-                            key={item.href}
-                            href={item.href}
-                            className="text-sm font-medium text-[#0F2442]/80 transition-colors hover:text-[#C81E2B]"
-                        >
-                            {item.label}
-                        </a>
-                    ))}
+                    {navLinks.map((item) =>
+                        item.isRoute ? (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className="text-sm font-medium text-[#0F2442]/80 transition-colors hover:text-[#C81E2B]"
+                            >
+                                {item.label}
+                            </Link>
+                        ) : (
+                            <a
+                                key={item.href}
+                                href={item.href}
+                                className="text-sm font-medium text-[#0F2442]/80 transition-colors hover:text-[#C81E2B]"
+                            >
+                                {item.label}
+                            </a>
+                        )
+                    )}
                 </nav>
 
                 {/* Actions: Language Switcher Pill + Client Portal */}
@@ -151,16 +161,27 @@ export default function Navbar() {
             {mobileOpen && (
                 <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
                     <nav className="flex flex-col space-y-1.5">
-                        {navLinks.map((item) => (
-                            <a
-                                key={item.href}
-                                href={item.href}
-                                onClick={() => setMobileOpen(false)}
-                                className="rounded-lg px-3 py-2 text-sm font-medium text-[#0F2442] hover:bg-slate-100"
-                            >
-                                {item.label}
-                            </a>
-                        ))}
+                        {navLinks.map((item) =>
+                            item.isRoute ? (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="rounded-lg px-3 py-2 text-sm font-medium text-[#0F2442] hover:bg-slate-100"
+                                >
+                                    {item.label}
+                                </Link>
+                            ) : (
+                                <a
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="rounded-lg px-3 py-2 text-sm font-medium text-[#0F2442] hover:bg-slate-100"
+                                >
+                                    {item.label}
+                                </a>
+                            )
+                        )}
 
                     </nav>
                     <div
