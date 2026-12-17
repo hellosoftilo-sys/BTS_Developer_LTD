@@ -1197,194 +1197,81 @@ export default function Hero() {
         <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
       </div>
 
-      {/* 1. Opening Brand Intro Overlay (Buttonless Scroll-Split) */}
+      {/* 1. Opening Full-Bleed Architectural Hero (Buttonless Scroll Transition) */}
       <div
         aria-hidden={introDismissed}
-        className={`fixed inset-0 z-30 flex flex-col justify-between pt-16 ${
+        className={`fixed inset-0 z-30 flex flex-col justify-end pt-16 ${
           introDismissed ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
+        style={{
+          opacity: Math.max(0, 1 - introProgress * 1.15),
+        }}
       >
-        {/* Top & Bottom Parting Architectural Split Panels (seamless at scrollY=0) */}
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-[calc(50%+1px)] bg-white"
-          style={{
-            transform: `translate3d(0, -${introProgress * 100}%, 0)`,
-          }}
-        />
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-white"
-          style={{
-            background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
-            transform: `translate3d(0, ${introProgress * 100}%, 0)`,
-          }}
-        />
+        {/* Full-Bleed Architectural Tower Photograph (gently scales 1 -> 1.06 on scroll) */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0A1628]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/flagship-tower.jpg"
+            alt="BTS Developer's LTD Flagship Architectural Tower"
+            className="h-full w-full object-cover"
+            style={{
+              transform: `scale(${1 + introProgress * 0.06})`,
+              transformOrigin: 'center center',
+            }}
+          />
+          {/* Rich Deep-Navy Scrim Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1628]/90 via-[#0F2442]/55 to-[#0A1628]/40" />
+        </div>
 
-        {/* Subtle Architectural Radial Glow */}
+        {/* Minimal Typography Anchored Bottom-Left + Bottom Hairline Scroll Cue */}
         <div
-          className="pointer-events-none absolute inset-0"
+          className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-8 sm:px-10 md:pb-12"
           style={{
-            opacity: Math.max(0, 1 - introProgress * 1.4),
-            background:
-              'radial-gradient(circle at 78% 42%, rgba(29, 78, 216, 0.06), transparent 52%), radial-gradient(circle at 20% 75%, rgba(185, 28, 28, 0.04), transparent 45%)',
-          }}
-        />
-
-        {/* Editorial Real Estate Content (lifts, fades, and unblurs smoothly on scroll) */}
-        <div
-          className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-between px-6 py-7 sm:px-10 md:py-10"
-          style={{
-            opacity: Math.max(0, 1 - introProgress * 1.25),
-            transform: `translate3d(0, -${introProgress * 44}px, 0)`,
-            filter: `blur(${introProgress * 6}px)`,
+            transform: `translate3d(0, -${introProgress * 28}px, 0)`,
           }}
         >
-          {/* Top Eyebrow */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-blue-200/80 bg-blue-50/90 px-4 py-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#B91C1C]" />
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#1D4ED8]">
-                BTS Developer&apos;s LTD / Zenki Developer Group
+          <div className="max-w-3xl">
+            {/* Eyebrow */}
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.26em] text-slate-200">
+                BTS Developer&apos;s LTD &middot; Zenki Developer Group
               </span>
             </div>
-            <span className="hidden font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400 sm:inline">
-              Dhaka &bull; Commercial &amp; Residential
+
+            {/* Main Headline */}
+            <h1 className="text-4xl font-light leading-[1.08] tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-6xl">
+              Real Estate &amp; Landmark Architecture.
+            </h1>
+
+            {/* Thin Brand Hairline */}
+            <div className="my-5 flex items-center gap-1.5">
+              <span className="h-[2px] w-14 bg-[#2563EB]" />
+              <span className="h-[2px] w-4 bg-[#DC2626]" />
+            </div>
+
+            {/* One-Line Subtitle */}
+            <p className="text-base font-normal text-slate-200/90 sm:text-lg">
+              Residential estates and commercial towers built for generations.
+            </p>
+          </div>
+
+          {/* Minimal Bottom Hairline Divider & Scroll Cue */}
+          <div className="mt-10 flex flex-col justify-between gap-4 border-t border-white/15 pt-5 sm:flex-row sm:items-center">
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-300">
+              Dhaka &middot; Commercial &amp; Residential
             </span>
-          </div>
-
-          {/* Balanced 2-Column Real Estate Showcase */}
-          <div className="my-auto grid grid-cols-1 items-center gap-8 py-4 lg:grid-cols-12 lg:gap-12">
-            {/* Left: Editorial Headline & Vision */}
-            <div className="lg:col-span-7">
-              <h1 className="text-4xl font-bold leading-[1.06] tracking-tight text-[#0B1648] sm:text-5xl lg:text-6xl">
-                Building icons that define tomorrow.
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                BTS Developer&apos;s LTD &amp; Zenki Developer Limited Group unite
-                precision structural engineering, landmark commercial towers, and
-                bespoke residential sanctuaries built for generations.
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#0B1648]/80">
-                <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#1D4ED8]" />
-                  Luxury Residences
-                </span>
-                <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" />
-                  Commercial Skylines
-                </span>
-                <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#0B1648]" />
-                  BNBC &amp; Zone 4 Compliant
-                </span>
-              </div>
-            </div>
-
-            {/* Right: Architectural Property Dossier Card (buttonless) */}
-            <div className="hidden lg:col-span-5 lg:block">
-              <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-6 shadow-sm">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-                  <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B91C1C]">
-                      Flagship Development
-                    </p>
-                    <p className="mt-1 text-lg font-bold text-[#0B1648]">
-                      BTS Signature Tower &amp; Estates
-                    </p>
-                  </div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/logo.jpg"
-                    alt="BTS Developer's LTD Crest"
-                    className="h-11 w-11 rounded-lg bg-white object-contain p-0.5 ring-1 ring-slate-200"
-                  />
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
-                  <div className="rounded-xl bg-white p-3.5 ring-1 ring-slate-200/70">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                      Signature Residence
-                    </p>
-                    <p className="mt-1 font-semibold text-[#0B1648]">
-                      Suite 18A &middot; 2,460 sq ft
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-white p-3.5 ring-1 ring-slate-200/70">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                      Facade System
-                    </p>
-                    <p className="mt-1 font-semibold text-[#0B1648]">
-                      Low-E Curtain Glass
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-white p-3.5 ring-1 ring-slate-200/70">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                      Crown &amp; Plaza
-                    </p>
-                    <p className="mt-1 font-semibold text-[#0B1648]">
-                      Sky-Garden &amp; Pool
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-white p-3.5 ring-1 ring-slate-200/70">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                      Engineering
-                    </p>
-                    <p className="mt-1 font-semibold text-[#0B1648]">
-                      Deep Piling &amp; Core
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
-                  <span>Interactive 3D Construction Tour</span>
-                  <span className="font-semibold text-[#1D4ED8]">45s Experience</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Hairline Stats & Minimal Scroll to Unveil Progress */}
-          <div className="space-y-4 border-t border-slate-200 pt-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="border-l-2 border-[#1D4ED8] pl-3">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                  Vertical Scale
-                </p>
-                <p className="mt-0.5 text-base font-bold text-[#0B1648]">
-                  24+ Floors
-                </p>
-              </div>
-              <div className="border-l-2 border-[#B91C1C] pl-3">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                  Structural Standard
-                </p>
-                <p className="mt-0.5 text-base font-bold text-[#0B1648]">
-                  Zone 4 Seismic Engineered
-                </p>
-              </div>
-              <div className="border-l-2 border-[#0B1648] pl-3">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                  Delivery Scope
-                </p>
-                <p className="mt-0.5 text-base font-bold text-[#0B1648]">
-                  Turnkey Interior &amp; Exterior
-                </p>
-              </div>
-            </div>
 
             <div className="flex items-center gap-4">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#B91C1C]">
-                Scroll to Unveil
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F8FAFC]">
+                Scroll to Explore
               </span>
-              <div className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-slate-200">
+              <div className="relative h-[2px] w-28 overflow-hidden rounded-full bg-white/20 sm:w-36">
                 <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#B91C1C]"
-                  style={{ width: `${Math.max(8, Math.round(introProgress * 100))}%` }}
+                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#2563EB] to-[#DC2626]"
+                  style={{ width: `${Math.max(18, Math.round(introProgress * 100))}%` }}
                 />
               </div>
-              <span className="font-mono text-[10px] font-semibold text-[#0B1648]">
-                {Math.round(introProgress * 100)}%
-              </span>
             </div>
           </div>
         </div>
