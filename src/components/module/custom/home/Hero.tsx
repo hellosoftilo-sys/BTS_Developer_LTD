@@ -725,6 +725,17 @@ export default function Hero() {
   const [introProgress, setIntroProgress] = useState(0);
   const [hudVisible, setHudVisible] = useState(true);
   const [beat, setBeat] = useState<FilmBeat>(BEATS[0]);
+  const [activeBeatIdx, setActiveBeatIdx] = useState(0);
+  const [filmProgress, setFilmProgress] = useState(0);
+
+  const handleSkipShowcase = () => {
+    const track = scrollTrackRef.current;
+    if (!track) return;
+    window.scrollTo({
+      top: track.offsetTop + track.offsetHeight,
+      behavior: 'smooth',
+    });
+  };
 
   // Three.js Scene & Animation Loop
   useEffect(() => {
@@ -2949,6 +2960,7 @@ export default function Hero() {
     let rafId = 0;
     let lastTs = performance.now();
     let lastIntroRounded = -1;
+    let lastProgressPct = -1;
 
     const animate = (ts: number) => {
       rafId = requestAnimationFrame(animate);
@@ -3124,9 +3136,16 @@ export default function Hero() {
       sampleCamera(t, clockSec);
       renderer.render(scene, camera);
 
+      const pct = Math.round(clamp01(t / DURATION) * 100);
+      if (pct !== lastProgressPct) {
+        lastProgressPct = pct;
+        setFilmProgress(pct);
+      }
+
       const beatIdx = BEATS.findIndex((b) => t >= b.min && t < b.max);
       if (beatIdx !== -1 && beatIdx !== activeBeatRef.current) {
         activeBeatRef.current = beatIdx;
+        setActiveBeatIdx(beatIdx);
         setBeat(BEATS[beatIdx]);
       }
     };
@@ -3260,26 +3279,78 @@ export default function Hero() {
               Dhaka &middot; Commercial &amp; Residential
             </span>
 
-            <div className="flex items-center gap-4">
-              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F8FAFC]">
-                Scroll to Explore
-              </span>
-              <div className="relative h-[2px] w-28 overflow-hidden rounded-full bg-white/20 sm:w-36">
-                <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#2563EB] to-[#DC2626]"
-                  style={{ width: `${Math.max(18, Math.round(introProgress * 100))}%` }}
-                />
+            <div className="flex items-center justify-between gap-4 sm:justify-end">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F8FAFC]">
+                  Scroll to Explore
+                </span>
+                <div className="relative h-[2px] w-20 overflow-hidden rounded-full bg-white/20 sm:w-36">
+                  <div
+                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#2563EB] to-[#DC2626]"
+                    style={{ width: `${Math.max(18, Math.round(introProgress * 100))}%` }}
+                  />
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={handleSkipShowcase}
+                className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md transition active:scale-95 md:hidden"
+              >
+                Skip <span aria-hidden="true">&rsaquo;</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. Fixed HUD Layer (Phase Narrative Card) */}
+      {/* 2. Fixed HUD Layer (Mobile Unique Progress + Phase Narrative Card) */}
       <div
         className="pointer-events-none fixed inset-0 z-20 transition-opacity duration-500"
         style={{ opacity: hudOpacity }}
       >
+        {/* Mobile-Only Unique 7-Beat Progress Pill + Skip Button */}
+        <div
+          className={`absolute inset-x-3 top-[74px] flex items-center justify-between gap-3 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-2 shadow-md md:hidden ${
+            hudOpacity > 0.1 ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+          style={{
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+          }}
+        >
+          <div className="flex flex-1 items-center gap-2">
+            <span className="font-mono text-[10px] font-bold tabular-nums text-[#0B1648]">
+              {filmProgress}%
+            </span>
+            <div className="grid flex-1 grid-cols-7 gap-1">
+              {BEATS.map((b, idx) => {
+                const isDone = idx < activeBeatIdx;
+                const isActive = idx === activeBeatIdx;
+                return (
+                  <span
+                    key={b.num}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? 'bg-gradient-to-r from-[#1D4ED8] to-[#DC2626] shadow-xs'
+                        : isDone
+                          ? 'bg-[#1D4ED8]'
+                          : 'bg-slate-200'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleSkipShowcase}
+            aria-label="Skip 3D Showcase"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0B1648] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition active:scale-95"
+          >
+            Skip <span aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
+
         {/* Phase Narrative Card */}
         <div className="pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-8 sm:left-8 sm:max-w-md md:bottom-10 md:left-10">
           <div
