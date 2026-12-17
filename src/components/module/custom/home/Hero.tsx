@@ -175,12 +175,11 @@ function makeSkyTexture(): THREE.CanvasTexture {
   c.height = 512;
   const ctx = c.getContext('2d')!;
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, '#38bdf8');
-  grad.addColorStop(0.32, '#7dd3fc');
-  grad.addColorStop(0.55, '#bae6fd');
-  grad.addColorStop(0.72, '#e0f2fe');
-  grad.addColorStop(0.85, '#f8fafc');
-  grad.addColorStop(1.0, '#ffffff');
+  grad.addColorStop(0.0, '#6ba4d9');
+  grad.addColorStop(0.3, '#9cc4e8');
+  grad.addColorStop(0.58, '#c8ddef');
+  grad.addColorStop(0.78, '#dce6f0');
+  grad.addColorStop(1.0, '#eef3f8');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 32, 512);
   return new THREE.CanvasTexture(c);
@@ -191,19 +190,24 @@ function makeStonePlazaTexture(): THREE.CanvasTexture {
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#e7e5e4';
+  ctx.fillStyle = '#c8c3ba';
   ctx.fillRect(0, 0, 512, 512);
   const tile = 64;
   for (let y = 0; y < 512; y += tile) {
     for (let x = 0; x < 512; x += tile) {
-      const shade = 228 + Math.floor(Math.random() * 18);
-      ctx.fillStyle = `rgb(${shade},${shade - 2},${shade - 5})`;
-      ctx.fillRect(x + 1, y + 1, tile - 2, tile - 2);
+      const base = 212 + Math.floor(Math.random() * 14);
+      ctx.fillStyle = `rgb(${base},${base - 3},${base - 8})`;
+      ctx.fillRect(x + 1.5, y + 1.5, tile - 3, tile - 3);
     }
+  }
+  for (let i = 0; i < 6500; i++) {
+    const v = 175 + Math.floor(Math.random() * 55);
+    ctx.fillStyle = `rgba(${v},${v - 2},${v - 5},0.16)`;
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.5, 1.5);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(8, 8);
+  tex.repeat.set(9, 9);
   return tex;
 }
 
@@ -212,16 +216,39 @@ function makeGrassTexture(): THREE.CanvasTexture {
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#65a30d';
+  ctx.fillStyle = '#3b4d2b';
   ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 6500; i++) {
-    const g = 135 + Math.floor(Math.random() * 45);
-    ctx.fillStyle = `rgba(${75 + Math.floor(Math.random() * 25)},${g},${28 + Math.floor(Math.random() * 20)},0.45)`;
-    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 3);
+  for (let i = 0; i < 9000; i++) {
+    const r = 42 + Math.floor(Math.random() * 34);
+    const g = 60 + Math.floor(Math.random() * 38);
+    const b = 30 + Math.floor(Math.random() * 22);
+    ctx.fillStyle = `rgba(${r},${g},${b},0.48)`;
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(28, 28);
+  tex.repeat.set(32, 32);
+  return tex;
+}
+
+function makeWaterBumpTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 160; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const w = 16 + Math.random() * 38;
+    const shade = Math.random() > 0.5 ? 'rgba(210,210,210,0.18)' : 'rgba(50,50,50,0.18)';
+    ctx.fillStyle = shade;
+    ctx.fillRect(x, y, w, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 2);
   return tex;
 }
 
@@ -233,17 +260,24 @@ function makeFacadeTexture(baseHex: string, glassHex: string): THREE.CanvasTextu
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, 256, 512);
   const cols = 8;
-  const rows = 24;
+  const rows = 26;
   const cw = 256 / cols;
   const rh = 512 / rows;
   for (let r = 0; r < rows; r++) {
+    // Spandrel band
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+    ctx.fillRect(0, r * rh, 256, 3);
     for (let col = 0; col < cols; col++) {
+      // Recessed window bay
       ctx.fillStyle = glassHex;
-      ctx.fillRect(col * cw + 3, r * rh + 3, cw - 6, rh - 6);
-      // Subtle sky reflection highlight
-      if ((r + col) % 3 === 0) {
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.fillRect(col * cw + 4, r * rh + 4, cw - 8, (rh - 8) * 0.45);
+      ctx.fillRect(col * cw + 3, r * rh + 4, cw - 6, rh - 7);
+      // Subtle interior curtain/reflection variation
+      if ((r * 7 + col * 3) % 5 === 0) {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.16)';
+        ctx.fillRect(col * cw + 4, r * rh + 5, cw - 8, (rh - 9) * 0.55);
+      } else if ((r + col) % 4 === 0) {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.fillRect(col * cw + 4, r * rh + 5, cw - 8, rh - 9);
       }
     }
   }
@@ -283,10 +317,10 @@ export default function Hero() {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.05;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xe0f2fe, 0.0036);
+    scene.fog = new THREE.FogExp2(0xdce6f0, 0.0065);
 
     const camera = new THREE.PerspectiveCamera(
       44,
@@ -303,56 +337,37 @@ export default function Hero() {
     );
     scene.add(skyDome);
 
-    // Soft Architectural Clouds
-    const cloudMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 1,
-      metalness: 0,
-      transparent: true,
-      opacity: 0.88,
-    });
-    const cloudCoords = [
-      [-55, 58, -65, 1.3],
-      [48, 64, -72, 1.5],
-      [10, 70, -90, 1.8],
-      [-70, 52, 25, 1.2],
-      [75, 56, 30, 1.4],
-    ];
-    cloudCoords.forEach(([cx, cy, cz, sc]) => {
-      const cg = new THREE.Group();
-      [
-        [0, 0, 0, 4.5],
-        [-3.6, -0.6, 0.8, 3.2],
-        [3.8, -0.5, -0.6, 3.4],
-      ].forEach(([ox, oy, oz, r]) => {
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), cloudMat);
-        puff.position.set(ox, oy, oz);
-        puff.scale.set(1.3, 0.65, 0.9);
-        cg.add(puff);
-      });
-      cg.position.set(cx, cy, cz);
-      cg.scale.setScalar(sc);
-      scene.add(cg);
-    });
+    // Procedural PMREM Environment Map for Realistic Glass, Water & Metal Reflections
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    const envSky = new THREE.Mesh(
+      new THREE.SphereGeometry(40, 16, 12),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide })
+    );
+    envScene.add(envSky);
+    const envRT = pmremGenerator.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    envSky.geometry.dispose();
+    (envSky.material as THREE.Material).dispose();
 
-    // Lighting Rig (bright natural architectural daylight)
-    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0xd6d3d1, 1.35));
+    // Lighting Rig (ArchViz natural daylight with soft contrast)
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x475569, 0.75));
 
-    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
-    keyLight.position.set(38, 62, 36);
+    const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.85);
+    keyLight.position.set(42, 68, 38);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.camera.left = -45;
-    keyLight.shadow.camera.right = 45;
-    keyLight.shadow.camera.top = 45;
-    keyLight.shadow.camera.bottom = -45;
+    keyLight.shadow.camera.left = -52;
+    keyLight.shadow.camera.right = 52;
+    keyLight.shadow.camera.top = 52;
+    keyLight.shadow.camera.bottom = -52;
     keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 160;
-    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.camera.far = 175;
+    keyLight.shadow.bias = -0.0004;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.82);
-    rimLight.position.set(-36, 28, -28);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+    rimLight.position.set(-38, 26, -30);
     scene.add(rimLight);
 
     // Procedural Textures & Materials
@@ -361,19 +376,30 @@ export default function Hero() {
     const marbleTex = makeMarbleTexture();
     const stoneTex = makeStonePlazaTexture();
     const grassTex = makeGrassTexture();
-    const facadeLimestoneTex = makeFacadeTexture('#e2e8f0', '#60a5fa');
-    const facadeSandstoneTex = makeFacadeTexture('#e7e5e4', '#475569');
+    const waterBumpTex = makeWaterBumpTexture();
+    const facadeSlateTex = makeFacadeTexture('#cbd5e1', '#1e293b');
+    const facadeMutedTex = makeFacadeTexture('#d6d3d1', '#334155');
 
     const matConcrete = new THREE.MeshStandardMaterial({
       map: concreteTex,
-      roughness: 0.72,
+      roughness: 0.76,
       metalness: 0.08,
     });
+    const matSlabEdge = new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.58,
+      metalness: 0.05,
+    });
     const matCore = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
+      color: 0x64748b,
       map: concreteTex,
-      roughness: 0.78,
+      roughness: 0.82,
       metalness: 0.12,
+    });
+    const matNavySteel = new THREE.MeshStandardMaterial({
+      color: 0x0f2442,
+      roughness: 0.32,
+      metalness: 0.68,
     });
     const matGold = new THREE.MeshStandardMaterial({
       color: 0xd4b483,
@@ -381,11 +407,12 @@ export default function Hero() {
       metalness: 0.72,
     });
     const matGlass = new THREE.MeshPhysicalMaterial({
-      color: 0x38bdf8,
+      color: 0x4b749f,
       roughness: 0.06,
-      metalness: 0.28,
+      metalness: 0.35,
+      envMapIntensity: 1.4,
       transparent: true,
-      opacity: 0.38,
+      opacity: 0.42,
       depthWrite: false,
     });
 
@@ -393,10 +420,10 @@ export default function Hero() {
     const towerGroup = new THREE.Group();
     scene.add(towerGroup);
 
-    // Lush Landscaped Ground Lawn
+    // Natural Olive-Emerald Landscaped Ground Lawn
     const lawn = new THREE.Mesh(
       new THREE.PlaneGeometry(260, 260),
-      new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95, metalness: 0.0 })
     );
     lawn.rotation.x = -Math.PI / 2;
     lawn.position.y = -0.06;
@@ -404,7 +431,7 @@ export default function Hero() {
     towerGroup.add(lawn);
 
     // Urban Asphalt Roads & Lane Markings
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88 });
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
     const roadFront = new THREE.Mesh(new THREE.PlaneGeometry(260, 9.5), roadMat);
     roadFront.rotation.x = -Math.PI / 2;
     roadFront.position.set(0, -0.03, 31);
@@ -417,7 +444,7 @@ export default function Hero() {
     roadSide.receiveShadow = true;
     towerGroup.add(roadSide);
 
-    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
     for (let sx = -90; sx <= 90; sx += 10) {
       const dash = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.28), stripeMat);
       dash.rotation.x = -Math.PI / 2;
@@ -425,98 +452,177 @@ export default function Hero() {
       towerGroup.add(dash);
     }
 
-    // Travertine Stone Architectural Plaza
+    // Travertine Architectural Paver Plaza
     const plaza = new THREE.Mesh(
       new THREE.BoxGeometry(52, 0.5, 52),
-      new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.72, metalness: 0.04 })
+      new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.78, metalness: 0.03 })
     );
     plaza.position.y = -0.25;
     plaza.receiveShadow = true;
     towerGroup.add(plaza);
 
-    // Plaza Perimeter Curb
+    // Crisp Raised Stone Curb around Plaza Perimeter
     const curb = new THREE.Mesh(
-      new THREE.BoxGeometry(53, 0.14, 53),
-      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.78 })
+      new THREE.BoxGeometry(53.2, 0.18, 53.2),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.68 })
     );
-    curb.position.y = -0.06;
+    curb.position.y = -0.07;
     curb.receiveShadow = true;
     towerGroup.add(curb);
 
-    // Reflecting Pool with Stone Coping & Shimmering Water
+    // Architectural Water Basin with Dark Slate Coping & Animated Ripples
     const poolCoping = new THREE.Mesh(
-      new THREE.BoxGeometry(19.2, 0.18, 7.2),
-      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 })
+      new THREE.BoxGeometry(19.2, 0.22, 7.2),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.52, metalness: 0.08 })
     );
-    poolCoping.position.set(0, 0.02, 11.5);
+    poolCoping.position.set(0, 0.03, 11.5);
+    poolCoping.castShadow = true;
     poolCoping.receiveShadow = true;
     towerGroup.add(poolCoping);
 
     const pool = new THREE.Mesh(
       new THREE.PlaneGeometry(18, 6),
       new THREE.MeshPhysicalMaterial({
-        color: 0x0ea5e9,
+        color: 0x1e3a5f,
         roughness: 0.08,
-        metalness: 0.35,
+        metalness: 0.65,
+        bumpMap: waterBumpTex,
+        bumpScale: 0.025,
+        envMapIntensity: 1.5,
         transparent: true,
-        opacity: 0.82,
+        opacity: 0.88,
       })
     );
     pool.rotation.x = -Math.PI / 2;
-    pool.position.set(0, 0.12, 11.5);
+    pool.position.set(0, 0.15, 11.5);
     towerGroup.add(pool);
 
-    // Realistic Landscaped Trees around the Plaza
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-    const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
-    const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.82 });
+    // Organic Multi-Layered Architectural Trees (no sphere-on-stick)
+    const barkMat = new THREE.MeshStandardMaterial({ color: 0x3e2f24, roughness: 0.92 });
+    const foliageMats = [
+      new THREE.MeshStandardMaterial({ color: 0x4d6647, roughness: 0.88 }),
+      new THREE.MeshStandardMaterial({ color: 0x586843, roughness: 0.88 }),
+      new THREE.MeshStandardMaterial({ color: 0x2d4732, roughness: 0.88 }),
+    ];
     [
-      [-21, 18],
-      [-21, 6],
-      [-21, -8],
-      [-21, -19],
-      [21, 18],
-      [21, 6],
-      [21, -8],
-      [21, -19],
-      [-13, 21],
-      [13, 21],
-    ].forEach(([tx, tz], idx) => {
+      [-21, 18, 1.0],
+      [-21, 6, 0.92],
+      [-21, -8, 1.05],
+      [-21, -19, 0.95],
+      [21, 18, 0.98],
+      [21, 6, 1.06],
+      [21, -8, 0.9],
+      [21, -19, 1.0],
+      [-13, 21, 0.94],
+      [13, 21, 0.96],
+    ].forEach(([tx, tz, sc], idx) => {
       const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.2, 8), trunkMat);
-      trunk.position.y = 1.1;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.28, 2.5, 8), barkMat);
+      trunk.position.y = 1.25;
       trunk.castShadow = true;
+      trunk.receiveShadow = true;
       tree.add(trunk);
 
-      const canopyA = new THREE.Mesh(
-        new THREE.SphereGeometry(1.45, 10, 10),
-        idx % 2 === 0 ? leafMat1 : leafMat2
-      );
-      canopyA.position.y = 2.85;
-      canopyA.castShadow = true;
-      tree.add(canopyA);
+      // 2-3 angled branching limbs
+      [
+        [0.45, 2.2, 0.2, 0.5],
+        [-0.4, 2.3, -0.25, -0.45],
+        [0.15, 2.4, -0.35, 0.35],
+      ].forEach(([lx, ly, lz, rotZ]) => {
+        const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 1.1, 6), barkMat);
+        limb.position.set(lx * 0.5, ly, lz * 0.5);
+        limb.rotation.z = rotZ;
+        limb.castShadow = true;
+        tree.add(limb);
+      });
 
-      const canopyB = new THREE.Mesh(new THREE.SphereGeometry(1.05, 10, 10), leafMat2);
-      canopyB.position.set(0.6, 2.4, 0.4);
-      canopyB.castShadow = true;
-      tree.add(canopyB);
+      // 6 overlapping irregular Dodecahedron foliage clusters
+      [
+        [0, 3.3, 0, 1.25],
+        [0.85, 2.85, 0.45, 0.95],
+        [-0.8, 2.9, -0.4, 1.0],
+        [0.35, 3.65, -0.55, 0.9],
+        [-0.45, 3.5, 0.6, 0.88],
+        [0.1, 2.7, 0.75, 0.82],
+      ].forEach(([fx, fy, fz, fr], cIdx) => {
+        const cluster = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(fr, 1),
+          foliageMats[(idx + cIdx) % foliageMats.length]
+        );
+        cluster.position.set(fx, fy, fz);
+        cluster.rotation.set(cIdx * 0.7, idx * 0.9, cIdx * 0.4);
+        cluster.scale.set(1.08, 0.82, 1.04);
+        cluster.castShadow = true;
+        cluster.receiveShadow = true;
+        tree.add(cluster);
+      });
 
       tree.position.set(tx, 0, tz);
+      tree.scale.setScalar(sc);
       towerGroup.add(tree);
     });
 
-    // Realistic Surrounding City Skyline with Glass & Stone Facades
-    const skyMatLimestone = new THREE.MeshStandardMaterial({
-      map: facadeLimestoneTex,
-      roughness: 0.45,
-      metalness: 0.25,
+    // Low Shrub Planters & Minimal Bollard Lights along Plaza Edge
+    const planterMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
+    const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x364d32, roughness: 0.9 });
+    const bollardMat = new THREE.MeshStandardMaterial({ color: 0x0f2442, roughness: 0.4, metalness: 0.6 });
+    const bollardLensMat = new THREE.MeshStandardMaterial({
+      color: 0xfef3c7,
+      emissive: 0xfde68a,
+      emissiveIntensity: 0.8,
     });
-    const skyMatSandstone = new THREE.MeshStandardMaterial({
-      map: facadeSandstoneTex,
-      roughness: 0.55,
-      metalness: 0.18,
+
+    [
+      [-15, 11.5],
+      [15, 11.5],
+      [-15, -14],
+      [15, -14],
+    ].forEach(([px, pz]) => {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.45, 1.6), planterMat);
+      box.position.set(px, 0.22, pz);
+      box.castShadow = true;
+      box.receiveShadow = true;
+      towerGroup.add(box);
+
+      const hedge = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.55, 1.2), hedgeMat);
+      hedge.position.set(px, 0.62, pz);
+      hedge.castShadow = true;
+      towerGroup.add(hedge);
     });
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+
+    [
+      [-10.5, 16.2],
+      [10.5, 16.2],
+      [-10.5, 6.8],
+      [10.5, 6.8],
+      [-18, 22.5],
+      [18, 22.5],
+    ].forEach(([bx, bz]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.9, 8), bollardMat);
+      post.position.set(bx, 0.45, bz);
+      post.castShadow = true;
+      towerGroup.add(post);
+
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.12, 8), bollardLensMat);
+      lens.position.set(bx, 0.86, bz);
+      towerGroup.add(lens);
+    });
+
+    // Detailed Architectural Context Towers (recessed bays, parapets, fins, penthouses)
+    const skyMatSlate = new THREE.MeshStandardMaterial({
+      map: facadeSlateTex,
+      roughness: 0.42,
+      metalness: 0.35,
+      envMapIntensity: 1.1,
+    });
+    const skyMatMuted = new THREE.MeshStandardMaterial({
+      map: facadeMutedTex,
+      roughness: 0.52,
+      metalness: 0.22,
+      envMapIntensity: 0.85,
+    });
+    const parapetMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.72 });
+    const finMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.48, metalness: 0.4 });
     [
       [-32, -26, 11, 22, 10, 0],
       [-18, -34, 12, 30, 10, 1],
@@ -529,16 +635,28 @@ export default function Hero() {
     ].forEach(([x, z, w, h, d, variant]) => {
       const b = new THREE.Mesh(
         new THREE.BoxGeometry(w, h, d),
-        variant === 0 ? skyMatLimestone : skyMatSandstone
+        variant === 0 ? skyMatSlate : skyMatMuted
       );
       b.position.set(x, h / 2, z);
       b.castShadow = true;
       b.receiveShadow = true;
       towerGroup.add(b);
 
+      // Parapet rim
+      const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.35, 0.55, d + 0.35), parapetMat);
+      parapet.position.set(x, h + 0.25, z);
+      towerGroup.add(parapet);
+
+      // Vertical architectural fins on front face
+      [-w * 0.3, w * 0.3].forEach((fx) => {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.28, h, 0.35), finMat);
+        fin.position.set(x + fx, h / 2, z + d / 2 + 0.12);
+        towerGroup.add(fin);
+      });
+
       // Rooftop mechanical penthouse
-      const ph = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, 2.2, d * 0.45), roofMat);
-      ph.position.set(x, h + 1.1, z);
+      const ph = new THREE.Mesh(new THREE.BoxGeometry(w * 0.44, 2.2, d * 0.44), parapetMat);
+      ph.position.set(x, h + 1.3, z);
       towerGroup.add(ph);
     });
 
@@ -629,13 +747,14 @@ export default function Hero() {
       slab.receiveShadow = true;
       unit.add(slab);
 
-      const trim = new THREE.Mesh(trimGeo, matGold);
+      const trim = new THREE.Mesh(trimGeo, matSlabEdge);
       trim.position.y = FLOOR_H - 0.07;
       unit.add(trim);
 
       colCoords.forEach(([cx, cz]) => {
-        const col = new THREE.Mesh(colGeo, matGold);
+        const col = new THREE.Mesh(colGeo, matNavySteel);
         col.position.set(cx, FLOOR_H / 2, cz);
+        col.castShadow = true;
         unit.add(col);
       });
 
@@ -668,7 +787,7 @@ export default function Hero() {
     crown.position.y = TOTAL_H + 0.1;
     const crownRing = new THREE.Mesh(
       new THREE.BoxGeometry(TOWER_W + 0.5, 0.72, TOWER_D + 0.5),
-      matGold
+      matNavySteel
     );
     crownRing.position.y = 0.45;
     crown.add(crownRing);
@@ -1090,6 +1209,10 @@ export default function Hero() {
       currentTRef.current += (targetTRef.current - currentTRef.current) * 0.1;
       const t = currentTRef.current;
 
+      // Subtle animated ripples on reflecting pool
+      waterBumpTex.offset.x += 0.0008;
+      waterBumpTex.offset.y += 0.0005;
+
       // Exterior construction progress
       const pPile = easeOut(seg(t, 0.0, 4.5));
       const pCore = easeOut(seg(t, 2.5, 10.0));
@@ -1174,8 +1297,11 @@ export default function Hero() {
       skyTex.dispose();
       stoneTex.dispose();
       grassTex.dispose();
-      facadeLimestoneTex.dispose();
-      facadeSandstoneTex.dispose();
+      waterBumpTex.dispose();
+      facadeSlateTex.dispose();
+      facadeMutedTex.dispose();
+      envRT.dispose();
+      pmremGenerator.dispose();
       renderer.dispose();
     };
   }, []);
