@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 /**
@@ -91,11 +91,6 @@ const easeInOut = (x: number) =>
   x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function formatTime(sec: number): string {
-  const w = Math.floor(Math.max(0, Math.min(DURATION, sec)));
-  return `00:${String(w).padStart(2, '0')}`;
-}
-
 /**
  * Procedural Canvas PBR Texture Generators (zero external asset URLs).
  */
@@ -104,14 +99,14 @@ function makeConcreteTexture(): THREE.CanvasTexture {
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#3a3f47';
+  ctx.fillStyle = '#cbd5e1';
   ctx.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 4200; i++) {
-    const v = 46 + Math.floor(Math.random() * 28);
-    ctx.fillStyle = `rgba(${v},${v + 2},${v + 5},0.35)`;
+    const v = 188 + Math.floor(Math.random() * 34);
+    ctx.fillStyle = `rgba(${v},${v + 3},${v + 7},0.32)`;
     ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
   }
-  ctx.strokeStyle = 'rgba(20,22,26,0.35)';
+  ctx.strokeStyle = 'rgba(100,116,139,0.22)';
   ctx.lineWidth = 1;
   for (let y = 0; y < 256; y += 32) {
     ctx.beginPath();
@@ -173,114 +168,101 @@ function makeMarbleTexture(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(c);
 }
 
+function makeSkyTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 32;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, '#38bdf8');
+  grad.addColorStop(0.32, '#7dd3fc');
+  grad.addColorStop(0.55, '#bae6fd');
+  grad.addColorStop(0.72, '#e0f2fe');
+  grad.addColorStop(0.85, '#f8fafc');
+  grad.addColorStop(1.0, '#ffffff');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 32, 512);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeStonePlazaTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#e7e5e4';
+  ctx.fillRect(0, 0, 512, 512);
+  const tile = 64;
+  for (let y = 0; y < 512; y += tile) {
+    for (let x = 0; x < 512; x += tile) {
+      const shade = 228 + Math.floor(Math.random() * 18);
+      ctx.fillStyle = `rgb(${shade},${shade - 2},${shade - 5})`;
+      ctx.fillRect(x + 1, y + 1, tile - 2, tile - 2);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 8);
+  return tex;
+}
+
+function makeGrassTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#65a30d';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 6500; i++) {
+    const g = 135 + Math.floor(Math.random() * 45);
+    ctx.fillStyle = `rgba(${75 + Math.floor(Math.random() * 25)},${g},${28 + Math.floor(Math.random() * 20)},0.45)`;
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 3);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(28, 28);
+  return tex;
+}
+
+function makeFacadeTexture(baseHex: string, glassHex: string): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 256, 512);
+  const cols = 8;
+  const rows = 24;
+  const cw = 256 / cols;
+  const rh = 512 / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      ctx.fillStyle = glassHex;
+      ctx.fillRect(col * cw + 3, r * rh + 3, cw - 6, rh - 6);
+      // Subtle sky reflection highlight
+      if ((r + col) % 3 === 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(col * cw + 4, r * rh + 4, cw - 8, (rh - 8) * 0.45);
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
 export default function Hero() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollTrackRef = useRef<HTMLElement | null>(null);
-  const timelineTrackRef = useRef<HTMLDivElement | null>(null);
 
   // Mutable animation refs (avoid React re-renders inside the 60fps loop)
   const targetTRef = useRef(0);
   const currentTRef = useRef(0);
-  const isPlayingRef = useRef(false);
   const activeBeatRef = useRef(0);
 
-  // Web Audio refs
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const masterGainRef = useRef<GainNode | null>(null);
-
   // UI State
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
   const [hudVisible, setHudVisible] = useState(true);
   const [beat, setBeat] = useState<FilmBeat>(BEATS[0]);
-  const [displayTime, setDisplayTime] = useState('00:00');
-  const [progressPct, setProgressPct] = useState(0);
-
-  // Sync ref when state toggles
-  useEffect(() => {
-    isPlayingRef.current = isPlaying;
-  }, [isPlaying]);
-
-  const initAudio = useCallback(() => {
-    if (audioCtxRef.current) return;
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-
-    const ctx = new AudioCtx();
-    const gain = ctx.createGain();
-    gain.gain.value = 0.0001;
-    gain.connect(ctx.destination);
-
-    [110, 164.81, 220].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = idx === 0 ? 'sine' : 'triangle';
-      osc.frequency.value = freq;
-      g.gain.value = 0.035 / (idx + 1);
-      osc.connect(g);
-      g.connect(gain);
-      osc.start();
-    });
-
-    audioCtxRef.current = ctx;
-    masterGainRef.current = gain;
-  }, []);
-
-  const handleToggleSound = useCallback(() => {
-    setSoundOn((prev) => {
-      const next = !prev;
-      if (next) {
-        initAudio();
-        const ctx = audioCtxRef.current;
-        const gain = masterGainRef.current;
-        if (ctx && ctx.state === 'suspended') ctx.resume();
-        if (ctx && gain) {
-          gain.gain.exponentialRampToValueAtTime(0.45, ctx.currentTime + 0.8);
-        }
-      } else {
-        const ctx = audioCtxRef.current;
-        const gain = masterGainRef.current;
-        if (ctx && gain) {
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
-        }
-      }
-      return next;
-    });
-  }, [initAudio]);
-
-  const handleTogglePlay = useCallback(() => {
-    setIsPlaying((prev) => {
-      if (prev) return false;
-      if (currentTRef.current >= DURATION - 0.15) {
-        targetTRef.current = 0;
-        currentTRef.current = 0;
-      }
-      return true;
-    });
-  }, []);
-
-  const handleReset = useCallback(() => {
-    setIsPlaying(false);
-    targetTRef.current = 0;
-    currentTRef.current = 0;
-    try {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {
-      // ignore iframe scroll restrictions
-    }
-  }, []);
-
-  const handleScrub = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const track = timelineTrackRef.current;
-    if (!track) return;
-    const rect = track.getBoundingClientRect();
-    const ratio = clamp01((e.clientX - rect.left) / rect.width);
-    setIsPlaying(false);
-    targetTRef.current = ratio * DURATION;
-  }, []);
 
   // Three.js Scene & Animation Loop
   useEffect(() => {
@@ -300,43 +282,94 @@ export default function Hero() {
     renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xf8fafc, 0.0068);
+    scene.fog = new THREE.FogExp2(0xe0f2fe, 0.0036);
 
     const camera = new THREE.PerspectiveCamera(
       44,
       window.innerWidth / window.innerHeight,
       0.15,
-      260
+      300
     );
 
-    // Lighting Rig (bright architectural daylight)
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05));
+    // Realistic Sky Dome
+    const skyTex = makeSkyTexture();
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(240, 32, 24),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+    );
+    scene.add(skyDome);
 
-    const keyLight = new THREE.DirectionalLight(0xffe2ba, 1.18);
-    keyLight.position.set(32, 54, 34);
+    // Soft Architectural Clouds
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 1,
+      metalness: 0,
+      transparent: true,
+      opacity: 0.88,
+    });
+    const cloudCoords = [
+      [-55, 58, -65, 1.3],
+      [48, 64, -72, 1.5],
+      [10, 70, -90, 1.8],
+      [-70, 52, 25, 1.2],
+      [75, 56, 30, 1.4],
+    ];
+    cloudCoords.forEach(([cx, cy, cz, sc]) => {
+      const cg = new THREE.Group();
+      [
+        [0, 0, 0, 4.5],
+        [-3.6, -0.6, 0.8, 3.2],
+        [3.8, -0.5, -0.6, 3.4],
+      ].forEach(([ox, oy, oz, r]) => {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), cloudMat);
+        puff.position.set(ox, oy, oz);
+        puff.scale.set(1.3, 0.65, 0.9);
+        cg.add(puff);
+      });
+      cg.position.set(cx, cy, cz);
+      cg.scale.setScalar(sc);
+      scene.add(cg);
+    });
+
+    // Lighting Rig (bright natural architectural daylight)
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0xd6d3d1, 1.35));
+
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
+    keyLight.position.set(38, 62, 36);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.left = -45;
+    keyLight.shadow.camera.right = 45;
+    keyLight.shadow.camera.top = 45;
+    keyLight.shadow.camera.bottom = -45;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 160;
+    keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7ca2cc, 0.52);
-    rimLight.position.set(-34, 24, -26);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.82);
+    rimLight.position.set(-36, 28, -28);
     scene.add(rimLight);
 
     // Procedural Textures & Materials
     const concreteTex = makeConcreteTexture();
     const oakTex = makeOakTexture();
     const marbleTex = makeMarbleTexture();
+    const stoneTex = makeStonePlazaTexture();
+    const grassTex = makeGrassTexture();
+    const facadeLimestoneTex = makeFacadeTexture('#e2e8f0', '#60a5fa');
+    const facadeSandstoneTex = makeFacadeTexture('#e7e5e4', '#475569');
 
     const matConcrete = new THREE.MeshStandardMaterial({
       map: concreteTex,
-      roughness: 0.78,
-      metalness: 0.14,
+      roughness: 0.72,
+      metalness: 0.08,
     });
     const matCore = new THREE.MeshStandardMaterial({
-      color: 0x2c3038,
+      color: 0x94a3b8,
       map: concreteTex,
-      roughness: 0.82,
-      metalness: 0.18,
+      roughness: 0.78,
+      metalness: 0.12,
     });
     const matGold = new THREE.MeshStandardMaterial({
       color: 0xd4b483,
@@ -344,11 +377,11 @@ export default function Hero() {
       metalness: 0.72,
     });
     const matGlass = new THREE.MeshPhysicalMaterial({
-      color: 0x2a4157,
-      roughness: 0.08,
-      metalness: 0.25,
+      color: 0x38bdf8,
+      roughness: 0.06,
+      metalness: 0.28,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.38,
       depthWrite: false,
     });
 
@@ -356,48 +389,153 @@ export default function Hero() {
     const towerGroup = new THREE.Group();
     scene.add(towerGroup);
 
+    // Lush Landscaped Ground Lawn
+    const lawn = new THREE.Mesh(
+      new THREE.PlaneGeometry(260, 260),
+      new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 })
+    );
+    lawn.rotation.x = -Math.PI / 2;
+    lawn.position.y = -0.06;
+    lawn.receiveShadow = true;
+    towerGroup.add(lawn);
+
+    // Urban Asphalt Roads & Lane Markings
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88 });
+    const roadFront = new THREE.Mesh(new THREE.PlaneGeometry(260, 9.5), roadMat);
+    roadFront.rotation.x = -Math.PI / 2;
+    roadFront.position.set(0, -0.03, 31);
+    roadFront.receiveShadow = true;
+    towerGroup.add(roadFront);
+
+    const roadSide = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 260), roadMat);
+    roadSide.rotation.x = -Math.PI / 2;
+    roadSide.position.set(31, -0.025, 0);
+    roadSide.receiveShadow = true;
+    towerGroup.add(roadSide);
+
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    for (let sx = -90; sx <= 90; sx += 10) {
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.28), stripeMat);
+      dash.rotation.x = -Math.PI / 2;
+      dash.position.set(sx, -0.015, 31);
+      towerGroup.add(dash);
+    }
+
+    // Travertine Stone Architectural Plaza
     const plaza = new THREE.Mesh(
       new THREE.BoxGeometry(52, 0.5, 52),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.72, metalness: 0.04 })
     );
     plaza.position.y = -0.25;
     plaza.receiveShadow = true;
     towerGroup.add(plaza);
 
-    const grid = new THREE.GridHelper(130, 52, 0x94a3b8, 0xe2e8f0);
-    grid.position.y = 0.02;
-    towerGroup.add(grid);
+    // Plaza Perimeter Curb
+    const curb = new THREE.Mesh(
+      new THREE.BoxGeometry(53, 0.14, 53),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.78 })
+    );
+    curb.position.y = -0.06;
+    curb.receiveShadow = true;
+    towerGroup.add(curb);
+
+    // Reflecting Pool with Stone Coping & Shimmering Water
+    const poolCoping = new THREE.Mesh(
+      new THREE.BoxGeometry(19.2, 0.18, 7.2),
+      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 })
+    );
+    poolCoping.position.set(0, 0.02, 11.5);
+    poolCoping.receiveShadow = true;
+    towerGroup.add(poolCoping);
 
     const pool = new THREE.Mesh(
       new THREE.PlaneGeometry(18, 6),
       new THREE.MeshPhysicalMaterial({
-        color: 0x3b82f6,
-        roughness: 0.12,
+        color: 0x0ea5e9,
+        roughness: 0.08,
         metalness: 0.35,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.82,
       })
     );
     pool.rotation.x = -Math.PI / 2;
-    pool.position.set(0, 0.04, 11.5);
+    pool.position.set(0, 0.12, 11.5);
     towerGroup.add(pool);
 
-    const skyMat = new THREE.MeshStandardMaterial({
-      color: 0xcbd5e1,
-      roughness: 0.85,
-      metalness: 0.08,
-    });
+    // Realistic Landscaped Trees around the Plaza
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+    const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
+    const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.82 });
     [
-      [-28, -22, 9, 20, 9],
-      [-17, -28, 10, 28, 8],
-      [22, -25, 10, 24, 9],
-      [34, -14, 9, 17, 10],
-      [-36, 4, 8, 15, 11],
-      [35, 10, 8, 18, 10],
-    ].forEach(([x, z, w, h, d]) => {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), skyMat);
+      [-21, 18],
+      [-21, 6],
+      [-21, -8],
+      [-21, -19],
+      [21, 18],
+      [21, 6],
+      [21, -8],
+      [21, -19],
+      [-13, 21],
+      [13, 21],
+    ].forEach(([tx, tz], idx) => {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.2, 8), trunkMat);
+      trunk.position.y = 1.1;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const canopyA = new THREE.Mesh(
+        new THREE.SphereGeometry(1.45, 10, 10),
+        idx % 2 === 0 ? leafMat1 : leafMat2
+      );
+      canopyA.position.y = 2.85;
+      canopyA.castShadow = true;
+      tree.add(canopyA);
+
+      const canopyB = new THREE.Mesh(new THREE.SphereGeometry(1.05, 10, 10), leafMat2);
+      canopyB.position.set(0.6, 2.4, 0.4);
+      canopyB.castShadow = true;
+      tree.add(canopyB);
+
+      tree.position.set(tx, 0, tz);
+      towerGroup.add(tree);
+    });
+
+    // Realistic Surrounding City Skyline with Glass & Stone Facades
+    const skyMatLimestone = new THREE.MeshStandardMaterial({
+      map: facadeLimestoneTex,
+      roughness: 0.45,
+      metalness: 0.25,
+    });
+    const skyMatSandstone = new THREE.MeshStandardMaterial({
+      map: facadeSandstoneTex,
+      roughness: 0.55,
+      metalness: 0.18,
+    });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+    [
+      [-32, -26, 11, 22, 10, 0],
+      [-18, -34, 12, 30, 10, 1],
+      [22, -32, 12, 26, 11, 0],
+      [42, -16, 11, 20, 12, 1],
+      [-42, 6, 10, 17, 12, 0],
+      [44, 14, 10, 21, 11, 1],
+      [-44, -12, 9, 14, 10, 1],
+      [4, -40, 14, 24, 10, 0],
+    ].forEach(([x, z, w, h, d, variant]) => {
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        variant === 0 ? skyMatLimestone : skyMatSandstone
+      );
       b.position.set(x, h / 2, z);
+      b.castShadow = true;
+      b.receiveShadow = true;
       towerGroup.add(b);
+
+      // Rooftop mechanical penthouse
+      const ph = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, 2.2, d * 0.45), roofMat);
+      ph.position.set(x, h + 1.1, z);
+      towerGroup.add(ph);
     });
 
     // Deep Piling & Mat Foundation (raised slightly to prevent z-fighting with plaza)
@@ -909,9 +1047,7 @@ export default function Hero() {
       if (!track) return;
       const rect = track.getBoundingClientRect();
       const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-      if (!isPlayingRef.current) {
-        targetTRef.current = clamp01(-rect.top / maxScroll) * DURATION;
-      }
+      targetTRef.current = clamp01(-rect.top / maxScroll) * DURATION;
       setHudVisible(-rect.top <= maxScroll + 80);
     };
 
@@ -926,22 +1062,9 @@ export default function Hero() {
 
     // 60fps Animation Loop
     let rafId = 0;
-    let lastTs = performance.now();
-    let lastHudSec = -1;
 
-    const animate = (ts: number) => {
+    const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-      lastTs = ts;
-
-      if (isPlayingRef.current) {
-        targetTRef.current += dt;
-        if (targetTRef.current >= DURATION) {
-          targetTRef.current = DURATION;
-          isPlayingRef.current = false;
-          setIsPlaying(false);
-        }
-      }
 
       currentTRef.current += (targetTRef.current - currentTRef.current) * 0.1;
       const t = currentTRef.current;
@@ -999,14 +1122,6 @@ export default function Hero() {
       sampleCamera(t);
       renderer.render(scene, camera);
 
-      // Throttle React state updates for time/percent readout
-      const wholeSec = Math.floor(t);
-      if (wholeSec !== lastHudSec || isPlayingRef.current) {
-        lastHudSec = wholeSec;
-        setDisplayTime(formatTime(t));
-        setProgressPct(Math.round(clamp01(t / DURATION) * 100));
-      }
-
       const beatIdx = BEATS.findIndex((b) => t >= b.min && t < b.max);
       if (beatIdx !== -1 && beatIdx !== activeBeatRef.current) {
         activeBeatRef.current = beatIdx;
@@ -1023,16 +1138,18 @@ export default function Hero() {
       concreteTex.dispose();
       oakTex.dispose();
       marbleTex.dispose();
+      skyTex.dispose();
+      stoneTex.dispose();
+      grassTex.dispose();
+      facadeLimestoneTex.dispose();
+      facadeSandstoneTex.dispose();
       renderer.dispose();
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => {});
-      }
     };
   }, []);
 
   return (
     <div id="showcase" className="relative w-full bg-white text-[#0B1648]">
-      {/* Fixed 3D Stage (stays locked even after the 45s film ends) */}
+      {/* Fixed 3D Stage (stays locked even after scrolling) */}
       <div
         className="fixed inset-0 z-0 h-screen w-screen overflow-hidden"
         style={{
@@ -1044,54 +1161,13 @@ export default function Hero() {
         <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
       </div>
 
-      {/* Floating Film Controls Bar (positioned below the sticky public Navbar) */}
-      <div className="pointer-events-none fixed left-0 right-0 top-20 z-30 flex items-center justify-between px-6 py-2 md:px-10">
-        <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1.5 shadow-sm backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-[#B91C1C]" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B1648]">
-            <span className="text-[#B91C1C]">BTS</span> Developer&apos;s LTD
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleToggleSound}
-            title="Toggle Web Audio soundscape"
-            className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] shadow-sm backdrop-blur-md transition-all ${
-              soundOn
-                ? 'border-[#1D4ED8] bg-[#1D4ED8]/10 text-[#1D4ED8]'
-                : 'border-slate-200 bg-white/90 text-slate-700 hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
-            }`}
-          >
-            {soundOn ? 'Sound: ON' : 'Sound: OFF'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleTogglePlay}
-            className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white shadow-md transition-transform hover:-translate-y-0.5"
-          >
-            {isPlaying ? '❚❚ Pause Film' : progressPct >= 99 ? '▶ Replay 45s Film' : '▶ Play 45s Film'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleReset}
-            className="pointer-events-auto hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-700 shadow-sm backdrop-blur-md transition-all hover:border-[#B91C1C] hover:text-[#B91C1C] sm:inline-flex"
-          >
-            ↺ Reset
-          </button>
-        </div>
-      </div>
-
       {/* Fixed HUD Layer (fades smoothly once you scroll past the hero) */}
       <div
         className="pointer-events-none fixed inset-0 z-20 transition-opacity duration-500"
         style={{ opacity: hudVisible ? 1 : 0 }}
       >
         {/* Phase Narrative Card */}
-        <div className="pointer-events-none absolute bottom-24 left-5 max-w-md md:bottom-28 md:left-10">
+        <div className="pointer-events-none absolute bottom-6 left-5 max-w-md md:bottom-10 md:left-10">
           <div
             className="rounded-2xl border border-slate-200/90 bg-white/88 px-4 py-3.5 shadow-lg"
             style={{
@@ -1114,44 +1190,6 @@ export default function Hero() {
             <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
               {beat.desc}
             </p>
-          </div>
-        </div>
-
-        {/* Timeline Scrubber */}
-        <div className="pointer-events-auto absolute bottom-5 left-5 right-5 md:bottom-7 md:left-10 md:right-10">
-          <div
-            className="rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 shadow-lg md:px-6 md:py-3.5"
-            style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
-          >
-            <div className="mb-2 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0B1648]">
-                  {displayTime} / 00:45
-                </span>
-                <span className="hidden text-slate-300 sm:inline">|</span>
-                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 sm:inline">
-                  {beat.title}
-                </span>
-              </div>
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B91C1C]">
-                {progressPct}%
-              </div>
-            </div>
-
-            <div
-              ref={timelineTrackRef}
-              onClick={handleScrub}
-              className="relative h-[5px] cursor-pointer rounded-full bg-slate-200"
-            >
-              <div
-                className="absolute bottom-0 left-0 top-0 rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#B91C1C]"
-                style={{ width: `${progressPct}%` }}
-              />
-              <div
-                className="pointer-events-none absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#1D4ED8] bg-white shadow-sm"
-                style={{ left: `${progressPct}%` }}
-              />
-            </div>
           </div>
         </div>
       </div>
