@@ -15,6 +15,7 @@ import type {
   PropertyStatusKey,
 } from "@/src/data/translations";
 import Reveal from "@/src/components/module/custom/common/Reveal";
+import ArchitecturalGridLines from "@/src/components/module/custom/common/ArchitecturalGridLines";
 import Image from "next/image";
 
 type FilterTab = "all" | PropertyCategory;
@@ -51,7 +52,8 @@ export default function PropertiesSection() {
       id="residences"
       className="relative z-25 w-full border-t border-slate-200 bg-white px-5 py-24 sm:px-8 lg:px-12"
     >
-      <div className="mx-auto max-w-7xl">
+      <ArchitecturalGridLines />
+      <div className="relative z-10 mx-auto max-w-7xl">
         {/* Section Header */}
         <Reveal>
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

@@ -13,6 +13,7 @@ import {
 import { siteConfig } from "@/src/config/site.config";
 import { useLanguage } from "@/src/context/LanguageContext";
 import Reveal from "@/src/components/module/custom/common/Reveal";
+import ArchitecturalGridLines from "@/src/components/module/custom/common/ArchitecturalGridLines";
 
 export default function ContactSection() {
   const { t, selectedProject } = useLanguage();
@@ -69,7 +70,8 @@ export default function ContactSection() {
       id="contact"
       className="relative z-25 w-full border-t border-slate-200 bg-[#F8FAFC] px-5 py-24 sm:px-8 lg:px-12"
     >
-      <div className="mx-auto max-w-7xl">
+      <ArchitecturalGridLines />
+      <div className="relative z-10 mx-auto max-w-7xl">
         <Reveal>
           <div className="max-w-2xl">
             <div className="mb-3 flex items-center gap-2.5">
