@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { useLanguage } from '@/src/context/LanguageContext';
 
 /**
  * Beat definition for the 45-second architectural narrative timeline.
@@ -711,6 +712,7 @@ function makeHeroInteriorTexture(): THREE.CanvasTexture {
 }
 
 export default function Hero() {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollTrackRef = useRef<HTMLElement | null>(null);
 
@@ -3199,6 +3201,7 @@ export default function Hero() {
 
   const introDismissed = introProgress >= 0.98;
   const hudOpacity = hudVisible ? clamp01((introProgress - 0.45) / 0.55) : 0;
+  const localizedBeat = t.hero.beats[activeBeatIdx] ?? beat;
 
   return (
     <div id="showcase" className="relative w-full overflow-x-clip bg-white text-[#0B1648]">
@@ -3252,13 +3255,13 @@ export default function Hero() {
             <div className="mb-3 flex items-center gap-2.5 sm:mb-4 sm:gap-3">
               <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
               <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-slate-200 sm:text-[11px] sm:tracking-[0.26em]">
-                BTS Developer&apos;s LTD &middot; Zenki Developer Group
+                {t.hero.eyebrow}
               </span>
             </div>
 
             {/* Main Headline */}
             <h1 className="text-3xl font-light leading-[1.1] tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-6xl">
-              Real Estate &amp; Landmark Architecture.
+              {t.hero.headline}
             </h1>
 
             {/* Thin Brand Hairline */}
@@ -3269,20 +3272,20 @@ export default function Hero() {
 
             {/* One-Line Subtitle */}
             <p className="text-sm font-normal text-slate-200/90 sm:text-lg">
-              Residential estates and commercial towers built for generations.
+              {t.hero.subtitle}
             </p>
           </div>
 
           {/* Minimal Bottom Hairline Divider & Scroll Cue */}
           <div className="mt-6 flex flex-col justify-between gap-3 border-t border-white/15 pt-4 sm:mt-10 sm:flex-row sm:items-center sm:gap-4 sm:pt-5">
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-300">
-              Dhaka &middot; Commercial &amp; Residential
+              {t.hero.locationBadge}
             </span>
 
             <div className="flex items-center justify-between gap-4 sm:justify-end">
               <div className="flex items-center gap-3">
                 <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F8FAFC]">
-                  Scroll to Explore
+                  {t.hero.scrollCue}
                 </span>
                 <div className="relative h-[2px] w-20 overflow-hidden rounded-full bg-white/20 sm:w-36">
                   <div
@@ -3296,7 +3299,7 @@ export default function Hero() {
                 onClick={handleSkipShowcase}
                 className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md transition active:scale-95 md:hidden"
               >
-                Skip <span aria-hidden="true">&rsaquo;</span>
+                {t.hero.skip} <span aria-hidden="true">&rsaquo;</span>
               </button>
             </div>
           </div>
@@ -3347,7 +3350,7 @@ export default function Hero() {
             aria-label="Skip 3D Showcase"
             className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0B1648] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition active:scale-95"
           >
-            Skip <span aria-hidden="true">&rsaquo;</span>
+            {t.hero.skip} <span aria-hidden="true">&rsaquo;</span>
           </button>
         </div>
 
@@ -3362,18 +3365,18 @@ export default function Hero() {
           >
             <div className="mb-1 flex items-center gap-2.5 sm:mb-2 sm:gap-3">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B91C1C]">
-                {beat.num}
+                {localizedBeat.num}
               </span>
               <span className="h-px w-6 bg-[#1D4ED8]/40 sm:w-7" />
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1D4ED8]">
-                {beat.tag}
+                {localizedBeat.tag}
               </span>
             </div>
             <h2 className="mb-1 text-lg font-semibold leading-[1.15] tracking-tight text-[#0B1648] sm:mb-1.5 sm:text-2xl md:text-3xl">
-              {beat.title}
+              {localizedBeat.title}
             </h2>
             <p className="text-[11px] leading-snug text-slate-600 sm:text-sm sm:leading-relaxed">
-              {beat.desc}
+              {localizedBeat.desc}
             </p>
           </div>
         </div>
