@@ -16,6 +16,7 @@ interface FilmBeat {
 }
 
 const DURATION = 45.0;
+const INTRO_SCROLL_PX = 520;
 const FLOORS = 24;
 const FLOOR_H = 1.25;
 const TOWER_W = 12.0;
@@ -259,8 +260,11 @@ export default function Hero() {
   const targetTRef = useRef(0);
   const currentTRef = useRef(0);
   const activeBeatRef = useRef(0);
+  const introTargetRef = useRef(0);
+  const introCurrentRef = useRef(0);
 
   // UI State
+  const [introProgress, setIntroProgress] = useState(0);
   const [hudVisible, setHudVisible] = useState(true);
   const [beat, setBeat] = useState<FilmBeat>(BEATS[0]);
 
@@ -1043,13 +1047,19 @@ export default function Hero() {
 
     // Scroll & Resize listeners
     const onScroll = () => {
+      introTargetRef.current = clamp01(window.scrollY / INTRO_SCROLL_PX);
+
       const track = scrollTrackRef.current;
       if (!track) return;
       const rect = track.getBoundingClientRect();
       const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-      targetTRef.current = clamp01(-rect.top / maxScroll) * DURATION;
+      const effectiveScroll = Math.max(0, -rect.top - INTRO_SCROLL_PX);
+      const effectiveRange = Math.max(1, maxScroll - INTRO_SCROLL_PX);
+      targetTRef.current = clamp01(effectiveScroll / effectiveRange) * DURATION;
       setHudVisible(-rect.top <= maxScroll + 80);
     };
+
+    onScroll();
 
     const onResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -1062,9 +1072,20 @@ export default function Hero() {
 
     // 60fps Animation Loop
     let rafId = 0;
+    let lastIntroRounded = -1;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+
+      // Smoothly damp opening intro overlay progress
+      introCurrentRef.current +=
+        (introTargetRef.current - introCurrentRef.current) * 0.12;
+      const easedIntro = easeOut(clamp01(introCurrentRef.current));
+      const introRounded = Math.round(easedIntro * 1000) / 1000;
+      if (introRounded !== lastIntroRounded) {
+        lastIntroRounded = introRounded;
+        setIntroProgress(easedIntro);
+      }
 
       currentTRef.current += (targetTRef.current - currentTRef.current) * 0.1;
       const t = currentTRef.current;
@@ -1076,8 +1097,10 @@ export default function Hero() {
       const pCrown = easeOut(seg(t, 15.0, 18.0));
 
       pileGroup.scale.set(Math.max(0.001, pPile), 1, Math.max(0.001, pPile));
-      coreMesh.scale.y = Math.max(0.001, pCore);
-      mepGroup.scale.y = Math.max(0.001, pCore);
+      const coreScaleY = Math.max(0.001, pCore);
+      coreMesh.scale.y = coreScaleY;
+      coreMesh.position.y = ((TOTAL_H + 0.6) * coreScaleY) / 2;
+      mepGroup.scale.y = coreScaleY;
 
       elevatorCab.position.y = lerp(
         1.5,
@@ -1107,7 +1130,7 @@ export default function Hero() {
         }
       });
 
-      coreMesh.visible = !inCutaway;
+      coreMesh.visible = !inCutaway && pCore > 0.01;
       mepGroup.visible = !inCutaway && pCore > 0.1;
       elevatorCab.visible = !inCutaway && pCore > 0.2;
       crown.visible = !inCutaway && pCrown > 0.01;
@@ -1135,6 +1158,16 @@ export default function Hero() {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry?.dispose();
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => m.dispose());
+          } else {
+            obj.material?.dispose();
+          }
+        }
+      });
       concreteTex.dispose();
       oakTex.dispose();
       marbleTex.dispose();
@@ -1147,9 +1180,12 @@ export default function Hero() {
     };
   }, []);
 
+  const introDismissed = introProgress >= 0.98;
+  const hudOpacity = hudVisible ? clamp01((introProgress - 0.45) / 0.55) : 0;
+
   return (
-    <div id="showcase" className="relative w-full bg-white text-[#0B1648]">
-      {/* Fixed 3D Stage (stays locked even after scrolling) */}
+    <div id="showcase" className="relative w-full overflow-x-clip bg-white text-[#0B1648]">
+      {/* Fixed 3D Stage (stays locked even after the 45s film ends) */}
       <div
         className="fixed inset-0 z-0 h-screen w-screen overflow-hidden"
         style={{
@@ -1161,10 +1197,203 @@ export default function Hero() {
         <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
       </div>
 
-      {/* Fixed HUD Layer (fades smoothly once you scroll past the hero) */}
+      {/* 1. Opening Brand Intro Overlay (Buttonless Scroll-Split) */}
+      <div
+        aria-hidden={introDismissed}
+        className={`fixed inset-0 z-30 flex flex-col justify-between pt-16 ${
+          introDismissed ? 'pointer-events-none' : 'pointer-events-auto'
+        }`}
+      >
+        {/* Top & Bottom Parting Architectural Split Panels (seamless at scrollY=0) */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[calc(50%+1px)] bg-white"
+          style={{
+            transform: `translate3d(0, -${introProgress * 100}%, 0)`,
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-white"
+          style={{
+            background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
+            transform: `translate3d(0, ${introProgress * 100}%, 0)`,
+          }}
+        />
+
+        {/* Subtle Architectural Radial Glow */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: Math.max(0, 1 - introProgress * 1.4),
+            background:
+              'radial-gradient(circle at 78% 42%, rgba(29, 78, 216, 0.06), transparent 52%), radial-gradient(circle at 20% 75%, rgba(185, 28, 28, 0.04), transparent 45%)',
+          }}
+        />
+
+        {/* Editorial Real Estate Content (lifts, fades, and unblurs smoothly on scroll) */}
+        <div
+          className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-between px-6 py-7 sm:px-10 md:py-10"
+          style={{
+            opacity: Math.max(0, 1 - introProgress * 1.25),
+            transform: `translate3d(0, -${introProgress * 44}px, 0)`,
+            filter: `blur(${introProgress * 6}px)`,
+          }}
+        >
+          {/* Top Eyebrow */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-blue-200/80 bg-blue-50/90 px-4 py-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#B91C1C]" />
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#1D4ED8]">
+                BTS Developer&apos;s LTD / Zenki Developer Group
+              </span>
+            </div>
+            <span className="hidden font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400 sm:inline">
+              Dhaka &bull; Commercial &amp; Residential
+            </span>
+          </div>
+
+          {/* Balanced 2-Column Real Estate Showcase */}
+          <div className="my-auto grid grid-cols-1 items-center gap-8 py-4 lg:grid-cols-12 lg:gap-12">
+            {/* Left: Editorial Headline & Vision */}
+            <div className="lg:col-span-7">
+              <h1 className="text-4xl font-bold leading-[1.06] tracking-tight text-[#0B1648] sm:text-5xl lg:text-6xl">
+                Building icons that define tomorrow.
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                BTS Developer&apos;s LTD &amp; Zenki Developer Limited Group unite
+                precision structural engineering, landmark commercial towers, and
+                bespoke residential sanctuaries built for generations.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#0B1648]/80">
+                <span className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1D4ED8]" />
+                  Luxury Residences
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" />
+                  Commercial Skylines
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0B1648]" />
+                  BNBC &amp; Zone 4 Compliant
+                </span>
+              </div>
+            </div>
+
+            {/* Right: Architectural Property Dossier Card (buttonless) */}
+            <div className="hidden lg:col-span-5 lg:block">
+              <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-6 shadow-sm">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B91C1C]">
+                      Flagship Development
+                    </p>
+                    <p className="mt-1 text-lg font-bold text-[#0B1648]">
+                      BTS Signature Tower &amp; Estates
+                    </p>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/logo.jpg"
+                    alt="BTS Developer's LTD Crest"
+                    className="h-11 w-11 rounded-lg bg-white object-contain p-0.5 ring-1 ring-slate-200"
+                  />
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
+                  <div className="rounded-xl bg-white p-3.5 ring-1 ring-slate-200/70">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                      Signature Residence
+                    </p>
+                    <p className="mt-1 font-semibold text-[#0B1648]">
+                      Suite 18A &middot; 2,460 sq ft
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white p-3.5 ring-1 ring-slate-200/70">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                      Facade System
+                    </p>
+                    <p className="mt-1 font-semibold text-[#0B1648]">
+                      Low-E Curtain Glass
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white p-3.5 ring-1 ring-slate-200/70">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                      Crown &amp; Plaza
+                    </p>
+                    <p className="mt-1 font-semibold text-[#0B1648]">
+                      Sky-Garden &amp; Pool
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white p-3.5 ring-1 ring-slate-200/70">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                      Engineering
+                    </p>
+                    <p className="mt-1 font-semibold text-[#0B1648]">
+                      Deep Piling &amp; Core
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
+                  <span>Interactive 3D Construction Tour</span>
+                  <span className="font-semibold text-[#1D4ED8]">45s Experience</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Hairline Stats & Minimal Scroll to Unveil Progress */}
+          <div className="space-y-4 border-t border-slate-200 pt-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="border-l-2 border-[#1D4ED8] pl-3">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                  Vertical Scale
+                </p>
+                <p className="mt-0.5 text-base font-bold text-[#0B1648]">
+                  24+ Floors
+                </p>
+              </div>
+              <div className="border-l-2 border-[#B91C1C] pl-3">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                  Structural Standard
+                </p>
+                <p className="mt-0.5 text-base font-bold text-[#0B1648]">
+                  Zone 4 Seismic Engineered
+                </p>
+              </div>
+              <div className="border-l-2 border-[#0B1648] pl-3">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                  Delivery Scope
+                </p>
+                <p className="mt-0.5 text-base font-bold text-[#0B1648]">
+                  Turnkey Interior &amp; Exterior
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#B91C1C]">
+                Scroll to Unveil
+              </span>
+              <div className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#B91C1C]"
+                  style={{ width: `${Math.max(8, Math.round(introProgress * 100))}%` }}
+                />
+              </div>
+              <span className="font-mono text-[10px] font-semibold text-[#0B1648]">
+                {Math.round(introProgress * 100)}%
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Fixed HUD Layer (Phase Narrative Card) */}
       <div
         className="pointer-events-none fixed inset-0 z-20 transition-opacity duration-500"
-        style={{ opacity: hudVisible ? 1 : 0 }}
+        style={{ opacity: hudOpacity }}
       >
         {/* Phase Narrative Card */}
         <div className="pointer-events-none absolute bottom-6 left-5 max-w-md md:bottom-10 md:left-10">
@@ -1184,9 +1413,9 @@ export default function Hero() {
                 {beat.tag}
               </span>
             </div>
-            <h1 className="mb-1.5 text-2xl font-semibold leading-[1.1] tracking-tight text-[#0B1648] sm:text-3xl">
+            <h2 className="mb-1.5 text-2xl font-semibold leading-[1.1] tracking-tight text-[#0B1648] sm:text-3xl">
               {beat.title}
-            </h1>
+            </h2>
             <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
               {beat.desc}
             </p>
