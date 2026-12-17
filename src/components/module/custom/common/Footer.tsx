@@ -8,7 +8,7 @@ import { siteConfig } from "@/src/config/site.config";
  * Public-facing footer branded for BTS Developer's LTD in white/light mode.
  */
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = 2026;
 
   return (
     <footer

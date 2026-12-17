@@ -371,27 +371,6 @@ function makeGrassTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function makeWaterBumpTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#808080';
-  ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 160; i++) {
-    const x = Math.random() * 256;
-    const y = Math.random() * 256;
-    const w = 16 + Math.random() * 38;
-    const shade = Math.random() > 0.5 ? 'rgba(210,210,210,0.18)' : 'rgba(50,50,50,0.18)';
-    ctx.fillStyle = shade;
-    ctx.fillRect(x, y, w, 2);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 2);
-  return tex;
-}
-
 function isCityWindowLit(row: number, col: number): boolean {
   // Pseudo-random 2D integer hash (~38% lit) with zero diagonal repeating patterns
   let n = Math.imul(row + 17, 374761393) + Math.imul(col + 31, 668265263);
@@ -936,16 +915,6 @@ export default function Hero() {
       map: concreteTex,
       roughness: 0.82,
       metalness: 0.12,
-    });
-    const matNavySteel = new THREE.MeshStandardMaterial({
-      color: 0x0f2442,
-      roughness: 0.32,
-      metalness: 0.68,
-    });
-    const matGold = new THREE.MeshStandardMaterial({
-      color: 0xd4b483,
-      roughness: 0.34,
-      metalness: 0.72,
     });
     const matGlass = new THREE.MeshPhysicalMaterial({
       color: 0x16324f,
@@ -2959,17 +2928,12 @@ export default function Hero() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
 
-    // Finale Warm-Sunset Dusk & Sealed Glass Interpolation Colors
+    // Day Mood Sky, Fog & Glass Colors
     const dayBgColor = new THREE.Color(0xd8e2ec);
-    const duskBgColor = new THREE.Color(0x0b1628);
     const dayFogColor = new THREE.Color(0xd8e2ec);
-    const duskFogColor = new THREE.Color(0x3d2b24);
     const dayKeyColor = new THREE.Color(0xfff1dc);
-    const sunsetKeyColor = new THREE.Color(0xffcc88);
     const dayGlassColor = new THREE.Color(0x16324f);
-    const finaleGlassColor = new THREE.Color(0x16324f);
     const dayHemiColor = new THREE.Color(0xcde2f8);
-    const duskHemiColor = new THREE.Color(0x8c6d63);
 
     // 60fps Animation Loop
     let rafId = 0;
@@ -3048,7 +3012,6 @@ export default function Hero() {
 
       // 5. Grand Zoom-Out Finale (40.5s - 45s): Crisp Daytime Architectural Showcase (No Night Mode)
       const skyFinaleAlpha = 0;
-      const finaleAlpha = easeInOut(seg(t, 40.5, 43.5));
 
       goldTrailMat.opacity = 0;
       redTrailMat.opacity = 0;
