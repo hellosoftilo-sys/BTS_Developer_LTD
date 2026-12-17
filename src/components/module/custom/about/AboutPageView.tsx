@@ -4,17 +4,13 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Award,
   Building2,
   ChevronRight,
-  Clock,
   Compass,
   FileCheck2,
   Hammer,
-  Handshake,
   Leaf,
   Quote,
-  ShieldCheck,
   Target,
 } from "lucide-react";
 import { useLanguage } from "@/src/context/LanguageContext";
@@ -22,8 +18,8 @@ import { aboutData } from "@/src/data/aboutData";
 import FallbackImage from "@/src/components/module/custom/common/FallbackImage";
 import Reveal from "@/src/components/module/custom/common/Reveal";
 
-const CORE_VALUE_ICONS = [ShieldCheck, Award, Clock, Handshake];
 const QUALITY_ICONS = [Building2, Hammer, Leaf, FileCheck2];
+const BN_NUMERALS = ["০১", "০২", "০৩", "০৪"];
 
 export default function AboutPageView() {
   const { lang } = useLanguage();
@@ -35,10 +31,17 @@ export default function AboutPageView() {
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F2442]">
       {/* 1. Clean Editorial Hero */}
       <section className="relative overflow-hidden bg-[#0F2442] text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(200,30,43,0.16),transparent_48%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.06),transparent_45%)]"
-        />
+        {/* Subtle low-opacity architectural skyline background */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <FallbackImage
+            src="/architectural-statement.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center opacity-20"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#081426]/95 via-[#0F2442]/85 to-[#0F2442]/95" />
+        </div>
         <div className="relative mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
           {/* Breadcrumb */}
           <nav
@@ -130,20 +133,23 @@ export default function AboutPageView() {
           </Reveal>
         </div>
 
-        {/* Sleek 4-column horizontal stats strip with thin borders */}
+        {/* Sleek Deep Navy 4-column horizontal stats bar */}
         <Reveal delayMs={120}>
-          <div className="mt-12 grid grid-cols-2 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="mt-12 grid grid-cols-2 divide-y divide-white/10 overflow-hidden rounded-2xl bg-[#0F2442] text-white shadow-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {aboutData.stats.map((stat) => (
               <div
                 key={stat.labelEn}
-                className="flex flex-col justify-center px-5 py-6 odd:border-r odd:border-slate-200 sm:odd:border-r-0 md:px-7"
+                className="flex flex-col justify-center px-5 py-7 odd:border-r odd:border-white/10 sm:odd:border-r-0 md:px-7"
               >
-                <span className="text-2xl font-bold tracking-tight text-[#0F2442] sm:text-3xl">
+                <span
+                  aria-hidden="true"
+                  className="mb-3 h-[2px] w-8 bg-[#C81E2B]"
+                />
+                <span className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   {pick(stat.valueEn, stat.valueBn)}
                 </span>
-                <span className="mt-1.5 flex items-center gap-2 text-xs font-medium text-slate-600 sm:text-sm">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]" />
-                  <span>{pick(stat.labelEn, stat.labelBn)}</span>
+                <span className="mt-1.5 text-xs font-medium text-slate-300 sm:text-sm">
+                  {pick(stat.labelEn, stat.labelBn)}
                 </span>
               </div>
             ))}
@@ -225,6 +231,17 @@ export default function AboutPageView() {
                 <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
                   {pick(aboutData.owner.bioEn, aboutData.owner.bioBn)}
                 </p>
+
+                {/* Formal Editorial Sign-off */}
+                <div className="pt-2">
+                  <div className="mb-3 h-[2px] w-10 bg-[#C81E2B]" />
+                  <p className="text-base font-bold text-[#0F2442]">
+                    {pick(aboutData.owner.nameEn, aboutData.owner.nameBn)}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500 sm:text-sm">
+                    {pick(aboutData.owner.roleEn, aboutData.owner.roleBn)}
+                  </p>
+                </div>
               </div>
             </Reveal>
           </div>
@@ -232,8 +249,9 @@ export default function AboutPageView() {
       </section>
 
       {/* 4. Mission & Vision */}
-      <section className="mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+      <section className="border-y border-slate-200/70 bg-slate-50/90">
+        <div className="mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
           {/* Mission Card (#C81E2B top accent) */}
           <Reveal>
             <div className="flex h-full flex-col rounded-2xl border border-slate-200 border-t-4 border-t-[#C81E2B] bg-white p-7 shadow-xs transition-shadow hover:shadow-md sm:p-9">
@@ -282,10 +300,11 @@ export default function AboutPageView() {
             </div>
           </Reveal>
         </div>
+        </div>
       </section>
 
       {/* 5. Core Values & Engineering Excellence */}
-      <section className="border-t border-slate-200 bg-white">
+      <section className="bg-white">
         <div className="mx-auto max-w-7xl space-y-16 px-5 py-12 md:px-12 md:py-20">
           {/* Core Values (4-column grid) */}
           <div>
@@ -319,26 +338,27 @@ export default function AboutPageView() {
               </div>
             </Reveal>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
               {aboutData.coreValues.map((value, idx) => {
-                const Icon = CORE_VALUE_ICONS[idx % CORE_VALUE_ICONS.length];
+                const numeral = isBn
+                  ? BN_NUMERALS[idx] ?? String(idx + 1)
+                  : String(idx + 1).padStart(2, "0");
                 const isRed = idx % 2 === 1;
                 return (
                   <Reveal key={value.titleEn} delayMs={idx * 60}>
-                    <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-md">
-                      <div
-                        className={`mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl ${
-                          isRed
-                            ? "bg-red-50 text-[#C81E2B]"
-                            : "bg-slate-200/70 text-[#0F2442]"
-                        }`}
+                    <div className="flex h-full flex-col">
+                      <span
+                        className={`text-3xl font-light sm:text-4xl ${
+                          isBn ? "" : "font-mono tracking-tight"
+                        } ${isRed ? "text-[#C81E2B]/80" : "text-[#0F2442]/35"}`}
                       >
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <h3 className="text-base font-bold text-[#0F2442]">
+                        {numeral}
+                      </span>
+                      <div className="my-4 h-px w-full bg-slate-200" />
+                      <h3 className="text-lg font-bold text-[#0F2442]">
                         {pick(value.titleEn, value.titleBn)}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                         {pick(value.descEn, value.descBn)}
                       </p>
                     </div>

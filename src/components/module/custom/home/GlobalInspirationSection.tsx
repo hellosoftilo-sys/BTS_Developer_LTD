@@ -52,7 +52,7 @@ export default function GlobalInspirationSection() {
   return (
     <section
       id="inspirations"
-      className="relative z-25 w-full overflow-hidden bg-[#081426] px-5 py-24 text-white sm:px-8 sm:py-28 lg:px-12 lg:py-32"
+      className="relative z-25 w-full scroll-mt-16 overflow-hidden bg-[#081426] px-5 py-16 text-white sm:px-8 sm:py-20 lg:px-12 lg:py-20"
     >
       {/* Subtle Ambient Architectural Glow */}
       <div
@@ -67,7 +67,7 @@ export default function GlobalInspirationSection() {
       <div className="relative mx-auto max-w-7xl">
         {/* Minimal Luxury Section Header */}
         <Reveal>
-          <div className="mb-12 max-w-3xl lg:mb-16">
+          <div className="mb-8 max-w-3xl lg:mb-10">
             <div className="mb-3 flex items-center gap-2.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#C81E2B]" />
               <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-slate-300">
@@ -82,7 +82,7 @@ export default function GlobalInspirationSection() {
 
         {/* Desktop Experience: Interactive Expanding Accordion Gallery */}
         <Reveal>
-          <div className="hidden h-[560px] w-full gap-3 lg:flex xl:h-[620px]">
+          <div className="hidden h-[430px] w-full gap-3 lg:flex xl:h-[480px]">
             {items.map((item, index) => {
               const isActive = index === activeIndex;
               const indexNumber = String(index + 1).padStart(2, "0");
@@ -174,7 +174,7 @@ export default function GlobalInspirationSection() {
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    <span className="max-h-[280px] truncate text-sm font-medium tracking-wide text-white/85 [writing-mode:vertical-rl] rotate-180">
+                    <span className="max-h-[220px] truncate text-sm font-medium tracking-wide text-white/85 [writing-mode:vertical-rl] rotate-180">
                       {item.name}
                     </span>
                   </div>
@@ -200,7 +200,7 @@ export default function GlobalInspirationSection() {
                   ref={(el) => {
                     cardRefs.current[index] = el;
                   }}
-                  className="relative h-[440px] min-w-[82vw] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/15 bg-[#0F2442] sm:min-w-[60vw]"
+                  className="relative h-[360px] min-w-[82vw] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/15 bg-[#0F2442] sm:h-[400px] sm:min-w-[60vw]"
                 >
                   <FallbackImage
                     src={item.image}
