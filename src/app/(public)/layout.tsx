@@ -1,9 +1,17 @@
+import Footer from "@/src/components/module/custom/common/Footer";
+import Navbar from "@/src/components/module/custom/common/Navbar";
 import React from "react";
 
-export default function layout({ children }: { children: React.ReactNode }) {
-    return (
-        <div>
-            {children}
-        </div>
-    );
-};
+export default function PublicLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </div>
+  );
+}

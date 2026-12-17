@@ -1031,25 +1031,25 @@ export default function Hero() {
   }, []);
 
   return (
-    <div className="relative w-full bg-[#08090c] text-[#f3f0ea]">
+    <div id="showcase" className="relative w-full bg-[#060b1d] text-[#f3f0ea]">
       {/* Fixed 3D Stage (stays locked even after the 45s film ends) */}
       <div
         className="fixed inset-0 z-0 h-screen w-screen overflow-hidden"
         style={{
           background:
-            'radial-gradient(ellipse 75% 55% at 50% 45%, rgba(212, 180, 131, 0.06), transparent 70%), #08090c',
+            'radial-gradient(ellipse 75% 55% at 50% 45%, rgba(29, 78, 216, 0.14), transparent 70%), #060b1d',
         }}
         aria-hidden="true"
       >
         <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
       </div>
 
-      {/* Fixed Top Navigation Bar */}
-      <header className="pointer-events-none fixed left-0 right-0 top-0 z-30 flex items-center justify-between px-6 py-4 md:px-10 md:py-6">
-        <div className="pointer-events-auto flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full bg-[#d4b483] shadow-[0_0_12px_rgba(212,180,131,0.9)]" />
-          <span className="text-xs uppercase tracking-[0.28em] text-[#f3f0ea] md:text-sm">
-            AURA <span className="text-[#d4b483]">2050</span>
+      {/* Floating Film Controls Bar (positioned below the sticky public Navbar) */}
+      <div className="pointer-events-none fixed left-0 right-0 top-20 z-30 flex items-center justify-between px-6 py-2 md:px-10">
+        <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-white/15 bg-[#0b1648]/75 px-3.5 py-1.5 backdrop-blur-md">
+          <span className="h-2 w-2 rounded-full bg-[#ef4444] shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white">
+            <span className="text-[#ef4444]">BTS</span> Developer&apos;s LTD
           </span>
         </div>
 
@@ -1060,8 +1060,8 @@ export default function Hero() {
             title="Toggle Web Audio soundscape"
             className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
               soundOn
-                ? 'border-[#d4b483]/70 bg-[#d4b483]/15 text-[#f3d6a2]'
-                : 'border-[#f3f0ea]/15 bg-[#0c0e13]/70 text-[#f3f0ea]/60 hover:border-[#d4b483]/55 hover:text-[#f3f0ea]'
+                ? 'border-blue-400/70 bg-blue-600/25 text-blue-100'
+                : 'border-white/15 bg-[#0b1648]/75 text-white/75 hover:border-blue-400/60 hover:text-white'
             }`}
           >
             {soundOn ? 'Sound: ON' : 'Sound: OFF'}
@@ -1070,7 +1070,7 @@ export default function Hero() {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#e7cba0] to-[#c8a26c] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#08090c] shadow-[0_8px_24px_-8px_rgba(212,180,131,0.55)] transition-transform hover:-translate-y-0.5"
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white shadow-[0_8px_24px_-8px_rgba(29,78,216,0.75)] transition-transform hover:-translate-y-0.5"
           >
             {isPlaying ? '❚❚ Pause Film' : progressPct >= 99 ? '▶ Replay 45s Film' : '▶ Play 45s Film'}
           </button>
@@ -1078,12 +1078,12 @@ export default function Hero() {
           <button
             type="button"
             onClick={handleReset}
-            className="pointer-events-auto hidden items-center gap-1.5 rounded-full border border-[#f3f0ea]/15 bg-[#0c0e13]/70 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f3f0ea]/60 transition-all hover:border-[#d4b483]/55 hover:text-[#f3f0ea] sm:inline-flex"
+            className="pointer-events-auto hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#0b1648]/75 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/75 transition-all hover:border-[#ef4444]/60 hover:text-white sm:inline-flex"
           >
             ↺ Reset
           </button>
         </div>
-      </header>
+      </div>
 
       {/* Fixed HUD Layer (fades smoothly once you scroll past the hero) */}
       <div
@@ -1093,27 +1093,27 @@ export default function Hero() {
         {/* Phase Narrative Card */}
         <div className="pointer-events-none absolute bottom-24 left-5 max-w-md md:bottom-28 md:left-10">
           <div
-            className="rounded-2xl border border-[#f3f0ea]/15 px-4 py-3.5"
+            className="rounded-2xl border border-white/15 px-4 py-3.5"
             style={{
               background:
-                'linear-gradient(135deg, rgba(8, 9, 12, 0.82), rgba(8, 9, 12, 0.56))',
+                'linear-gradient(135deg, rgba(11, 22, 72, 0.85), rgba(6, 11, 29, 0.7))',
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
             }}
           >
             <div className="mb-2 flex items-center gap-3">
-              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#d4b483]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#ef4444]">
                 {beat.num}
               </span>
-              <span className="h-px w-7 bg-[#d4b483]/45" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3f0ea]/65">
+              <span className="h-px w-7 bg-blue-400/50" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-blue-200/80">
                 {beat.tag}
               </span>
             </div>
-            <h1 className="mb-1.5 text-2xl font-light leading-[1.1] tracking-tight text-[#f3f0ea] sm:text-3xl">
+            <h1 className="mb-1.5 text-2xl font-light leading-[1.1] tracking-tight text-white sm:text-3xl">
               {beat.title}
             </h1>
-            <p className="text-xs font-light leading-relaxed text-[#f3f0ea]/80 sm:text-sm">
+            <p className="text-xs font-light leading-relaxed text-slate-200/85 sm:text-sm">
               {beat.desc}
             </p>
           </div>
@@ -1122,20 +1122,20 @@ export default function Hero() {
         {/* Timeline Scrubber */}
         <div className="pointer-events-auto absolute bottom-5 left-5 right-5 md:bottom-7 md:left-10 md:right-10">
           <div
-            className="rounded-2xl border border-[#f3f0ea]/15 bg-[#0c0e13]/70 px-4 py-3 md:px-6 md:py-3.5"
+            className="rounded-2xl border border-white/15 bg-[#0b1648]/75 px-4 py-3 md:px-6 md:py-3.5"
             style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
           >
             <div className="mb-2 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs tracking-[0.14em] text-[#f3d6a2]">
+                <span className="font-mono text-xs tracking-[0.14em] text-blue-200">
                   {displayTime} / 00:45
                 </span>
-                <span className="hidden text-[#f3f0ea]/25 sm:inline">|</span>
-                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3f0ea]/60 sm:inline">
+                <span className="hidden text-white/25 sm:inline">|</span>
+                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-white/70 sm:inline">
                   {beat.title}
                 </span>
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#d4b483]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#ef4444]">
                 {progressPct}%
               </div>
             </div>
@@ -1143,14 +1143,14 @@ export default function Hero() {
             <div
               ref={timelineTrackRef}
               onClick={handleScrub}
-              className="relative h-[5px] cursor-pointer rounded-full bg-[#f3f0ea]/15"
+              className="relative h-[5px] cursor-pointer rounded-full bg-white/15"
             >
               <div
-                className="absolute bottom-0 left-0 top-0 rounded-full bg-gradient-to-r from-[#b8945e] to-[#f3d6a2]"
+                className="absolute bottom-0 left-0 top-0 rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#3B82F6] to-[#ef4444]"
                 style={{ width: `${progressPct}%` }}
               />
               <div
-                className="pointer-events-none absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f5e2c0] shadow-[0_0_10px_rgba(243,214,162,0.85)]"
+                className="pointer-events-none absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_rgba(59,130,246,0.9)]"
                 style={{ left: `${progressPct}%` }}
               />
             </div>

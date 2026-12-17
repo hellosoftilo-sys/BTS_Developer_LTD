@@ -58,21 +58,21 @@ export interface ISiteConfig {
 
 export const siteConfig: ISiteConfig = {
   // ── Identity & Branding ───────────────────────────────────────────────────
-  appName: "Core Engine",
-  appSlug: "fde_core",
+  appName: "BTS Developer's LTD",
+  appSlug: "bts_developers_ltd",
   description:
-    "Frontend Core Engine — a configurable foundation for SaaS portals and internal business software.",
+    "BTS Developer's LTD — Premier Real Estate, Commercial Towers & Residential Property Development.",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  logoUrl: "/logo.png",
+  logoUrl: "/logo.jpg",
   faviconUrl: "/favicon.ico",
-  supportEmail: "support@example.com",
+  supportEmail: "info@btsdevelopersltd.com",
 
   // ── Theme (injected as CSS variables in the root layout) ─────────────────
   theme: {
-    // Brand Palette (Executive Slate & Royal Blue default)
-    primaryColor: "#2563eb",
-    secondaryColor: "#0f172a",
-    accentColor: "#0ea5e9",
+    // Brand Palette (Royal Blue, Midnight Navy & Crimson Red from BTS Developer's LTD logo)
+    primaryColor: "#1D4ED8",
+    secondaryColor: "#0B1648",
+    accentColor: "#B91C1C",
 
     // Color Mode Governance
     defaultMode: "light",
