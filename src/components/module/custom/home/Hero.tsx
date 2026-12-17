@@ -736,7 +736,8 @@ export default function Hero() {
       antialias: true,
       alpha: true,
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isMobileViewport = window.innerWidth < 768;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -747,9 +748,13 @@ export default function Hero() {
     scene.background = new THREE.Color(0xd8e2ec);
     scene.fog = new THREE.FogExp2(0xd8e2ec, 0.0075);
 
+    const initAspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const getResponsiveFov = (aspect: number) =>
+      aspect < 1 ? Math.min(72, 44 / Math.pow(aspect, 0.55)) : 44;
+
     const camera = new THREE.PerspectiveCamera(
-      44,
-      window.innerWidth / window.innerHeight,
+      getResponsiveFov(initAspect),
+      initAspect,
       0.15,
       600
     );
@@ -2920,9 +2925,14 @@ export default function Hero() {
     onScroll();
 
     const onResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      const w = window.innerWidth;
+      const h = Math.max(1, window.innerHeight);
+      const aspect = w / h;
+      camera.aspect = aspect;
+      camera.fov = getResponsiveFov(aspect);
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1.5 : 2));
+      renderer.setSize(w, h);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -3175,7 +3185,7 @@ export default function Hero() {
     <div id="showcase" className="relative w-full overflow-x-clip bg-white text-[#0B1648]">
       {/* Fixed 3D Stage (stays locked even after the 45s film ends) */}
       <div
-        className="fixed inset-0 z-0 h-screen w-screen overflow-hidden"
+        className="fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden"
         style={{
           background:
             'radial-gradient(ellipse 80% 60% at 50% 42%, rgba(29, 78, 216, 0.08), rgba(248, 250, 252, 0.95) 70%), #ffffff',
@@ -3213,39 +3223,39 @@ export default function Hero() {
 
         {/* Minimal Typography Anchored Bottom-Left + Bottom Hairline Scroll Cue */}
         <div
-          className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-8 sm:px-10 md:pb-12"
+          className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 md:pb-12"
           style={{
             transform: `translate3d(0, -${introProgress * 28}px, 0)`,
           }}
         >
           <div className="max-w-3xl">
             {/* Eyebrow */}
-            <div className="mb-4 flex items-center gap-3">
+            <div className="mb-3 flex items-center gap-2.5 sm:mb-4 sm:gap-3">
               <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.26em] text-slate-200">
+              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-slate-200 sm:text-[11px] sm:tracking-[0.26em]">
                 BTS Developer&apos;s LTD &middot; Zenki Developer Group
               </span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-4xl font-light leading-[1.08] tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-6xl">
+            <h1 className="text-3xl font-light leading-[1.1] tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-6xl">
               Real Estate &amp; Landmark Architecture.
             </h1>
 
             {/* Thin Brand Hairline */}
-            <div className="my-5 flex items-center gap-1.5">
+            <div className="my-4 flex items-center gap-1.5 sm:my-5">
               <span className="h-[2px] w-14 bg-[#2563EB]" />
               <span className="h-[2px] w-4 bg-[#DC2626]" />
             </div>
 
             {/* One-Line Subtitle */}
-            <p className="text-base font-normal text-slate-200/90 sm:text-lg">
+            <p className="text-sm font-normal text-slate-200/90 sm:text-lg">
               Residential estates and commercial towers built for generations.
             </p>
           </div>
 
           {/* Minimal Bottom Hairline Divider & Scroll Cue */}
-          <div className="mt-10 flex flex-col justify-between gap-4 border-t border-white/15 pt-5 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col justify-between gap-3 border-t border-white/15 pt-4 sm:mt-10 sm:flex-row sm:items-center sm:gap-4 sm:pt-5">
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-300">
               Dhaka &middot; Commercial &amp; Residential
             </span>
@@ -3271,35 +3281,35 @@ export default function Hero() {
         style={{ opacity: hudOpacity }}
       >
         {/* Phase Narrative Card */}
-        <div className="pointer-events-none absolute bottom-6 left-5 max-w-md md:bottom-10 md:left-10">
+        <div className="pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-8 sm:left-8 sm:max-w-md md:bottom-10 md:left-10">
           <div
-            className="rounded-2xl border border-slate-200/90 bg-white/88 px-4 py-3.5 shadow-lg"
+            className="rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2.5 shadow-lg sm:rounded-2xl sm:px-5 sm:py-4"
             style={{
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
             }}
           >
-            <div className="mb-2 flex items-center gap-3">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B91C1C]">
+            <div className="mb-1 flex items-center gap-2.5 sm:mb-2 sm:gap-3">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B91C1C]">
                 {beat.num}
               </span>
-              <span className="h-px w-7 bg-[#1D4ED8]/40" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1D4ED8]">
+              <span className="h-px w-6 bg-[#1D4ED8]/40 sm:w-7" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1D4ED8]">
                 {beat.tag}
               </span>
             </div>
-            <h2 className="mb-1.5 text-2xl font-semibold leading-[1.1] tracking-tight text-[#0B1648] sm:text-3xl">
+            <h2 className="mb-1 text-lg font-semibold leading-[1.15] tracking-tight text-[#0B1648] sm:mb-1.5 sm:text-2xl md:text-3xl">
               {beat.title}
             </h2>
-            <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+            <p className="text-[11px] leading-snug text-slate-600 sm:text-sm sm:leading-relaxed">
               {beat.desc}
             </p>
           </div>
         </div>
       </div>
 
-      {/* 1600vh Scroll Track */}
-      <section ref={scrollTrackRef} className="pointer-events-none relative z-[1] h-[1600vh] w-full" />
+      {/* Responsive Scroll Track (shorter on mobile for effortless thumb-scrolling) */}
+      <section ref={scrollTrackRef} className="pointer-events-none relative z-[1] h-[900vh] w-full md:h-[1600vh]" />
     </div>
   );
 }
