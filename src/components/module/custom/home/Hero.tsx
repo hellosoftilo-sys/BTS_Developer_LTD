@@ -1,0 +1,1165 @@
+'use client';
+
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import * as THREE from 'three';
+
+/**
+ * Beat definition for the 45-second architectural narrative timeline.
+ */
+interface FilmBeat {
+  min: number;
+  max: number;
+  num: string;
+  tag: string;
+  title: string;
+  desc: string;
+}
+
+const DURATION = 45.0;
+const FLOORS = 24;
+const FLOOR_H = 1.25;
+const TOWER_W = 12.0;
+const TOWER_D = 9.6;
+const TOTAL_H = FLOORS * FLOOR_H; // 30
+const HERO_FLOOR_IDX = 17; // Floor 18 (0-indexed)
+const HERO_Y = HERO_FLOOR_IDX * FLOOR_H;
+
+const BEATS: FilmBeat[] = [
+  {
+    min: 0,
+    max: 6,
+    num: '01 / 07',
+    tag: '00:00 – 00:06',
+    title: 'Foundation & Piling',
+    desc: 'Deep bored concrete piles beneath a heavy mat foundation anchor the 24-story tower.',
+  },
+  {
+    min: 6,
+    max: 12,
+    num: '02 / 07',
+    tag: '00:06 – 00:12',
+    title: 'Core & Vertical Systems',
+    desc: 'Reinforced concrete shear core, animated glass elevator, and color-coded MEP risers.',
+  },
+  {
+    min: 12,
+    max: 18,
+    num: '03 / 07',
+    tag: '00:12 – 00:18',
+    title: 'Structural Rise & Crown',
+    desc: 'Twenty-four slabs with champagne-gold columns and Low-E curtain wall lock into elevation.',
+  },
+  {
+    min: 18,
+    max: 24,
+    num: '04 / 07',
+    tag: '00:18 – 00:24',
+    title: 'Approaching Suite 18A',
+    desc: 'Upper floors open smoothly in an architectural cutaway as the camera glides to Floor 18.',
+  },
+  {
+    min: 24,
+    max: 32,
+    num: '05 / 07',
+    tag: '00:24 – 00:32',
+    title: 'Living Salon & Kitchen',
+    desc: 'Soft warm architectural lighting brings the oak lounge and Calacatta marble island to life.',
+  },
+  {
+    min: 32,
+    max: 41,
+    num: '06 / 07',
+    tag: '00:32 – 00:41',
+    title: 'Master Suite & Layout',
+    desc: 'Calm, unobstructed view across the full floorplate with zero wall clipping.',
+  },
+  {
+    min: 41,
+    max: 46,
+    num: '07 / 07',
+    tag: '00:41 – 00:45',
+    title: 'Completed Tower Finale',
+    desc: 'The facade seals back into place, revealing the fully completed 24-story tower.',
+  },
+];
+
+// Math helpers
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const seg = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
+const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x: number) =>
+  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function formatTime(sec: number): string {
+  const w = Math.floor(Math.max(0, Math.min(DURATION, sec)));
+  return `00:${String(w).padStart(2, '0')}`;
+}
+
+/**
+ * Procedural Canvas PBR Texture Generators (zero external asset URLs).
+ */
+function makeConcreteTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#3a3f47';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 4200; i++) {
+    const v = 46 + Math.floor(Math.random() * 28);
+    ctx.fillStyle = `rgba(${v},${v + 2},${v + 5},0.35)`;
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  ctx.strokeStyle = 'rgba(20,22,26,0.35)';
+  ctx.lineWidth = 1;
+  for (let y = 0; y < 256; y += 32) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function makeOakTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#8b6e4e';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 16) {
+    const shade = (y / 16) % 2 === 0 ? 6 : -6;
+    ctx.fillStyle = `rgb(${139 + shade},${110 + shade},${78 + shade})`;
+    ctx.fillRect(0, y, 256, 15);
+    ctx.fillStyle = 'rgba(65,48,32,0.28)';
+    ctx.fillRect(0, y + 15, 256, 1);
+    for (let g = 0; g < 18; g++) {
+      ctx.fillStyle = `rgba(92,68,44,${0.08 + Math.random() * 0.1})`;
+      ctx.fillRect(0, y + Math.random() * 14, 256, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2.5);
+  return tex;
+}
+
+function makeMarbleTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#ece9e2';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 8; i++) {
+    ctx.strokeStyle =
+      i % 2 === 0 ? 'rgba(130,126,120,0.22)' : 'rgba(196,170,126,0.2)';
+    ctx.lineWidth = 1 + Math.random() * 1.8;
+    ctx.beginPath();
+    let x = 0;
+    let y = Math.random() * 256;
+    ctx.moveTo(x, y);
+    while (x < 256) {
+      x += 18;
+      y += (Math.random() - 0.5) * 26;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+export default function Hero() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const scrollTrackRef = useRef<HTMLElement | null>(null);
+  const timelineTrackRef = useRef<HTMLDivElement | null>(null);
+
+  // Mutable animation refs (avoid React re-renders inside the 60fps loop)
+  const targetTRef = useRef(0);
+  const currentTRef = useRef(0);
+  const isPlayingRef = useRef(false);
+  const activeBeatRef = useRef(0);
+
+  // Web Audio refs
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const masterGainRef = useRef<GainNode | null>(null);
+
+  // UI State
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const [hudVisible, setHudVisible] = useState(true);
+  const [beat, setBeat] = useState<FilmBeat>(BEATS[0]);
+  const [displayTime, setDisplayTime] = useState('00:00');
+  const [progressPct, setProgressPct] = useState(0);
+
+  // Sync ref when state toggles
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
+  const initAudio = useCallback(() => {
+    if (audioCtxRef.current) return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    const gain = ctx.createGain();
+    gain.gain.value = 0.0001;
+    gain.connect(ctx.destination);
+
+    [110, 164.81, 220].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = freq;
+      g.gain.value = 0.035 / (idx + 1);
+      osc.connect(g);
+      g.connect(gain);
+      osc.start();
+    });
+
+    audioCtxRef.current = ctx;
+    masterGainRef.current = gain;
+  }, []);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      if (next) {
+        initAudio();
+        const ctx = audioCtxRef.current;
+        const gain = masterGainRef.current;
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        if (ctx && gain) {
+          gain.gain.exponentialRampToValueAtTime(0.45, ctx.currentTime + 0.8);
+        }
+      } else {
+        const ctx = audioCtxRef.current;
+        const gain = masterGainRef.current;
+        if (ctx && gain) {
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+        }
+      }
+      return next;
+    });
+  }, [initAudio]);
+
+  const handleTogglePlay = useCallback(() => {
+    setIsPlaying((prev) => {
+      if (prev) return false;
+      if (currentTRef.current >= DURATION - 0.15) {
+        targetTRef.current = 0;
+        currentTRef.current = 0;
+      }
+      return true;
+    });
+  }, []);
+
+  const handleReset = useCallback(() => {
+    setIsPlaying(false);
+    targetTRef.current = 0;
+    currentTRef.current = 0;
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      // ignore iframe scroll restrictions
+    }
+  }, []);
+
+  const handleScrub = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const track = timelineTrackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const ratio = clamp01((e.clientX - rect.left) / rect.width);
+    setIsPlaying(false);
+    targetTRef.current = ratio * DURATION;
+  }, []);
+
+  // Three.js Scene & Animation Loop
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x08090c, 0.0082);
+
+    const camera = new THREE.PerspectiveCamera(
+      44,
+      window.innerWidth / window.innerHeight,
+      0.15,
+      260
+    );
+
+    // Lighting Rig
+    scene.add(new THREE.HemisphereLight(0xc2cedd, 0x1a1714, 0.65));
+
+    const keyLight = new THREE.DirectionalLight(0xffe2ba, 1.18);
+    keyLight.position.set(32, 54, 34);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x7ca2cc, 0.52);
+    rimLight.position.set(-34, 24, -26);
+    scene.add(rimLight);
+
+    // Procedural Textures & Materials
+    const concreteTex = makeConcreteTexture();
+    const oakTex = makeOakTexture();
+    const marbleTex = makeMarbleTexture();
+
+    const matConcrete = new THREE.MeshStandardMaterial({
+      map: concreteTex,
+      roughness: 0.78,
+      metalness: 0.14,
+    });
+    const matCore = new THREE.MeshStandardMaterial({
+      color: 0x2c3038,
+      map: concreteTex,
+      roughness: 0.82,
+      metalness: 0.18,
+    });
+    const matGold = new THREE.MeshStandardMaterial({
+      color: 0xd4b483,
+      roughness: 0.34,
+      metalness: 0.72,
+    });
+    const matGlass = new THREE.MeshPhysicalMaterial({
+      color: 0x2a4157,
+      roughness: 0.08,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+    });
+
+    // Site, Skyline & Tower Group
+    const towerGroup = new THREE.Group();
+    scene.add(towerGroup);
+
+    const plaza = new THREE.Mesh(
+      new THREE.BoxGeometry(52, 0.5, 52),
+      new THREE.MeshStandardMaterial({ color: 0x111419, roughness: 0.88 })
+    );
+    plaza.position.y = -0.25;
+    plaza.receiveShadow = true;
+    towerGroup.add(plaza);
+
+    const grid = new THREE.GridHelper(130, 52, 0x3b3428, 0x181c24);
+    grid.position.y = 0.02;
+    towerGroup.add(grid);
+
+    const pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 6),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x1b3a4a,
+        roughness: 0.12,
+        metalness: 0.6,
+        transparent: true,
+        opacity: 0.85,
+      })
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(0, 0.04, 11.5);
+    towerGroup.add(pool);
+
+    const skyMat = new THREE.MeshStandardMaterial({
+      color: 0x12151d,
+      roughness: 0.9,
+      metalness: 0.1,
+    });
+    [
+      [-28, -22, 9, 20, 9],
+      [-17, -28, 10, 28, 8],
+      [22, -25, 10, 24, 9],
+      [34, -14, 9, 17, 10],
+      [-36, 4, 8, 15, 11],
+      [35, 10, 8, 18, 10],
+    ].forEach(([x, z, w, h, d]) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), skyMat);
+      b.position.set(x, h / 2, z);
+      towerGroup.add(b);
+    });
+
+    // Deep Piling & Mat Foundation (raised slightly to prevent z-fighting with plaza)
+    const pileGroup = new THREE.Group();
+    const pileGeo = new THREE.CylinderGeometry(0.32, 0.32, 5.5, 10);
+    for (let ix = 0; ix < 4; ix++) {
+      for (let iz = 0; iz < 3; iz++) {
+        const p = new THREE.Mesh(pileGeo, matConcrete);
+        p.position.set(-4.2 + ix * 2.8, -3.1, -3.0 + iz * 3.0);
+        pileGroup.add(p);
+      }
+    }
+    const matPad = new THREE.Mesh(
+      new THREE.BoxGeometry(TOWER_W + 2.4, 0.9, TOWER_D + 2.4),
+      matConcrete
+    );
+    matPad.position.y = -0.38;
+    pileGroup.add(matPad);
+    towerGroup.add(pileGroup);
+
+    // Central Core & Animated Glass Elevator
+    const coreMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, TOTAL_H + 0.6, 3.2),
+      matCore
+    );
+    coreMesh.position.y = (TOTAL_H + 0.6) / 2;
+    towerGroup.add(coreMesh);
+
+    const elevatorCab = new THREE.Mesh(
+      new THREE.BoxGeometry(0.85, 1.05, 0.85),
+      new THREE.MeshStandardMaterial({
+        color: 0xf3d6a2,
+        emissive: 0xd4b483,
+        emissiveIntensity: 0.75,
+        roughness: 0.25,
+      })
+    );
+    elevatorCab.position.set(0, 2, 1.55);
+    towerGroup.add(elevatorCab);
+
+    // Color-coded MEP Risers
+    const mepGroup = new THREE.Group();
+    const riserGeo = new THREE.CylinderGeometry(0.11, 0.11, TOTAL_H, 8);
+    const rTeal = new THREE.Mesh(
+      riserGeo,
+      new THREE.MeshStandardMaterial({ color: 0x4da8a8, roughness: 0.4 })
+    );
+    rTeal.position.set(-2.5, TOTAL_H / 2, 1.8);
+    const rCopper = new THREE.Mesh(
+      riserGeo,
+      new THREE.MeshStandardMaterial({ color: 0xc87f54, roughness: 0.4 })
+    );
+    rCopper.position.set(2.5, TOTAL_H / 2, 1.8);
+    mepGroup.add(rTeal, rCopper);
+    towerGroup.add(mepGroup);
+
+    // 24 Floor Slabs, Columns & Curtain Wall
+    const floorItems: Array<{
+      unit: THREE.Group;
+      fGlassMat: THREE.MeshPhysicalMaterial;
+      index: number;
+    }> = [];
+
+    const colCoords = [
+      [-5.6, -4.4],
+      [0, -4.4],
+      [5.6, -4.4],
+      [-5.6, 0],
+      [5.6, 0],
+      [-5.6, 4.4],
+      [0, 4.4],
+      [5.6, 4.4],
+    ];
+    const slabGeo = new THREE.BoxGeometry(TOWER_W, 0.16, TOWER_D);
+    const trimGeo = new THREE.BoxGeometry(TOWER_W + 0.14, 0.06, TOWER_D + 0.14);
+    const colGeo = new THREE.BoxGeometry(0.22, FLOOR_H, 0.22);
+    const glassFrontGeo = new THREE.PlaneGeometry(TOWER_W, FLOOR_H - 0.12);
+    const glassSideGeo = new THREE.PlaneGeometry(TOWER_D, FLOOR_H - 0.12);
+
+    for (let f = 0; f < FLOORS; f++) {
+      const unit = new THREE.Group();
+      unit.position.y = f * FLOOR_H;
+
+      const slab = new THREE.Mesh(slabGeo, matConcrete);
+      slab.position.y = FLOOR_H;
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      unit.add(slab);
+
+      const trim = new THREE.Mesh(trimGeo, matGold);
+      trim.position.y = FLOOR_H - 0.07;
+      unit.add(trim);
+
+      colCoords.forEach(([cx, cz]) => {
+        const col = new THREE.Mesh(colGeo, matGold);
+        col.position.set(cx, FLOOR_H / 2, cz);
+        unit.add(col);
+      });
+
+      const fGlassMat = f === HERO_FLOOR_IDX ? matGlass.clone() : matGlass;
+      const gFront = new THREE.Mesh(glassFrontGeo, fGlassMat);
+      gFront.position.set(0, FLOOR_H / 2, TOWER_D / 2 + 0.04);
+      unit.add(gFront);
+
+      const gBack = new THREE.Mesh(glassFrontGeo, matGlass);
+      gBack.position.set(0, FLOOR_H / 2, -TOWER_D / 2 - 0.04);
+      gBack.rotation.y = Math.PI;
+      unit.add(gBack);
+
+      const gRight = new THREE.Mesh(glassSideGeo, matGlass);
+      gRight.position.set(TOWER_W / 2 + 0.04, FLOOR_H / 2, 0);
+      gRight.rotation.y = Math.PI / 2;
+      unit.add(gRight);
+
+      const gLeft = new THREE.Mesh(glassSideGeo, matGlass);
+      gLeft.position.set(-TOWER_W / 2 - 0.04, FLOOR_H / 2, 0);
+      gLeft.rotation.y = -Math.PI / 2;
+      unit.add(gLeft);
+
+      towerGroup.add(unit);
+      floorItems.push({ unit, fGlassMat, index: f });
+    }
+
+    // Rooftop Sky-Garden Crown
+    const crown = new THREE.Group();
+    crown.position.y = TOTAL_H + 0.1;
+    const crownRing = new THREE.Mesh(
+      new THREE.BoxGeometry(TOWER_W + 0.5, 0.72, TOWER_D + 0.5),
+      matGold
+    );
+    crownRing.position.y = 0.45;
+    crown.add(crownRing);
+    const treeMat = new THREE.MeshStandardMaterial({
+      color: 0x4f6d52,
+      roughness: 0.9,
+    });
+    [
+      [-3.6, -2.1],
+      [3.5, -2.0],
+      [-3.0, 2.2],
+      [3.2, 2.1],
+    ].forEach(([tx, tz]) => {
+      const tree = new THREE.Mesh(
+        new THREE.SphereGeometry(0.62, 10, 10),
+        treeMat
+      );
+      tree.position.set(tx, 1.0, tz);
+      crown.add(tree);
+    });
+    towerGroup.add(crown);
+
+    // Suite 18A — Detailed Cutaway Luxury Interior
+    const suite = new THREE.Group();
+    suite.position.set(0, HERO_Y, 0);
+    suite.visible = false;
+    scene.add(suite);
+
+    const oakFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(TOWER_W - 0.25, 0.06, TOWER_D - 0.25),
+      new THREE.MeshStandardMaterial({
+        map: oakTex,
+        roughness: 0.62,
+        metalness: 0.06,
+      })
+    );
+    oakFloor.position.y = 0.08;
+    oakFloor.receiveShadow = true;
+    suite.add(oakFloor);
+
+    const wallMat = new THREE.MeshStandardMaterial({
+      color: 0xd8d2c7,
+      roughness: 0.88,
+    });
+    const backWall = new THREE.Mesh(
+      new THREE.BoxGeometry(TOWER_W - 0.25, 1.35, 0.14),
+      wallMat
+    );
+    backWall.position.set(0, 0.75, -TOWER_D / 2 + 0.18);
+    suite.add(backWall);
+
+    const leftWall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 1.35, TOWER_D - 0.25),
+      wallMat
+    );
+    leftWall.position.set(-TOWER_W / 2 + 0.18, 0.75, 0);
+    suite.add(leftWall);
+
+    const rightWall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 1.35, TOWER_D - 0.25),
+      wallMat
+    );
+    rightWall.position.set(TOWER_W / 2 - 0.18, 0.75, 0);
+    suite.add(rightWall);
+
+    const divWall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.95, 4.6),
+      wallMat
+    );
+    divWall.position.set(0.95, 0.56, -1.6);
+    suite.add(divWall);
+
+    const divCap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 4.62), matGold);
+    divCap.position.set(0.95, 1.05, -1.6);
+    suite.add(divCap);
+
+    // Living Room
+    const rug = new THREE.Mesh(
+      new THREE.BoxGeometry(4.6, 0.02, 3.2),
+      new THREE.MeshStandardMaterial({ color: 0xcbc3b6, roughness: 0.95 })
+    );
+    rug.position.set(-2.9, 0.12, 1.35);
+    suite.add(rug);
+
+    const sofaMat = new THREE.MeshStandardMaterial({
+      color: 0x6f6961,
+      roughness: 0.9,
+    });
+    const cushionMat = new THREE.MeshStandardMaterial({
+      color: 0xdfd8cd,
+      roughness: 0.92,
+    });
+    const sofa = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.34, 0.95), sofaMat);
+    sofa.position.set(-2.9, 0.28, 2.05);
+    suite.add(sofa);
+    const sofaBack = new THREE.Mesh(
+      new THREE.BoxGeometry(3.0, 0.44, 0.2),
+      sofaMat
+    );
+    sofaBack.position.set(-2.9, 0.5, 2.42);
+    suite.add(sofaBack);
+    const sofaChaise = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 0.34, 1.45),
+      sofaMat
+    );
+    sofaChaise.position.set(-3.92, 0.28, 1.25);
+    suite.add(sofaChaise);
+    const armR = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.46, 0.95),
+      sofaMat
+    );
+    armR.position.set(-1.38, 0.34, 2.05);
+    suite.add(armR);
+    [
+      [-3.6, 2.25],
+      [-2.2, 2.25],
+      [-3.85, 1.75],
+    ].forEach(([cx, cz]) => {
+      const cush = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.26, 0.16),
+        cushionMat
+      );
+      cush.position.set(cx, 0.54, cz);
+      suite.add(cush);
+    });
+
+    const lampPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.03, 0.04, 1.15, 8),
+      matGold
+    );
+    lampPole.position.set(-4.75, 0.68, 2.35);
+    suite.add(lampPole);
+    const lampShade = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.24, 0.28, 12),
+      new THREE.MeshStandardMaterial({
+        color: 0xf7ecd7,
+        emissive: 0xffd7a3,
+        emissiveIntensity: 0.45,
+        roughness: 0.7,
+      })
+    );
+    lampShade.position.set(-4.75, 1.28, 2.35);
+    suite.add(lampShade);
+
+    const table = new THREE.Mesh(
+      new THREE.BoxGeometry(1.35, 0.18, 0.72),
+      new THREE.MeshStandardMaterial({
+        color: 0x383430,
+        roughness: 0.32,
+        metalness: 0.25,
+      })
+    );
+    table.position.set(-2.65, 0.2, 0.95);
+    suite.add(table);
+    const tableTray = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.03, 0.32),
+      matGold
+    );
+    tableTray.position.set(-2.65, 0.3, 0.95);
+    suite.add(tableTray);
+
+    const tvConsole = new THREE.Mesh(
+      new THREE.BoxGeometry(2.9, 0.28, 0.42),
+      new THREE.MeshStandardMaterial({ color: 0x3e3228, roughness: 0.55 })
+    );
+    tvConsole.position.set(-2.9, 0.25, -0.35);
+    suite.add(tvConsole);
+    const tvScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 0.85, 0.06),
+      new THREE.MeshStandardMaterial({
+        color: 0x111318,
+        roughness: 0.2,
+        metalness: 0.6,
+      })
+    );
+    tvScreen.position.set(-2.9, 0.84, -0.45);
+    suite.add(tvScreen);
+
+    // Kitchen Island & Dining
+    const island = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 0.52, 0.95),
+      new THREE.MeshStandardMaterial({
+        map: marbleTex,
+        roughness: 0.26,
+        metalness: 0.08,
+      })
+    );
+    island.position.set(-2.7, 0.37, -2.5);
+    suite.add(island);
+    const stoolMat = new THREE.MeshStandardMaterial({
+      color: 0x3b3530,
+      roughness: 0.6,
+    });
+    [-3.45, -2.7, -1.95].forEach((sx) => {
+      const stool = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.14, 0.36, 10),
+        stoolMat
+      );
+      stool.position.set(sx, 0.28, -1.8);
+      suite.add(stool);
+    });
+    [-3.2, -2.2].forEach((px) => {
+      const pend = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 10, 10),
+        new THREE.MeshStandardMaterial({
+          color: 0xfff0d4,
+          emissive: 0xffd7a3,
+          emissiveIntensity: 0.75,
+        })
+      );
+      pend.position.set(px, 1.32, -2.5);
+      suite.add(pend);
+    });
+
+    const dining = new THREE.Mesh(
+      new THREE.BoxGeometry(1.65, 0.38, 0.92),
+      new THREE.MeshStandardMaterial({ color: 0x624b36, roughness: 0.5 })
+    );
+    dining.position.set(-0.25, 0.3, -2.35);
+    suite.add(dining);
+    const chairMat = new THREE.MeshStandardMaterial({
+      color: 0xc2b9ac,
+      roughness: 0.85,
+    });
+    [
+      [-0.65, -1.72],
+      [0.15, -1.72],
+      [-0.65, -2.98],
+      [0.15, -2.98],
+    ].forEach(([chx, chz]) => {
+      const chair = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.32, 0.32),
+        chairMat
+      );
+      chair.position.set(chx, 0.26, chz);
+      suite.add(chair);
+    });
+
+    // Master Suite
+    const bed = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 0.28, 2.25),
+      new THREE.MeshStandardMaterial({ color: 0xdcd6cb, roughness: 0.9 })
+    );
+    bed.position.set(3.2, 0.25, -1.75);
+    suite.add(bed);
+
+    const headboard = new THREE.Mesh(
+      new THREE.BoxGeometry(2.28, 0.68, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0x564130, roughness: 0.68 })
+    );
+    headboard.position.set(3.2, 0.45, -2.9);
+    suite.add(headboard);
+
+    [2.68, 3.72].forEach((px) => {
+      const pillow = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.14, 0.4),
+        new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.95 })
+      );
+      pillow.position.set(px, 0.44, -2.5);
+      suite.add(pillow);
+    });
+
+    const bedThrow = new THREE.Mesh(
+      new THREE.BoxGeometry(2.12, 0.06, 0.8),
+      new THREE.MeshStandardMaterial({ color: 0x8d7b66, roughness: 0.92 })
+    );
+    bedThrow.position.set(3.2, 0.42, -1.0);
+    suite.add(bedThrow);
+
+    [1.82, 4.58].forEach((nx) => {
+      const ns = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, 0.34, 0.44),
+        new THREE.MeshStandardMaterial({ color: 0x45372c, roughness: 0.6 })
+      );
+      ns.position.set(nx, 0.26, -2.62);
+      suite.add(ns);
+      const lamp = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.1, 0.13, 0.2, 10),
+        new THREE.MeshStandardMaterial({
+          color: 0xf7ecd7,
+          emissive: 0xffd7a3,
+          emissiveIntensity: 0.55,
+        })
+      );
+      lamp.position.set(nx, 0.53, -2.62);
+      suite.add(lamp);
+    });
+
+    const wardrobe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.58, 1.05, 2.4),
+      new THREE.MeshStandardMaterial({ color: 0x3b3530, roughness: 0.55 })
+    );
+    wardrobe.position.set(5.35, 0.62, -1.5);
+    suite.add(wardrobe);
+    const wardrobeTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(0.04, 0.85, 0.05),
+      matGold
+    );
+    wardrobeTrim.position.set(5.04, 0.62, -1.5);
+    suite.add(wardrobeTrim);
+
+    // Indoor Planters & Wall Art
+    const plantMat = new THREE.MeshStandardMaterial({
+      color: 0x4b6e4e,
+      roughness: 0.9,
+    });
+    const potMat = new THREE.MeshStandardMaterial({
+      color: 0xded9d0,
+      roughness: 0.7,
+    });
+    [
+      [-5.2, -3.9],
+      [5.1, 3.6],
+    ].forEach(([plx, plz]) => {
+      const pot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.18, 0.42, 10),
+        potMat
+      );
+      pot.position.set(plx, 0.31, plz);
+      suite.add(pot);
+      const bush = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 10, 10),
+        plantMat
+      );
+      bush.position.set(plx, 0.68, plz);
+      suite.add(bush);
+    });
+    const artFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.72, 0.05),
+      matGold
+    );
+    artFrame.position.set(3.2, 0.95, -4.52);
+    suite.add(artFrame);
+    const artCanvas = new THREE.Mesh(
+      new THREE.BoxGeometry(1.48, 0.6, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.8 })
+    );
+    artCanvas.position.set(3.2, 0.95, -4.51);
+    suite.add(artCanvas);
+
+    // Soft natural interior lights
+    const ptLiving = new THREE.PointLight(0xffd7a3, 0, 12, 1.8);
+    ptLiving.position.set(-2.9, 1.85, 1.2);
+    suite.add(ptLiving);
+
+    const ptKitchen = new THREE.PointLight(0xffe9cc, 0, 10, 1.8);
+    ptKitchen.position.set(-2.1, 1.85, -2.4);
+    suite.add(ptKitchen);
+
+    const ptMaster = new THREE.PointLight(0xffd29e, 0, 10, 1.8);
+    ptMaster.position.set(3.2, 1.85, -1.6);
+    suite.add(ptMaster);
+
+    // Camera Keyframes
+    const CAM_KEYS = [
+      { t: 0.0, pos: new THREE.Vector3(28, 10, 32), tgt: new THREE.Vector3(0, 2, 0) },
+      { t: 9.0, pos: new THREE.Vector3(32, 18, 30), tgt: new THREE.Vector3(0, 11, 0) },
+      { t: 18.0, pos: new THREE.Vector3(26, 26, 36), tgt: new THREE.Vector3(0, 16, 0) },
+      { t: 23.5, pos: new THREE.Vector3(-2.6, HERO_Y + 4.4, 11.2), tgt: new THREE.Vector3(-1.2, HERO_Y + 0.45, -0.4) },
+      { t: 32.0, pos: new THREE.Vector3(1.8, HERO_Y + 4.2, 10.6), tgt: new THREE.Vector3(1.2, HERO_Y + 0.45, -0.8) },
+      { t: 40.5, pos: new THREE.Vector3(0.0, HERO_Y + 5.0, 12.2), tgt: new THREE.Vector3(0.0, HERO_Y + 0.35, -0.8) },
+      { t: 45.0, pos: new THREE.Vector3(28, 22, 42), tgt: new THREE.Vector3(0, 15, 0) },
+    ];
+
+    const lookTarget = new THREE.Vector3();
+    function sampleCamera(timeSec: number) {
+      let i = 0;
+      while (i < CAM_KEYS.length - 2 && timeSec > CAM_KEYS[i + 1].t) i++;
+      const a = CAM_KEYS[i];
+      const b = CAM_KEYS[i + 1];
+      const k = easeInOut(seg(timeSec, a.t, b.t));
+      camera.position.lerpVectors(a.pos, b.pos, k);
+      lookTarget.lerpVectors(a.tgt, b.tgt, k);
+      camera.lookAt(lookTarget);
+    }
+
+    // Scroll & Resize listeners
+    const onScroll = () => {
+      const track = scrollTrackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+      if (!isPlayingRef.current) {
+        targetTRef.current = clamp01(-rect.top / maxScroll) * DURATION;
+      }
+      setHudVisible(-rect.top <= maxScroll + 80);
+    };
+
+    const onResize = () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+
+    // 60fps Animation Loop
+    let rafId = 0;
+    let lastTs = performance.now();
+    let lastHudSec = -1;
+
+    const animate = (ts: number) => {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      lastTs = ts;
+
+      if (isPlayingRef.current) {
+        targetTRef.current += dt;
+        if (targetTRef.current >= DURATION) {
+          targetTRef.current = DURATION;
+          isPlayingRef.current = false;
+          setIsPlaying(false);
+        }
+      }
+
+      currentTRef.current += (targetTRef.current - currentTRef.current) * 0.1;
+      const t = currentTRef.current;
+
+      // Exterior construction progress
+      const pPile = easeOut(seg(t, 0.0, 4.5));
+      const pCore = easeOut(seg(t, 2.5, 10.0));
+      const pFloors = seg(t, 5.0, 16.5);
+      const pCrown = easeOut(seg(t, 15.0, 18.0));
+
+      pileGroup.scale.set(Math.max(0.001, pPile), 1, Math.max(0.001, pPile));
+      coreMesh.scale.y = Math.max(0.001, pCore);
+      mepGroup.scale.y = Math.max(0.001, pCore);
+
+      elevatorCab.position.y = lerp(
+        1.5,
+        Math.max(2, TOTAL_H * pCore - 2),
+        (Math.sin(t * 0.6) + 1) * 0.5
+      );
+
+      const inCutaway = t >= 20.5 && t < 41.5;
+
+      floorItems.forEach((item) => {
+        const start = (item.index / FLOORS) * 0.8;
+        const fp = easeOut(seg(pFloors, start, start + 0.2));
+        const isBuilt = fp > 0.01;
+
+        if (inCutaway && item.index >= HERO_FLOOR_IDX) {
+          item.unit.visible = false;
+        } else {
+          item.unit.visible = isBuilt;
+          item.unit.scale.set(
+            Math.max(0.001, fp),
+            Math.max(0.001, fp),
+            Math.max(0.001, fp)
+          );
+          if (item.index === HERO_FLOOR_IDX) {
+            item.fGlassMat.opacity = inCutaway ? 0.0 : 0.34;
+          }
+        }
+      });
+
+      coreMesh.visible = !inCutaway;
+      mepGroup.visible = !inCutaway && pCore > 0.1;
+      elevatorCab.visible = !inCutaway && pCore > 0.2;
+      crown.visible = !inCutaway && pCrown > 0.01;
+      crown.position.y = TOTAL_H + 0.1 + (1 - pCrown) * 2.5;
+
+      // Suite 18A lighting
+      suite.visible = inCutaway;
+      ptLiving.intensity = easeOut(seg(t, 22.0, 26.0)) * 1.05;
+      ptKitchen.intensity = easeOut(seg(t, 25.0, 29.0)) * 0.95;
+      ptMaster.intensity = easeOut(seg(t, 29.0, 33.5)) * 1.0;
+
+      sampleCamera(t);
+      renderer.render(scene, camera);
+
+      // Throttle React state updates for time/percent readout
+      const wholeSec = Math.floor(t);
+      if (wholeSec !== lastHudSec || isPlayingRef.current) {
+        lastHudSec = wholeSec;
+        setDisplayTime(formatTime(t));
+        setProgressPct(Math.round(clamp01(t / DURATION) * 100));
+      }
+
+      const beatIdx = BEATS.findIndex((b) => t >= b.min && t < b.max);
+      if (beatIdx !== -1 && beatIdx !== activeBeatRef.current) {
+        activeBeatRef.current = beatIdx;
+        setBeat(BEATS[beatIdx]);
+      }
+    };
+
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      concreteTex.dispose();
+      oakTex.dispose();
+      marbleTex.dispose();
+      renderer.dispose();
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  return (
+    <div className="relative w-full bg-[#08090c] text-[#f3f0ea]">
+      {/* Fixed 3D Stage (stays locked even after the 45s film ends) */}
+      <div
+        className="fixed inset-0 z-0 h-screen w-screen overflow-hidden"
+        style={{
+          background:
+            'radial-gradient(ellipse 75% 55% at 50% 45%, rgba(212, 180, 131, 0.06), transparent 70%), #08090c',
+        }}
+        aria-hidden="true"
+      >
+        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
+      </div>
+
+      {/* Fixed Top Navigation Bar */}
+      <header className="pointer-events-none fixed left-0 right-0 top-0 z-30 flex items-center justify-between px-6 py-4 md:px-10 md:py-6">
+        <div className="pointer-events-auto flex items-center gap-3">
+          <span className="h-2 w-2 rounded-full bg-[#d4b483] shadow-[0_0_12px_rgba(212,180,131,0.9)]" />
+          <span className="text-xs uppercase tracking-[0.28em] text-[#f3f0ea] md:text-sm">
+            AURA <span className="text-[#d4b483]">2050</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            title="Toggle Web Audio soundscape"
+            className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
+              soundOn
+                ? 'border-[#d4b483]/70 bg-[#d4b483]/15 text-[#f3d6a2]'
+                : 'border-[#f3f0ea]/15 bg-[#0c0e13]/70 text-[#f3f0ea]/60 hover:border-[#d4b483]/55 hover:text-[#f3f0ea]'
+            }`}
+          >
+            {soundOn ? 'Sound: ON' : 'Sound: OFF'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleTogglePlay}
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#e7cba0] to-[#c8a26c] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#08090c] shadow-[0_8px_24px_-8px_rgba(212,180,131,0.55)] transition-transform hover:-translate-y-0.5"
+          >
+            {isPlaying ? '❚❚ Pause Film' : progressPct >= 99 ? '▶ Replay 45s Film' : '▶ Play 45s Film'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            className="pointer-events-auto hidden items-center gap-1.5 rounded-full border border-[#f3f0ea]/15 bg-[#0c0e13]/70 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f3f0ea]/60 transition-all hover:border-[#d4b483]/55 hover:text-[#f3f0ea] sm:inline-flex"
+          >
+            ↺ Reset
+          </button>
+        </div>
+      </header>
+
+      {/* Fixed HUD Layer (fades smoothly once you scroll past the hero) */}
+      <div
+        className="pointer-events-none fixed inset-0 z-20 transition-opacity duration-500"
+        style={{ opacity: hudVisible ? 1 : 0 }}
+      >
+        {/* Phase Narrative Card */}
+        <div className="pointer-events-none absolute bottom-24 left-5 max-w-md md:bottom-28 md:left-10">
+          <div
+            className="rounded-2xl border border-[#f3f0ea]/15 px-4 py-3.5"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(8, 9, 12, 0.82), rgba(8, 9, 12, 0.56))',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+            }}
+          >
+            <div className="mb-2 flex items-center gap-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#d4b483]">
+                {beat.num}
+              </span>
+              <span className="h-px w-7 bg-[#d4b483]/45" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3f0ea]/65">
+                {beat.tag}
+              </span>
+            </div>
+            <h1 className="mb-1.5 text-2xl font-light leading-[1.1] tracking-tight text-[#f3f0ea] sm:text-3xl">
+              {beat.title}
+            </h1>
+            <p className="text-xs font-light leading-relaxed text-[#f3f0ea]/80 sm:text-sm">
+              {beat.desc}
+            </p>
+          </div>
+        </div>
+
+        {/* Timeline Scrubber */}
+        <div className="pointer-events-auto absolute bottom-5 left-5 right-5 md:bottom-7 md:left-10 md:right-10">
+          <div
+            className="rounded-2xl border border-[#f3f0ea]/15 bg-[#0c0e13]/70 px-4 py-3 md:px-6 md:py-3.5"
+            style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
+          >
+            <div className="mb-2 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs tracking-[0.14em] text-[#f3d6a2]">
+                  {displayTime} / 00:45
+                </span>
+                <span className="hidden text-[#f3f0ea]/25 sm:inline">|</span>
+                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3f0ea]/60 sm:inline">
+                  {beat.title}
+                </span>
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#d4b483]">
+                {progressPct}%
+              </div>
+            </div>
+
+            <div
+              ref={timelineTrackRef}
+              onClick={handleScrub}
+              className="relative h-[5px] cursor-pointer rounded-full bg-[#f3f0ea]/15"
+            >
+              <div
+                className="absolute bottom-0 left-0 top-0 rounded-full bg-gradient-to-r from-[#b8945e] to-[#f3d6a2]"
+                style={{ width: `${progressPct}%` }}
+              />
+              <div
+                className="pointer-events-none absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f5e2c0] shadow-[0_0_10px_rgba(243,214,162,0.85)]"
+                style={{ left: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 1600vh Scroll Track */}
+      <section ref={scrollTrackRef} className="pointer-events-none relative z-[1] h-[1600vh] w-full" />
+    </div>
+  );
+}
