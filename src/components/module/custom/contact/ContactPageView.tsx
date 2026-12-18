@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { siteConfig } from "@/src/config/site.config";
 import { useLanguage } from "@/src/context/LanguageContext";
@@ -24,12 +25,29 @@ const MAPS_DIRECTIONS_HREF =
 const MAPS_EMBED_SRC =
   "https://www.google.com/maps?q=Gulshan+Avenue,+Dhaka+1212,+Bangladesh&output=embed";
 
+function isInquiryTypeId(value: string | null): value is InquiryTypeId {
+  return (
+    value === "buy" ||
+    value === "jv" ||
+    value === "commercial" ||
+    value === "general"
+  );
+}
+
 export default function ContactPageView() {
   const { lang } = useLanguage();
   const isBn = lang === "bn";
   const pick = (en: string, bn: string) => (isBn ? bn : en);
 
-  const [inquiryType, setInquiryType] = useState<InquiryTypeId>("buy");
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get("type");
+  const urlInquiryType: InquiryTypeId = isInquiryTypeId(typeParam)
+    ? typeParam
+    : "buy";
+
+  const [selectedInquiryOverride, setSelectedInquiryOverride] =
+    useState<InquiryTypeId | null>(null);
+  const inquiryType = selectedInquiryOverride ?? urlInquiryType;
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -74,7 +92,7 @@ export default function ContactPageView() {
   };
 
   const handleReset = () => {
-    setInquiryType("buy");
+    setSelectedInquiryOverride(null);
     setName("");
     setPhone("");
     setEmail("");
@@ -306,7 +324,7 @@ export default function ContactPageView() {
                           <button
                             key={item.id}
                             type="button"
-                            onClick={() => setInquiryType(item.id)}
+                            onClick={() => setSelectedInquiryOverride(item.id)}
                             aria-pressed={isActive}
                             className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
                               isActive

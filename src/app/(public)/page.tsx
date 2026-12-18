@@ -3,6 +3,7 @@ import LegacyCredentialsStrip from "@/src/components/module/custom/home/LegacyCr
 import PropertiesSection from "@/src/components/module/custom/home/PropertiesSection";
 import ArchitecturalStatementBand from "@/src/components/module/custom/home/ArchitecturalStatementBand";
 import GlobalInspirationSection from "@/src/components/module/custom/home/GlobalInspirationSection";
+import LandownerJvSection from "@/src/components/module/custom/home/LandownerJvSection";
 import ContactSection from "@/src/components/module/custom/home/ContactSection";
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
       <PropertiesSection />
       <ArchitecturalStatementBand />
       <GlobalInspirationSection />
+      <LandownerJvSection />
       <ContactSection />
     </div>
   );

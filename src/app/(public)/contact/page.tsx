@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import ContactPageView from "@/src/components/module/custom/contact/ContactPageView";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return <ContactPageView />;
+  return (
+    <Suspense fallback={null}>
+      <ContactPageView />
+    </Suspense>
+  );
 }
