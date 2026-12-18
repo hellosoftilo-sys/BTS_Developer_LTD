@@ -1,9 +1,35 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import * as THREE from 'three';
 import { useLanguage } from '@/src/context/LanguageContext';
+
+const HERO_SERVICES = [
+  {
+    num: '01',
+    titleEn: 'Residential',
+    titleBn: 'আবাসিক ভবন',
+    descEn: 'Modern & earthquake-safe family apartments',
+    descBn: 'আধুনিক ও নিরাপদ ফ্যামিলি অ্যাপার্টমেন্ট',
+  },
+  {
+    num: '02',
+    titleEn: 'Commercial',
+    titleBn: 'বাণিজ্যিক স্পেস',
+    descEn: 'Grade-A corporate & office towers',
+    descBn: 'প্রিমিয়াম কর্পোরেট ও অফিস টাওয়ার',
+  },
+  {
+    num: '03',
+    titleEn: 'Land Development',
+    titleBn: 'ল্যান্ড ডেভেলপমেন্ট',
+    descEn: 'Transparent joint-venture construction',
+    descBn: 'জমির মালিকদের সাথে স্বচ্ছ যৌথ নির্মাণ',
+  },
+];
 
 /**
  * Beat definition for the 45-second architectural narrative timeline.
@@ -715,7 +741,8 @@ function makeHeroInteriorTexture(): THREE.CanvasTexture {
 }
 
 export default function Hero() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isBn = lang === 'bn';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollTrackRef = useRef<HTMLElement | null>(null);
   const introOverlayRef = useRef<HTMLDivElement | null>(null);
@@ -3257,31 +3284,36 @@ export default function Hero() {
   const localizedBeat = t.hero.beats[activeBeatIdx] ?? beat;
 
   return (
-    <div id="showcase" className="relative w-full overflow-x-clip bg-white text-[#0B1648]">
+    <div
+      id="showcase"
+      className={`relative w-full overflow-x-clip bg-white text-[#0B1648] ${
+        isBn ? 'font-[var(--font-bn)] tracking-normal' : ''
+      }`}
+      style={
+        isBn
+          ? { fontFamily: 'var(--font-bn), sans-serif', letterSpacing: 0 }
+          : undefined
+      }
+    >
       {/* Fixed 3D Stage (stays locked even after the 45s film ends) */}
       <div
-        className="fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 60% at 50% 42%, rgba(29, 78, 216, 0.08), rgba(248, 250, 252, 0.95) 70%), #ffffff',
-        }}
+        className="fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden bg-[#d8e2ec]"
         aria-hidden="true"
       >
         <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full will-change-transform" />
       </div>
 
-      {/* 1. Opening Full-Bleed Architectural Hero (Buttonless Scroll Transition) */}
+      {/* 1. Opening Full-Bleed Architectural Hero */}
       <div
         ref={introOverlayRef}
         aria-hidden={introDismissed}
-        className={`fixed inset-0 z-30 flex flex-col justify-end bg-[#0F2442] pt-16 will-change-[opacity] ${
+        className={`fixed inset-0 z-30 flex flex-col justify-between bg-[#0A1320] pt-16 will-change-[opacity] ${
           introDismissed ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
         style={{ opacity: 1 }}
       >
         {/* Full-Bleed Architectural Tower Photograph (gently scales 1 -> 1.06 on scroll) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 min-h-[75vh] overflow-hidden bg-[#0F2442] sm:min-h-[82vh] md:inset-0 md:min-h-[90vh]">
-          {/* Dedicated mobile portrait image (/images/hero-mobile.jpg) can be added here with block md:hidden if created later */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0A1320]">
           <Image
             ref={introImageRef}
             src="/flagship-tower.jpg"
@@ -3296,70 +3328,91 @@ export default function Hero() {
               transformOrigin: 'center center',
             }}
           />
-          {/* Smooth Cinematic Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0F2442]/65 via-[#0F2442]/45 to-[#0F2442]/85 md:from-[#0F2442]/55 md:via-[#0F2442]/35 md:to-[#0F2442]/75" />
+          {/* Flat Solid Dark Overlay (Strictly NO Gradients) */}
+          <div className="pointer-events-none absolute inset-0 z-10 bg-black/55" />
         </div>
 
-        {/* Minimal Typography Anchored Bottom-Left + Bottom Hairline Scroll Cue */}
+        {/* Foreground Content (relative z-20) */}
         <div
           ref={introTextRef}
-          className="relative z-10 mx-auto w-full max-w-7xl px-5 py-16 pb-[max(1.5rem,env(safe-area-inset-bottom))] will-change-transform md:px-12 md:pb-12"
+          className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 py-10 will-change-transform md:px-10 md:py-14"
           style={{
             transform: 'translate3d(0, 0, 0)',
           }}
         >
-          <div className="max-w-3xl">
-            {/* Eyebrow */}
-            <div className="mb-3 flex items-center gap-2.5 sm:mb-4 sm:gap-3">
-              <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
-              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-slate-200 sm:text-[11px] sm:tracking-[0.26em]">
-                {t.hero.eyebrow}
-              </span>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="text-3xl font-light leading-[1.1] tracking-tight text-[#F8FAFC] sm:text-4xl md:text-6xl">
-              {t.hero.headline}
-            </h1>
-
-            {/* Thin Brand Hairline */}
-            <div className="my-4 flex items-center gap-1.5 sm:my-5">
-              <span className="h-[2px] w-14 bg-[#2563EB]" />
-              <span className="h-[2px] w-4 bg-[#DC2626]" />
-            </div>
-
-            {/* One-Line Subtitle */}
-            <p className="text-sm font-normal text-slate-200/90 sm:text-lg">
-              {t.hero.subtitle}
-            </p>
+          {/* Identity Tag */}
+          <div className="mb-4 flex items-center gap-2.5 sm:mb-5">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#C81E2B]" />
+            <span
+              className={`text-xs font-semibold uppercase text-white/90 ${
+                isBn ? 'tracking-normal' : 'tracking-[0.2em]'
+              }`}
+            >
+              {isBn
+                ? 'বিটিএস ডেভেলপারস লিমিটেড — রিয়েল এস্টেট ও কনস্ট্রাকশন'
+                : "BTS DEVELOPER'S LTD — REAL ESTATE & CONSTRUCTION"}
+            </span>
           </div>
 
-          {/* Minimal Bottom Hairline Divider & Scroll Cue */}
-          <div className="mt-6 flex flex-col justify-between gap-3 border-t border-white/15 pt-4 sm:mt-10 sm:flex-row sm:items-center sm:gap-4 sm:pt-5">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-300">
-              {t.hero.locationBadge}
-            </span>
+          {/* Main Headline */}
+          <h1
+            className={`max-w-4xl text-3xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl ${
+              isBn ? 'tracking-normal' : 'tracking-tight'
+            }`}
+          >
+            {isBn
+              ? 'আমরা গড়ি আপনার নিরাপদ ঠিকানা ও আগামী প্রজন্মের স্থাপত্য।'
+              : 'We Build Your Future Landmarks & Safe Living Spaces.'}
+          </h1>
 
-            <div className="flex items-center justify-between gap-4 sm:justify-end">
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F8FAFC]">
-                  {t.hero.scrollCue}
-                </span>
-                <div className="relative h-[2px] w-20 overflow-hidden rounded-full bg-white/20 sm:w-36">
-                  <div
-                    ref={introBarRef}
-                    className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#2563EB] to-[#DC2626] will-change-transform"
-                    style={{ transform: 'scaleX(0.18)' }}
-                  />
+          {/* Short Company Introduction */}
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
+            {isBn
+              ? 'ঢাকার প্রাইম লোকেশনে ভূমিকম্প-সহনশীল আবাসিক অ্যাপার্টমেন্ট, আধুনিক বাণিজ্যিক ভবন এবং স্বচ্ছ ল্যান্ড ডেভেলপমেন্টে আপনার বিশ্বস্ত পার্টনার।'
+              : 'Your trusted partner for earthquake-resilient residential apartments, Grade-A commercial towers, and transparent land development across Dhaka.'}
+          </p>
+
+          {/* 2 Solid CTAs */}
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link
+              href="/properties"
+              className="inline-flex items-center gap-2.5 rounded-lg bg-[#C81E2B] px-7 py-3.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#A61722]"
+            >
+              <span>{isBn ? 'প্রজেক্ট দেখুন' : 'Explore Properties'}</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+
+            <Link
+              href="/about"
+              className="inline-flex items-center rounded-lg border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/20"
+            >
+              {isBn ? 'আমাদের সম্পর্কে' : 'About Us'}
+            </Link>
+          </div>
+        </div>
+
+        {/* Bottom 3-Column Service Strip */}
+        <div className="relative z-20 w-full border-t border-white/20 bg-black/40 backdrop-blur-sm">
+          <div className="mx-auto max-w-7xl px-5 md:px-10">
+            <div className="grid grid-cols-1 divide-y divide-white/15 md:grid-cols-3 md:divide-x md:divide-y-0">
+              {HERO_SERVICES.map((service) => (
+                <div
+                  key={service.num}
+                  className="py-3.5 md:px-6 md:py-5 first:md:pl-0 last:md:pr-0"
+                >
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-xs font-bold text-[#C81E2B]">
+                      {service.num}
+                    </span>
+                    <h2 className="text-sm font-semibold text-white sm:text-base">
+                      {isBn ? service.titleBn : service.titleEn}
+                    </h2>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-white/75 sm:text-sm">
+                    {isBn ? service.descBn : service.descEn}
+                  </p>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleSkipShowcase}
-                className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md transition active:scale-95 md:hidden"
-              >
-                {t.hero.skip} <span aria-hidden="true">&rsaquo;</span>
-              </button>
+              ))}
             </div>
           </div>
         </div>
@@ -3394,9 +3447,9 @@ export default function Hero() {
                     key={b.num}
                     className={`h-1.5 rounded-full transition-colors duration-300 ${
                       isActive
-                        ? 'bg-gradient-to-r from-[#1D4ED8] to-[#DC2626] shadow-xs'
+                        ? 'bg-[#C81E2B] shadow-xs'
                         : isDone
-                          ? 'bg-[#1D4ED8]'
+                          ? 'bg-[#0F2442]'
                           : 'bg-slate-200'
                     }`}
                   />
