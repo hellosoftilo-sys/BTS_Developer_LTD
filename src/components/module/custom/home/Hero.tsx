@@ -18,7 +18,9 @@ interface FilmBeat {
 }
 
 const DURATION = 45.0;
-const INTRO_SCROLL_PX = 520;
+const SPRING_STIFFNESS = 240;
+const SPRING_DAMPING = 32;
+const SPRING_MASS = 0.3;
 const FLOORS = 24;
 const FLOOR_H = 1.25;
 const TOWER_W = 12.0;
@@ -716,17 +718,25 @@ export default function Hero() {
   const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollTrackRef = useRef<HTMLElement | null>(null);
+  const introOverlayRef = useRef<HTMLDivElement | null>(null);
+  const introImageRef = useRef<HTMLImageElement | null>(null);
+  const introTextRef = useRef<HTMLDivElement | null>(null);
+  const introBarRef = useRef<HTMLDivElement | null>(null);
+  const hudLayerRef = useRef<HTMLDivElement | null>(null);
 
   // Mutable animation refs (avoid React re-renders inside the 60fps loop)
   const targetTRef = useRef(0);
   const currentTRef = useRef(0);
+  const velocityTRef = useRef(0);
   const activeBeatRef = useRef(0);
   const introTargetRef = useRef(0);
   const introCurrentRef = useRef(0);
+  const introVelocityRef = useRef(0);
+  const hudVisibleRef = useRef(true);
 
   // UI State
-  const [introProgress, setIntroProgress] = useState(0);
-  const [hudVisible, setHudVisible] = useState(true);
+  const [introDismissed, setIntroDismissed] = useState(false);
+  const [hudInteractive, setHudInteractive] = useState(false);
   const [beat, setBeat] = useState<FilmBeat>(BEATS[0]);
   const [activeBeatIdx, setActiveBeatIdx] = useState(0);
   const [filmProgress, setFilmProgress] = useState(0);
@@ -2924,16 +2934,17 @@ export default function Hero() {
 
     // Scroll & Resize listeners
     const onScroll = () => {
-      introTargetRef.current = clamp01(window.scrollY / INTRO_SCROLL_PX);
-
       const track = scrollTrackRef.current;
       if (!track) return;
       const rect = track.getBoundingClientRect();
       const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-      const effectiveScroll = Math.max(0, -rect.top - INTRO_SCROLL_PX);
-      const effectiveRange = Math.max(1, maxScroll - INTRO_SCROLL_PX);
-      targetTRef.current = clamp01(effectiveScroll / effectiveRange) * DURATION;
-      setHudVisible(-rect.top <= maxScroll + 80);
+      // Map all key transforms to complete within scroll progress [0, 0.88]
+      const rawProgress = clamp01(-rect.top / maxScroll);
+      const animProgress = clamp01(rawProgress / 0.88);
+
+      introTargetRef.current = clamp01(animProgress / 0.18);
+      targetTRef.current = clamp01((animProgress - 0.12) / 0.88) * DURATION;
+      hudVisibleRef.current = -rect.top <= maxScroll + 80;
     };
 
     onScroll();
@@ -2962,12 +2973,13 @@ export default function Hero() {
     // 60fps Animation Loop
     let rafId = 0;
     let lastTs = performance.now();
-    let lastIntroRounded = -1;
+    let lastIntroDismissed = false;
+    let lastHudInteractive = false;
     let lastProgressPct = -1;
 
     const animate = (ts: number) => {
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
       lastTs = ts;
       const clockSec = ts * 0.001;
 
@@ -2983,18 +2995,60 @@ export default function Hero() {
         }
       });
 
-      // Smoothly damp opening intro overlay progress
-      introCurrentRef.current +=
-        (introTargetRef.current - introCurrentRef.current) * 0.12;
-      const easedIntro = easeOut(clamp01(introCurrentRef.current));
-      const introRounded = Math.round(easedIntro * 1000) / 1000;
-      if (introRounded !== lastIntroRounded) {
-        lastIntroRounded = introRounded;
-        setIntroProgress(easedIntro);
+      // Snappy critically-damped spring (stiffness: 240, damping: 32, mass: 0.3) with 4 substeps
+      const subSteps = 4;
+      const stepDt = dt / subSteps;
+      for (let s = 0; s < subSteps; s++) {
+        const introAccel =
+          (SPRING_STIFFNESS * (introTargetRef.current - introCurrentRef.current) -
+            SPRING_DAMPING * introVelocityRef.current) /
+          SPRING_MASS;
+        introVelocityRef.current += introAccel * stepDt;
+        introCurrentRef.current += introVelocityRef.current * stepDt;
+
+        const tAccel =
+          (SPRING_STIFFNESS * (targetTRef.current - currentTRef.current) -
+            SPRING_DAMPING * velocityTRef.current) /
+          SPRING_MASS;
+        velocityTRef.current += tAccel * stepDt;
+        currentTRef.current += velocityTRef.current * stepDt;
       }
 
-      currentTRef.current += (targetTRef.current - currentTRef.current) * 0.1;
-      const t = currentTRef.current;
+      const easedIntro = clamp01(introCurrentRef.current);
+      const t = clamp01(currentTRef.current / DURATION) * DURATION;
+
+      // Update GPU-composited intro & HUD styles directly (zero React re-renders per frame)
+      if (introOverlayRef.current) {
+        introOverlayRef.current.style.opacity = String(Math.max(0, 1 - easedIntro * 1.15));
+      }
+      if (introImageRef.current) {
+        introImageRef.current.style.transform = `translate3d(0, 0, 0) scale(${1 + easedIntro * 0.06})`;
+      }
+      if (introTextRef.current) {
+        introTextRef.current.style.transform = `translate3d(0, -${easedIntro * 28}px, 0)`;
+      }
+      if (introBarRef.current) {
+        introBarRef.current.style.transform = `scaleX(${Math.max(0.18, easedIntro)})`;
+      }
+
+      const nextHudOpacity = hudVisibleRef.current
+        ? clamp01((easedIntro - 0.45) / 0.55)
+        : 0;
+      if (hudLayerRef.current) {
+        hudLayerRef.current.style.opacity = String(nextHudOpacity);
+      }
+
+      const nextIntroDismissed = easedIntro >= 0.98;
+      if (nextIntroDismissed !== lastIntroDismissed) {
+        lastIntroDismissed = nextIntroDismissed;
+        setIntroDismissed(nextIntroDismissed);
+      }
+
+      const nextHudInteractive = nextHudOpacity > 0.1;
+      if (nextHudInteractive !== lastHudInteractive) {
+        lastHudInteractive = nextHudInteractive;
+        setHudInteractive(nextHudInteractive);
+      }
 
       // Gentle botanical wind sway
       treeCanopies.forEach((cg, idx) => {
@@ -3200,8 +3254,6 @@ export default function Hero() {
     };
   }, []);
 
-  const introDismissed = introProgress >= 0.98;
-  const hudOpacity = hudVisible ? clamp01((introProgress - 0.45) / 0.55) : 0;
   const localizedBeat = t.hero.beats[activeBeatIdx] ?? beat;
 
   return (
@@ -3215,32 +3267,32 @@ export default function Hero() {
         }}
         aria-hidden="true"
       >
-        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
+        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full will-change-transform" />
       </div>
 
       {/* 1. Opening Full-Bleed Architectural Hero (Buttonless Scroll Transition) */}
       <div
+        ref={introOverlayRef}
         aria-hidden={introDismissed}
-        className={`fixed inset-0 z-30 flex flex-col justify-end bg-[#0F2442] pt-16 ${
+        className={`fixed inset-0 z-30 flex flex-col justify-end bg-[#0F2442] pt-16 will-change-[opacity] ${
           introDismissed ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
-        style={{
-          opacity: Math.max(0, 1 - introProgress * 1.15),
-        }}
+        style={{ opacity: 1 }}
       >
         {/* Full-Bleed Architectural Tower Photograph (gently scales 1 -> 1.06 on scroll) */}
         <div className="pointer-events-none absolute inset-x-0 top-0 min-h-[75vh] overflow-hidden bg-[#0F2442] sm:min-h-[82vh] md:inset-0 md:min-h-[90vh]">
           {/* Dedicated mobile portrait image (/images/hero-mobile.jpg) can be added here with block md:hidden if created later */}
           <Image
+            ref={introImageRef}
             src="/flagship-tower.jpg"
             alt="BTS Developer's LTD Flagship Architectural Tower"
             fill
             preload
             quality={95}
             sizes="100vw"
-            className="object-cover object-[50%_25%] md:object-center"
+            className="object-cover object-[50%_25%] will-change-transform md:object-center"
             style={{
-              transform: `scale(${1 + introProgress * 0.06})`,
+              transform: 'translate3d(0, 0, 0) scale(1)',
               transformOrigin: 'center center',
             }}
           />
@@ -3250,9 +3302,10 @@ export default function Hero() {
 
         {/* Minimal Typography Anchored Bottom-Left + Bottom Hairline Scroll Cue */}
         <div
-          className="relative z-10 mx-auto w-full max-w-7xl px-5 py-16 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-12 md:pb-12"
+          ref={introTextRef}
+          className="relative z-10 mx-auto w-full max-w-7xl px-5 py-16 pb-[max(1.5rem,env(safe-area-inset-bottom))] will-change-transform md:px-12 md:pb-12"
           style={{
-            transform: `translate3d(0, -${introProgress * 28}px, 0)`,
+            transform: 'translate3d(0, 0, 0)',
           }}
         >
           <div className="max-w-3xl">
@@ -3294,8 +3347,9 @@ export default function Hero() {
                 </span>
                 <div className="relative h-[2px] w-20 overflow-hidden rounded-full bg-white/20 sm:w-36">
                   <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#2563EB] to-[#DC2626]"
-                    style={{ width: `${Math.max(18, Math.round(introProgress * 100))}%` }}
+                    ref={introBarRef}
+                    className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#2563EB] to-[#DC2626] will-change-transform"
+                    style={{ transform: 'scaleX(0.18)' }}
                   />
                 </div>
               </div>
@@ -3313,13 +3367,14 @@ export default function Hero() {
 
       {/* 2. Fixed HUD Layer (Mobile Unique Progress + Phase Narrative Card) */}
       <div
-        className="pointer-events-none fixed inset-0 z-20 transition-opacity duration-500"
-        style={{ opacity: hudOpacity }}
+        ref={hudLayerRef}
+        className="pointer-events-none fixed inset-0 z-20 will-change-[opacity]"
+        style={{ opacity: 0 }}
       >
         {/* Mobile-Only Unique 7-Beat Progress Pill + Skip Button */}
         <div
           className={`absolute inset-x-3 top-[74px] flex items-center justify-between gap-3 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-2 shadow-md md:hidden ${
-            hudOpacity > 0.1 ? 'pointer-events-auto' : 'pointer-events-none'
+            hudInteractive ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
           style={{
             backdropFilter: 'blur(12px)',
@@ -3337,7 +3392,7 @@ export default function Hero() {
                 return (
                   <span
                     key={b.num}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                    className={`h-1.5 rounded-full transition-colors duration-300 ${
                       isActive
                         ? 'bg-gradient-to-r from-[#1D4ED8] to-[#DC2626] shadow-xs'
                         : isDone
@@ -3387,8 +3442,8 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Responsive Scroll Track (shorter on mobile for effortless thumb-scrolling) */}
-      <section ref={scrollTrackRef} className="pointer-events-none relative z-[1] h-[900vh] w-full md:h-[1600vh]" />
+      {/* Responsive Scroll Track (balanced for smooth full-process build without scroll fatigue) */}
+      <section ref={scrollTrackRef} className="pointer-events-none relative z-[1] h-[260vh] w-full md:h-[380vh]" />
     </div>
   );
 }
