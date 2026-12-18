@@ -1,94 +1,116 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Building2,
-  ChevronRight,
-  Compass,
-  FileCheck2,
-  Hammer,
-  Leaf,
-  Quote,
-  Target,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/src/context/LanguageContext";
 import { aboutData } from "@/src/data/aboutData";
 import FallbackImage from "@/src/components/module/custom/common/FallbackImage";
 import Reveal from "@/src/components/module/custom/common/Reveal";
 
-const QUALITY_ICONS = [Building2, Hammer, Leaf, FileCheck2];
 const BN_NUMERALS = ["০১", "০২", "০৩", "০৪"];
 
 export default function AboutPageView() {
   const { lang } = useLanguage();
   const isBn = lang === "bn";
+  const [portraitFailed, setPortraitFailed] = useState(false);
 
   const pick = (en: string, bn: string) => (isBn ? bn : en);
+  const showMonogramPlaceholder = !aboutData.owner.image || portraitFailed;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F2442]">
-      {/* 1. Clean Editorial Hero */}
-      <section className="relative overflow-hidden bg-[#0F2442] text-white">
-        {/* Subtle low-opacity architectural skyline background */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <FallbackImage
-            src="/architectural-statement.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-center opacity-20"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#081426]/95 via-[#0F2442]/85 to-[#0F2442]/95" />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
+    <div className="min-h-screen bg-white text-[#0F2442]">
+      {/* 1. Hero Section (White-Mode Architectural Split Header) */}
+      <section className="bg-white pt-10 pb-12 md:pt-16 md:pb-16">
+        <div className="mx-auto max-w-7xl px-5 md:px-10">
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
-            className="mb-6 flex items-center gap-2 text-xs font-medium text-slate-300"
+            className="mb-5 flex items-center gap-2 text-xs text-slate-400"
           >
             <Link
               href="/"
-              className="transition-colors hover:text-white"
+              className="rounded transition-colors hover:text-[#0F2442] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/20"
             >
               {pick(aboutData.hero.homeLabelEn, aboutData.hero.homeLabelBn)}
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-            <span className="text-white">
-              {pick(aboutData.hero.currentLabelEn, aboutData.hero.currentLabelBn)}
+            <span aria-hidden="true">/</span>
+            <span className="font-medium text-slate-600">
+              {pick(
+                aboutData.hero.currentLabelEn,
+                aboutData.hero.currentLabelBn
+              )}
             </span>
           </nav>
 
-          <div className="max-w-3xl">
-            <div className="mb-3 flex items-center gap-2.5">
-              <span className="h-2 w-2 rounded-full bg-[#C81E2B]" />
-              <span
-                className={`text-[11px] font-semibold uppercase text-slate-300 ${
-                  isBn ? "" : "font-mono tracking-[0.2em]"
+          {/* Eyebrow */}
+          <div className="mb-4 flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 shrink-0 rounded-full bg-[#C81E2B]"
+            />
+            <span
+              className={`text-[11px] font-semibold uppercase text-slate-500 ${
+                isBn ? "" : "font-mono tracking-[0.2em]"
+              }`}
+            >
+              {isBn
+                ? "বিটিএস ডেভেলপারস লিমিটেড • আমাদের সম্পর্কে"
+                : "BTS DEVELOPER'S LTD • ABOUT US"}
+            </span>
+          </div>
+
+          {/* 12-Column Split */}
+          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <h1
+                className={`text-4xl font-bold leading-[1.08] text-[#0F2442] sm:text-5xl lg:text-6xl ${
+                  isBn ? "" : "tracking-tight"
                 }`}
               >
-                {pick(aboutData.hero.eyebrowEn, aboutData.hero.eyebrowBn)}
-              </span>
+                {pick(aboutData.hero.titleEn, aboutData.hero.titleBn)}
+              </h1>
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              {pick(aboutData.hero.titleEn, aboutData.hero.titleBn)}
-            </h1>
-
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-              {pick(aboutData.hero.subtitleEn, aboutData.hero.subtitleBn)}
-            </p>
+            <div className="lg:col-span-5 lg:pb-2">
+              <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
+                {pick(aboutData.hero.subtitleEn, aboutData.hero.subtitleBn)}
+              </p>
+            </div>
           </div>
+        </div>
+
+        {/* Wide Architectural Image Frame */}
+        <div className="mx-auto mt-10 max-w-7xl px-5 md:mt-14 md:px-10">
+          <div className="relative aspect-[21/9] w-full overflow-hidden rounded-xl bg-slate-100 md:aspect-[16/6]">
+            <FallbackImage
+              src={aboutData.story.image}
+              alt={pick(aboutData.story.imageAltEn, aboutData.story.imageAltBn)}
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover object-center"
+            />
+          </div>
+          <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]"
+            />
+            <span>
+              {pick(aboutData.story.captionEn, aboutData.story.captionBn)}
+            </span>
+          </p>
         </div>
       </section>
 
-      {/* 2. Who We Are & Key Highlights */}
-      <section className="mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal className="lg:col-span-6">
+      {/* 2. Who We Are + Seamless Hairline Stats Ledger */}
+      <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
+          <Reveal className="lg:col-span-5">
             <div className="mb-3 flex items-center gap-2.5">
-              <span className="h-[2px] w-8 bg-[#C81E2B]" />
+              <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
               <span
                 className={`text-xs font-bold uppercase text-[#C81E2B] ${
                   isBn ? "" : "tracking-[0.2em]"
@@ -97,12 +119,17 @@ export default function AboutPageView() {
                 {pick(aboutData.story.eyebrowEn, aboutData.story.eyebrowBn)}
               </span>
             </div>
-
-            <h2 className="text-2xl font-bold tracking-tight text-[#0F2442] sm:text-3xl lg:text-4xl">
+            <h2
+              className={`text-3xl font-bold leading-tight text-[#0F2442] sm:text-4xl ${
+                isBn ? "" : "tracking-tight"
+              }`}
+            >
               {pick(aboutData.story.headingEn, aboutData.story.headingBn)}
             </h2>
+          </Reveal>
 
-            <div className="mt-5 space-y-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+          <Reveal delayMs={80} className="lg:col-span-7">
+            <div className="space-y-5 text-base leading-relaxed text-slate-600 sm:text-lg">
               {(isBn
                 ? aboutData.story.paragraphsBn
                 : aboutData.story.paragraphsEn
@@ -111,44 +138,34 @@ export default function AboutPageView() {
               ))}
             </div>
           </Reveal>
-
-          <Reveal delayMs={80} className="lg:col-span-6">
-            <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100">
-                <FallbackImage
-                  src={aboutData.story.image}
-                  alt={pick(aboutData.story.imageAltEn, aboutData.story.imageAltBn)}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="flex items-center justify-between px-3 py-2.5 text-xs font-medium text-slate-500">
-                <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C81E2B]" />
-                  {pick(aboutData.story.captionEn, aboutData.story.captionBn)}
-                </span>
-              </div>
-            </div>
-          </Reveal>
         </div>
 
-        {/* Sleek Deep Navy 4-column horizontal stats bar */}
+        {/* Hairline-divided 4-column Stats Ledger */}
         <Reveal delayMs={120}>
-          <div className="mt-12 grid grid-cols-2 divide-y divide-white/10 overflow-hidden rounded-2xl bg-[#0F2442] text-white shadow-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            {aboutData.stats.map((stat) => (
+          <div className="mt-14 grid grid-cols-2 gap-y-8 border-y border-slate-200 py-8 md:mt-20 md:grid-cols-4 md:gap-y-0 md:divide-x md:divide-slate-200">
+            {aboutData.stats.map((stat, idx) => (
               <div
                 key={stat.labelEn}
-                className="flex flex-col justify-center px-5 py-7 odd:border-r odd:border-white/10 sm:odd:border-r-0 md:px-7"
+                className={`flex flex-col justify-center ${
+                  idx === 0
+                    ? "pr-4 md:pr-8"
+                    : idx === aboutData.stats.length - 1
+                      ? "pl-4 md:pl-8"
+                      : "px-4 md:px-8"
+                }`}
               >
                 <span
                   aria-hidden="true"
-                  className="mb-3 h-[2px] w-8 bg-[#C81E2B]"
+                  className="mb-3 h-[2px] w-6 bg-[#C81E2B]"
                 />
-                <span className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                <span
+                  className={`text-3xl font-semibold text-[#0F2442] sm:text-4xl ${
+                    isBn ? "" : "tracking-tight"
+                  }`}
+                >
                   {pick(stat.valueEn, stat.valueBn)}
                 </span>
-                <span className="mt-1.5 text-xs font-medium text-slate-300 sm:text-sm">
+                <span className="mt-1.5 text-xs font-medium text-slate-500 sm:text-sm">
                   {pick(stat.labelEn, stat.labelBn)}
                 </span>
               </div>
@@ -157,13 +174,13 @@ export default function AboutPageView() {
         </Reveal>
       </section>
 
-      {/* 3. Owner / Managing Director Spotlight */}
-      <section className="border-y border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
+      {/* 3. Message from the Managing Director (Editorial Spread) */}
+      <section className="border-y border-slate-200 bg-[#F8FAFC] py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-5 md:px-10">
           <Reveal>
-            <div className="mb-10 max-w-2xl">
-              <div className="mb-2 flex items-center gap-2.5">
-                <span className="h-[2px] w-8 bg-[#C81E2B]" />
+            <div className="mb-12 max-w-2xl">
+              <div className="mb-2.5 flex items-center gap-2.5">
+                <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
                 <span
                   className={`text-xs font-bold uppercase text-[#C81E2B] ${
                     isBn ? "" : "tracking-[0.2em]"
@@ -175,7 +192,11 @@ export default function AboutPageView() {
                   )}
                 </span>
               </div>
-              <h2 className="text-2xl font-bold tracking-tight text-[#0F2442] sm:text-3xl">
+              <h2
+                className={`text-2xl font-bold text-[#0F2442] sm:text-3xl ${
+                  isBn ? "" : "tracking-tight"
+                }`}
+              >
                 {pick(
                   aboutData.ownerSection.headingEn,
                   aboutData.ownerSection.headingBn
@@ -184,256 +205,281 @@ export default function AboutPageView() {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Portrait Frame with subtle navy/red accent border */}
-            <Reveal className="lg:col-span-5">
-              <div className="relative mx-auto max-w-md lg:mx-0">
-                <div
-                  aria-hidden="true"
-                  className="absolute -bottom-3 -right-3 h-full w-full rounded-2xl border-2 border-[#C81E2B]/35 bg-[#0F2442]/5"
-                />
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border-2 border-[#0F2442]/15 bg-slate-100 shadow-md">
-                  <FallbackImage
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+            {/* Left: Portrait Frame or Executive Monogram Placeholder */}
+            <Reveal className="lg:col-span-4">
+              <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-[#0F2442] lg:mx-0">
+                {showMonogramPlaceholder ? (
+                  <div className="flex h-full w-full flex-col justify-between p-4">
+                    <div className="flex h-full w-full flex-col justify-between border border-white/15 p-6">
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`text-[10px] font-semibold uppercase text-white/60 ${
+                            isBn ? "" : "font-mono tracking-[0.22em]"
+                          }`}
+                        >
+                          BTS
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[#C81E2B]"
+                        />
+                      </div>
+
+                      <div className="my-auto flex flex-col items-center text-center">
+                        <span
+                          className={`text-5xl font-light text-white/95 ${
+                            isBn ? "" : "font-mono tracking-[0.18em]"
+                          }`}
+                        >
+                          TI
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="mt-4 h-[2px] w-10 bg-[#C81E2B]"
+                        />
+                      </div>
+
+                      <div className="border-t border-white/15 pt-4">
+                        <p className="text-sm font-semibold text-white">
+                          {pick(aboutData.owner.nameEn, aboutData.owner.nameBn)}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-300">
+                          {pick(aboutData.owner.roleEn, aboutData.owner.roleBn)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <Image
                     src={aboutData.owner.image}
                     alt={pick(aboutData.owner.nameEn, aboutData.owner.nameBn)}
                     fill
-                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    sizes="(max-width: 1024px) 100vw, 33vw"
                     className="object-cover object-top"
+                    onError={() => setPortraitFailed(true)}
                   />
-                </div>
+                )}
               </div>
             </Reveal>
 
-            {/* Executive Message */}
-            <Reveal delayMs={80} className="lg:col-span-7">
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-2xl font-bold text-[#0F2442] sm:text-3xl">
-                    {pick(aboutData.owner.nameEn, aboutData.owner.nameBn)}
-                  </h3>
-                  <p className="mt-1 text-sm font-semibold text-[#C81E2B] sm:text-base">
-                    {pick(aboutData.owner.roleEn, aboutData.owner.roleBn)}
-                  </p>
-                </div>
-
-                <blockquote className="relative rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-7">
-                  <Quote
-                    className="mb-3 h-6 w-6 text-[#C81E2B]/70"
-                    aria-hidden="true"
-                  />
-                  <p className="text-base italic leading-relaxed text-[#0F2442] sm:text-lg">
-                    &ldquo;
-                    {pick(aboutData.owner.quoteEn, aboutData.owner.quoteBn)}
-                    &rdquo;
-                  </p>
-                </blockquote>
-
-                <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-                  {pick(aboutData.owner.bioEn, aboutData.owner.bioBn)}
+            {/* Right: Airy Editorial Typography */}
+            <Reveal delayMs={80} className="lg:col-span-8">
+              <blockquote className="border-l-2 border-[#C81E2B] pl-6">
+                <p className="text-xl font-medium leading-relaxed text-[#0F2442] sm:text-2xl lg:text-3xl">
+                  &ldquo;
+                  {pick(aboutData.owner.quoteEn, aboutData.owner.quoteBn)}
+                  &rdquo;
                 </p>
+              </blockquote>
 
-                {/* Formal Editorial Sign-off */}
-                <div className="pt-2">
-                  <div className="mb-3 h-[2px] w-10 bg-[#C81E2B]" />
-                  <p className="text-base font-bold text-[#0F2442]">
-                    {pick(aboutData.owner.nameEn, aboutData.owner.nameBn)}
-                  </p>
-                  <p className="text-xs font-medium text-slate-500 sm:text-sm">
-                    {pick(aboutData.owner.roleEn, aboutData.owner.roleBn)}
-                  </p>
-                </div>
-              </div>
+              <p className="mt-6 text-base leading-relaxed text-slate-600 sm:text-lg">
+                {pick(aboutData.owner.bioEn, aboutData.owner.bioBn)}
+              </p>
+
+              <p className="mt-8 border-t border-slate-200 pt-5 text-sm font-semibold text-[#0F2442] sm:text-base">
+                {isBn
+                  ? `${aboutData.owner.nameBn} — ${aboutData.owner.roleBn}`
+                  : `${aboutData.owner.nameEn} — ${aboutData.owner.roleEn}`}
+              </p>
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 4. Mission & Vision */}
-      <section className="border-y border-slate-200/70 bg-slate-50/90">
-        <div className="mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
-          {/* Mission Card (#C81E2B top accent) */}
+      {/* 4. Mission & Vision (Borderless Hairline Split) */}
+      <section className="mx-auto max-w-7xl px-5 md:px-10">
+        <div className="my-16 grid grid-cols-1 border-y border-slate-200 md:my-24 md:grid-cols-2 md:divide-x md:divide-slate-200">
+          {/* Mission */}
           <Reveal>
-            <div className="flex h-full flex-col rounded-2xl border border-slate-200 border-t-4 border-t-[#C81E2B] bg-white p-7 shadow-xs transition-shadow hover:shadow-md sm:p-9">
-              <div className="mb-5 flex items-center justify-between">
-                <span
-                  className={`text-xs font-bold uppercase text-[#C81E2B] ${
-                    isBn ? "" : "tracking-[0.2em]"
-                  }`}
-                >
-                  {pick(aboutData.mission.eyebrowEn, aboutData.mission.eyebrowBn)}
-                </span>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-[#C81E2B]">
-                  <Target className="h-5 w-5" aria-hidden="true" />
-                </div>
-              </div>
-              <h3 className="text-xl font-bold text-[#0F2442] sm:text-2xl">
+            <div className="py-10 md:py-14 md:pr-12">
+              <span
+                className={`block text-xs font-bold uppercase text-[#C81E2B] ${
+                  isBn ? "" : "font-mono tracking-[0.2em]"
+                }`}
+              >
+                {isBn ? "০১ / আমাদের উদ্দেশ্য" : "01 / OUR MISSION"}
+              </span>
+              <h2
+                className={`mt-4 text-2xl font-bold text-[#0F2442] sm:text-3xl ${
+                  isBn ? "" : "tracking-tight"
+                }`}
+              >
                 {pick(aboutData.mission.titleEn, aboutData.mission.titleBn)}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-600">
                 {pick(aboutData.mission.textEn, aboutData.mission.textBn)}
               </p>
             </div>
           </Reveal>
 
-          {/* Vision Card (#0F2442 top accent) */}
+          {/* Vision */}
           <Reveal delayMs={80}>
-            <div className="flex h-full flex-col rounded-2xl border border-slate-200 border-t-4 border-t-[#0F2442] bg-white p-7 shadow-xs transition-shadow hover:shadow-md sm:p-9">
-              <div className="mb-5 flex items-center justify-between">
-                <span
-                  className={`text-xs font-bold uppercase text-[#0F2442] ${
-                    isBn ? "" : "tracking-[0.2em]"
-                  }`}
-                >
-                  {pick(aboutData.vision.eyebrowEn, aboutData.vision.eyebrowBn)}
-                </span>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-[#0F2442]">
-                  <Compass className="h-5 w-5" aria-hidden="true" />
-                </div>
-              </div>
-              <h3 className="text-xl font-bold text-[#0F2442] sm:text-2xl">
+            <div className="border-t border-slate-200 py-10 md:border-t-0 md:py-14 md:pl-12">
+              <span
+                className={`block text-xs font-bold uppercase text-[#0F2442]/60 ${
+                  isBn ? "" : "font-mono tracking-[0.2em]"
+                }`}
+              >
+                {isBn ? "০২ / আমাদের লক্ষ্য" : "02 / OUR VISION"}
+              </span>
+              <h2
+                className={`mt-4 text-2xl font-bold text-[#0F2442] sm:text-3xl ${
+                  isBn ? "" : "tracking-tight"
+                }`}
+              >
                 {pick(aboutData.vision.titleEn, aboutData.vision.titleBn)}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-600">
                 {pick(aboutData.vision.textEn, aboutData.vision.textBn)}
               </p>
             </div>
           </Reveal>
         </div>
+      </section>
+
+      {/* 5. Core Values ("The Principles That Guide Every Brick") */}
+      <section className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24">
+        <Reveal>
+          <div className="mb-12 max-w-2xl">
+            <div className="mb-2.5 flex items-center gap-2.5">
+              <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
+              <span
+                className={`text-xs font-bold uppercase text-[#C81E2B] ${
+                  isBn ? "" : "tracking-[0.2em]"
+                }`}
+              >
+                {pick(
+                  aboutData.coreValuesSection.eyebrowEn,
+                  aboutData.coreValuesSection.eyebrowBn
+                )}
+              </span>
+            </div>
+            <h2
+              className={`text-2xl font-bold text-[#0F2442] sm:text-3xl ${
+                isBn ? "" : "tracking-tight"
+              }`}
+            >
+              {pick(
+                aboutData.coreValuesSection.headingEn,
+                aboutData.coreValuesSection.headingBn
+              )}
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-slate-600">
+              {pick(
+                aboutData.coreValuesSection.subEn,
+                aboutData.coreValuesSection.subBn
+              )}
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+          {aboutData.coreValues.map((value, idx) => {
+            const numeral = isBn
+              ? BN_NUMERALS[idx] ?? String(idx + 1)
+              : String(idx + 1).padStart(2, "0");
+            const isRed = idx % 2 === 1;
+            return (
+              <Reveal key={value.titleEn} delayMs={idx * 60}>
+                <div className="flex h-full flex-col border-t border-slate-200 pt-6">
+                  <span
+                    className={`text-3xl font-light sm:text-4xl ${
+                      isBn ? "" : "font-mono tracking-tight"
+                    } ${isRed ? "text-[#C81E2B]/80" : "text-[#0F2442]/35"}`}
+                  >
+                    {numeral}
+                  </span>
+                  <h3 className="mt-4 text-lg font-bold text-[#0F2442]">
+                    {pick(value.titleEn, value.titleBn)}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                    {pick(value.descEn, value.descBn)}
+                  </p>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
-      {/* 5. Core Values & Engineering Excellence */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl space-y-16 px-5 py-12 md:px-12 md:py-20">
-          {/* Core Values (4-column grid) */}
-          <div>
-            <Reveal>
-              <div className="mb-10 max-w-2xl">
-                <div className="mb-2 flex items-center gap-2.5">
-                  <span className="h-[2px] w-8 bg-[#C81E2B]" />
-                  <span
-                    className={`text-xs font-bold uppercase text-[#C81E2B] ${
-                      isBn ? "" : "tracking-[0.2em]"
-                    }`}
-                  >
-                    {pick(
-                      aboutData.coreValuesSection.eyebrowEn,
-                      aboutData.coreValuesSection.eyebrowBn
-                    )}
-                  </span>
-                </div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#0F2442] sm:text-3xl">
-                  {pick(
-                    aboutData.coreValuesSection.headingEn,
-                    aboutData.coreValuesSection.headingBn
-                  )}
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-                  {pick(
-                    aboutData.coreValuesSection.subEn,
-                    aboutData.coreValuesSection.subBn
-                  )}
-                </p>
-              </div>
-            </Reveal>
-
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
-              {aboutData.coreValues.map((value, idx) => {
-                const numeral = isBn
-                  ? BN_NUMERALS[idx] ?? String(idx + 1)
-                  : String(idx + 1).padStart(2, "0");
-                const isRed = idx % 2 === 1;
-                return (
-                  <Reveal key={value.titleEn} delayMs={idx * 60}>
-                    <div className="flex h-full flex-col">
-                      <span
-                        className={`text-3xl font-light sm:text-4xl ${
-                          isBn ? "" : "font-mono tracking-tight"
-                        } ${isRed ? "text-[#C81E2B]/80" : "text-[#0F2442]/35"}`}
-                      >
-                        {numeral}
-                      </span>
-                      <div className="my-4 h-px w-full bg-slate-200" />
-                      <h3 className="text-lg font-bold text-[#0F2442]">
-                        {pick(value.titleEn, value.titleBn)}
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                        {pick(value.descEn, value.descBn)}
-                      </p>
-                    </div>
-                  </Reveal>
-                );
-              })}
+      {/* 6. Uncompromising Construction Standards (Sticky Architectural Ledger) */}
+      <section className="mx-auto max-w-7xl px-5 md:px-10">
+        <div className="grid grid-cols-1 gap-10 border-t border-slate-200 py-16 md:py-24 lg:grid-cols-12 lg:gap-16">
+          {/* Left: Sticky Intro */}
+          <div className="self-start lg:sticky lg:top-28 lg:col-span-5">
+            <div className="mb-2.5 flex items-center gap-2.5">
+              <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
+              <span
+                className={`text-xs font-bold uppercase text-[#C81E2B] ${
+                  isBn ? "" : "tracking-[0.2em]"
+                }`}
+              >
+                {pick(
+                  aboutData.qualitySection.eyebrowEn,
+                  aboutData.qualitySection.eyebrowBn
+                )}
+              </span>
             </div>
+            <h2
+              className={`text-2xl font-bold text-[#0F2442] sm:text-3xl lg:text-4xl ${
+                isBn ? "" : "tracking-tight"
+              }`}
+            >
+              {pick(
+                aboutData.qualitySection.headingEn,
+                aboutData.qualitySection.headingBn
+              )}
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-slate-600">
+              {pick(
+                aboutData.qualitySection.subEn,
+                aboutData.qualitySection.subBn
+              )}
+            </p>
           </div>
 
-          {/* Engineering Quality Standards (2x2 grid) */}
-          <div className="border-t border-slate-200 pt-14">
-            <Reveal>
-              <div className="mb-10 max-w-2xl">
-                <div className="mb-2 flex items-center gap-2.5">
-                  <span className="h-[2px] w-8 bg-[#0F2442]" />
+          {/* Right: 4 Architectural Rows */}
+          <div className="divide-y divide-slate-200 border-y border-slate-200 lg:col-span-7">
+            {aboutData.qualityStandards.map((item, idx) => {
+              const numeral = isBn
+                ? BN_NUMERALS[idx] ?? String(idx + 1)
+                : String(idx + 1).padStart(2, "0");
+              return (
+                <div
+                  key={item.titleEn}
+                  className="group -mx-4 flex items-start gap-6 px-4 py-7 transition-colors hover:bg-[#F8FAFC]"
+                >
                   <span
-                    className={`text-xs font-bold uppercase text-[#0F2442] ${
-                      isBn ? "" : "tracking-[0.2em]"
+                    className={`shrink-0 pt-1 text-sm font-medium text-[#C81E2B] ${
+                      isBn ? "" : "font-mono"
                     }`}
                   >
-                    {pick(
-                      aboutData.qualitySection.eyebrowEn,
-                      aboutData.qualitySection.eyebrowBn
-                    )}
+                    {numeral}
                   </span>
+                  <div>
+                    <h3 className="text-xl font-semibold text-[#0F2442]">
+                      {pick(item.titleEn, item.titleBn)}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                      {pick(item.descEn, item.descBn)}
+                    </p>
+                  </div>
                 </div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#0F2442] sm:text-3xl">
-                  {pick(
-                    aboutData.qualitySection.headingEn,
-                    aboutData.qualitySection.headingBn
-                  )}
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-                  {pick(
-                    aboutData.qualitySection.subEn,
-                    aboutData.qualitySection.subBn
-                  )}
-                </p>
-              </div>
-            </Reveal>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {aboutData.qualityStandards.map((item, idx) => {
-                const Icon = QUALITY_ICONS[idx % QUALITY_ICONS.length];
-                return (
-                  <Reveal key={item.titleEn} delayMs={idx * 60}>
-                    <div className="flex h-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-[#0F2442]/30 hover:shadow-md">
-                      <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0F2442]">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-bold text-[#0F2442] sm:text-lg">
-                          {pick(item.titleEn, item.titleBn)}
-                        </h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                          {pick(item.descEn, item.descBn)}
-                        </p>
-                      </div>
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 6. Conditional Engineering Team Section */}
+      {/* Conditional Engineering Team Section (Preserved) */}
       {aboutData.engineers.length > 0 && (
-        <section className="border-t border-slate-200 bg-[#F8FAFC]">
-          <div className="mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
+        <section className="border-t border-slate-200 bg-[#F8FAFC] py-16 md:py-24">
+          <div className="mx-auto max-w-7xl px-5 md:px-10">
             <Reveal>
-              <div className="mb-10 max-w-2xl">
-                <div className="mb-2 flex items-center gap-2.5">
-                  <span className="h-[2px] w-8 bg-[#C81E2B]" />
+              <div className="mb-12 max-w-2xl">
+                <div className="mb-2.5 flex items-center gap-2.5">
+                  <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
                   <span
                     className={`text-xs font-bold uppercase text-[#C81E2B] ${
                       isBn ? "" : "tracking-[0.2em]"
@@ -445,13 +491,17 @@ export default function AboutPageView() {
                     )}
                   </span>
                 </div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#0F2442] sm:text-3xl">
+                <h2
+                  className={`text-2xl font-bold text-[#0F2442] sm:text-3xl ${
+                    isBn ? "" : "tracking-tight"
+                  }`}
+                >
                   {pick(
                     aboutData.engineersSection.headingEn,
                     aboutData.engineersSection.headingBn
                   )}
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                <p className="mt-3 text-base leading-relaxed text-slate-600">
                   {pick(
                     aboutData.engineersSection.subEn,
                     aboutData.engineersSection.subBn
@@ -460,11 +510,11 @@ export default function AboutPageView() {
               </div>
             </Reveal>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {aboutData.engineers.map((engineer, idx) => (
                 <Reveal key={engineer.nameEn} delayMs={idx * 60}>
-                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md">
-                    <div className="relative aspect-[4/3] w-full bg-slate-100">
+                  <div className="border-t border-slate-200 pt-6">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100">
                       <FallbackImage
                         src={engineer.image}
                         alt={pick(engineer.nameEn, engineer.nameBn)}
@@ -473,20 +523,18 @@ export default function AboutPageView() {
                         className="object-cover object-top"
                       />
                     </div>
-                    <div className="p-6">
-                      <h3 className="text-lg font-bold text-[#0F2442]">
-                        {pick(engineer.nameEn, engineer.nameBn)}
-                      </h3>
-                      <p className="mt-1 text-sm font-semibold text-[#C81E2B]">
-                        {pick(engineer.roleEn, engineer.roleBn)}
-                      </p>
-                      <p className="mt-2 text-xs text-slate-600 sm:text-sm">
-                        {pick(
-                          engineer.qualificationEn,
-                          engineer.qualificationBn
-                        )}
-                      </p>
-                    </div>
+                    <h3 className="mt-4 text-lg font-bold text-[#0F2442]">
+                      {pick(engineer.nameEn, engineer.nameBn)}
+                    </h3>
+                    <p className="mt-1 text-sm font-semibold text-[#C81E2B]">
+                      {pick(engineer.roleEn, engineer.roleBn)}
+                    </p>
+                    <p className="mt-1.5 text-sm text-slate-600">
+                      {pick(
+                        engineer.qualificationEn,
+                        engineer.qualificationBn
+                      )}
+                    </p>
                   </div>
                 </Reveal>
               ))}
@@ -495,54 +543,49 @@ export default function AboutPageView() {
         </section>
       )}
 
-      {/* 7. Bottom CTA Banner */}
-      <section className="mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
+      {/* 7. Bottom Partner CTA (Solid Flat Deep Navy — Zero Gradients) */}
+      <section className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl bg-[#0F2442] px-6 py-12 text-white shadow-xl sm:px-10 md:px-14 md:py-16">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_right,rgba(200,30,43,0.22),transparent_55%)]"
-            />
-            <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-              <div className="max-w-2xl">
-                <span
-                  className={`inline-block text-xs font-bold uppercase text-red-300 ${
-                    isBn ? "" : "tracking-[0.2em]"
-                  }`}
-                >
-                  {pick(aboutData.cta.eyebrowEn, aboutData.cta.eyebrowBn)}
-                </span>
-                <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  {pick(aboutData.cta.headingEn, aboutData.cta.headingBn)}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-200 sm:text-base">
-                  {pick(aboutData.cta.subEn, aboutData.cta.subBn)}
-                </p>
-              </div>
+          <div className="flex flex-col justify-between gap-8 rounded-xl bg-[#0F2442] px-8 py-12 text-white md:px-14 md:py-16 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <span
+                className={`inline-block text-xs font-bold uppercase text-[#C81E2B] ${
+                  isBn ? "" : "tracking-[0.2em]"
+                }`}
+              >
+                {pick(aboutData.cta.eyebrowEn, aboutData.cta.eyebrowBn)}
+              </span>
+              <h2
+                className={`mt-2.5 text-2xl font-bold text-white sm:text-3xl ${
+                  isBn ? "" : "tracking-tight"
+                }`}
+              >
+                {pick(aboutData.cta.headingEn, aboutData.cta.headingBn)}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                {pick(aboutData.cta.subEn, aboutData.cta.subBn)}
+              </p>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-4">
-                <Link
-                  href="/#residences"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#C81E2B] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#a91823]"
-                >
-                  <span>
-                    {pick(
-                      aboutData.cta.primaryBtnEn,
-                      aboutData.cta.primaryBtnBn
-                    )}
-                  </span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/#contact"
-                  className="inline-flex items-center justify-center rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10"
-                >
-                  {pick(
-                    aboutData.cta.secondaryBtnEn,
-                    aboutData.cta.secondaryBtnBn
-                  )}
-                </Link>
-              </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href="/properties"
+                className="inline-flex items-center gap-2 rounded-full bg-[#C81E2B] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              >
+                <span>
+                  {pick(aboutData.cta.primaryBtnEn, aboutData.cta.primaryBtnBn)}
+                </span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/#contact"
+                className="inline-flex items-center justify-center rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              >
+                {pick(
+                  aboutData.cta.secondaryBtnEn,
+                  aboutData.cta.secondaryBtnBn
+                )}
+              </Link>
             </div>
           </div>
         </Reveal>
