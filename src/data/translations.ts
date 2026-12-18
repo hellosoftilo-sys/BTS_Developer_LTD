@@ -98,6 +98,38 @@ export const translations = {
         },
       ],
     },
+    legacyStrip: {
+      items: [
+        {
+          target: 2011,
+          suffix: "",
+          isYear: true,
+          label: "Established",
+          subLabel: "Trusted Real Estate Legacy",
+        },
+        {
+          target: 12,
+          suffix: "+",
+          isYear: false,
+          label: "Completed Projects",
+          subLabel: "Residential & Commercial",
+        },
+        {
+          target: 15,
+          suffix: "+",
+          isYear: false,
+          label: "Years of Experience",
+          subLabel: "Engineering & Construction",
+        },
+        {
+          target: 350,
+          suffix: "+",
+          isYear: false,
+          label: "Happy Families",
+          subLabel: "On-Time Handover Record",
+        },
+      ],
+    },
     properties: {
       eyebrow: "SIGNATURE PORTFOLIO",
       heading: "Landmark Properties & Developments",
@@ -531,6 +563,38 @@ export const translations = {
           tag: "০০:৪১ – ০০:৪৫",
           title: "সম্পূর্ণ টাওয়ারের চূড়ান্ত রূপ",
           desc: "বাহ্যিক ফ্যাসাড যুক্ত হয়ে ২৪-তলা আধুনিক টাওয়ারের পূর্ণাঙ্গ রূপ প্রদর্শন।",
+        },
+      ],
+    },
+    legacyStrip: {
+      items: [
+        {
+          target: 2011,
+          suffix: "",
+          isYear: true,
+          label: "প্রতিষ্ঠাকাল",
+          subLabel: "আস্থার স্থাপত্য যাত্রা",
+        },
+        {
+          target: 12,
+          suffix: "+",
+          isYear: false,
+          label: "সম্পন্ন প্রজেক্ট",
+          subLabel: "আবাসিক ও বাণিজ্যিক",
+        },
+        {
+          target: 15,
+          suffix: "+",
+          isYear: false,
+          label: "বছরের অভিজ্ঞতা",
+          subLabel: "ইঞ্জিনিয়ারিং ও নির্মাণ",
+        },
+        {
+          target: 350,
+          suffix: "+",
+          isYear: false,
+          label: "সন্তুষ্ট পরিবার",
+          subLabel: "সময়মতো হস্তান্তর",
         },
       ],
     },
