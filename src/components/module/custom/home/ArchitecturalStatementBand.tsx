@@ -21,9 +21,9 @@ export default function ArchitecturalStatementBand() {
   return (
     <section
       aria-label={isBn ? "স্থাপত্যিক দর্শন" : "Architectural Statement"}
-      className="relative z-25 w-full bg-white px-4 py-12 md:px-10 md:py-16"
+      className="relative z-25 w-full bg-white  py-12 md:py-16"
     >
-      <div className="relative mx-auto flex h-[42vh] max-w-7xl items-center justify-center overflow-hidden rounded-2xl bg-[#081426] md:h-[50vh]">
+      <div className="relative mx-auto flex h-[42vh] max-w-7xl items-center justify-center overflow-hidden  bg-[#081426] md:h-[50vh]">
         {/* Mobile: Responsive Next.js Image (avoids mobile bg-fixed zoom/pixelation bugs) */}
         <div className="absolute inset-0 block md:hidden">
           <Image

@@ -59,7 +59,7 @@ export default function PropertiesSection() {
       {/* ===================================================================
           DESKTOP: Spatial Split-Viewport Stage (hidden lg:grid)
          =================================================================== */}
-      <div className="relative hidden w-full bg-[#060F1E] text-white lg:grid lg:h-[76dvh] lg:min-h-[520px] lg:max-h-[700px] lg:grid-cols-12 lg:overflow-hidden">
+      <div className="relative hidden w-full bg-[#060F1E] text-white lg:grid lg:h-[76dvh] lg:min-h-[520px] lg:max-h-[600px] lg:grid-cols-12 lg:overflow-hidden">
         {/* Left Column: The Interactive Architectural Ledger */}
         <div className="col-span-5 flex h-full flex-col justify-between overflow-hidden border-r border-white/15 bg-[#060F1E] px-6 py-4 xl:px-10 xl:py-5">
           {/* Top Header & Hairline Filter */}
