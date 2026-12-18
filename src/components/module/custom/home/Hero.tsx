@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -44,9 +44,6 @@ interface FilmBeat {
 }
 
 const DURATION = 45.0;
-const SPRING_STIFFNESS = 240;
-const SPRING_DAMPING = 32;
-const SPRING_MASS = 0.3;
 const FLOORS = 24;
 const FLOOR_H = 1.25;
 const TOWER_W = 12.0;
@@ -743,6 +740,7 @@ function makeHeroInteriorTexture(): THREE.CanvasTexture {
 export default function Hero() {
   const { lang, t } = useLanguage();
   const isBn = lang === 'bn';
+  const showcaseRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollTrackRef = useRef<HTMLElement | null>(null);
   const introOverlayRef = useRef<HTMLDivElement | null>(null);
@@ -750,23 +748,35 @@ export default function Hero() {
   const introTextRef = useRef<HTMLDivElement | null>(null);
   const introBarRef = useRef<HTMLDivElement | null>(null);
   const hudLayerRef = useRef<HTMLDivElement | null>(null);
+  const mobilePillRef = useRef<HTMLDivElement | null>(null);
+  const filmProgressRef = useRef<HTMLSpanElement | null>(null);
+  const beatDotRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const beatNumRef = useRef<HTMLSpanElement | null>(null);
+  const beatTagRef = useRef<HTMLSpanElement | null>(null);
+  const beatTitleRef = useRef<HTMLHeadingElement | null>(null);
+  const beatDescRef = useRef<HTMLParagraphElement | null>(null);
 
-  // Mutable animation refs (avoid React re-renders inside the 60fps loop)
+  // Mutable animation refs (zero React re-renders during scroll / 60fps loop)
   const targetTRef = useRef(0);
   const currentTRef = useRef(0);
-  const velocityTRef = useRef(0);
   const activeBeatRef = useRef(0);
   const introTargetRef = useRef(0);
   const introCurrentRef = useRef(0);
-  const introVelocityRef = useRef(0);
   const hudVisibleRef = useRef(true);
+  const localizedBeatsRef = useRef<readonly Pick<FilmBeat, 'num' | 'tag' | 'title' | 'desc'>[]>(
+    t.hero.beats ?? BEATS
+  );
 
-  // UI State
-  const [introDismissed, setIntroDismissed] = useState(false);
-  const [hudInteractive, setHudInteractive] = useState(false);
-  const [beat, setBeat] = useState<FilmBeat>(BEATS[0]);
-  const [activeBeatIdx, setActiveBeatIdx] = useState(0);
-  const [filmProgress, setFilmProgress] = useState(0);
+  // Keep localized beat copy synced when language changes without touching scroll state
+  useEffect(() => {
+    const beats = t.hero.beats ?? BEATS;
+    localizedBeatsRef.current = beats;
+    const currentBeat = beats[activeBeatRef.current] ?? BEATS[activeBeatRef.current] ?? BEATS[0];
+    if (beatNumRef.current) beatNumRef.current.textContent = currentBeat.num;
+    if (beatTagRef.current) beatTagRef.current.textContent = currentBeat.tag;
+    if (beatTitleRef.current) beatTitleRef.current.textContent = currentBeat.title;
+    if (beatDescRef.current) beatDescRef.current.textContent = currentBeat.desc;
+  }, [t.hero.beats]);
 
   const handleSkipShowcase = () => {
     const track = scrollTrackRef.current;
@@ -786,12 +796,12 @@ export default function Hero() {
       canvas,
       antialias: true,
       alpha: true,
+      powerPreference: 'high-performance',
     });
-    const isMobileViewport = window.innerWidth < 768;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
 
@@ -893,7 +903,7 @@ export default function Hero() {
     const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.4);
     keyLight.position.set(46, 56, 36);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.left = -52;
     keyLight.shadow.camera.right = 52;
     keyLight.shadow.camera.top = 52;
@@ -2983,12 +2993,12 @@ export default function Hero() {
       camera.aspect = aspect;
       camera.fov = getResponsiveFov(aspect);
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1.5 : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(w, h);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
 
     // Day Mood Sky, Fog & Glass Colors
     const dayBgColor = new THREE.Color(0xd8e2ec);
@@ -2997,14 +3007,19 @@ export default function Hero() {
     const dayGlassColor = new THREE.Color(0x16324f);
     const dayHemiColor = new THREE.Color(0xcde2f8);
 
-    // 60fps Animation Loop
+    // 60fps Animation Loop (paused automatically when Hero is scrolled out of view)
     let rafId = 0;
+    let isInView = true;
     let lastTs = performance.now();
     let lastIntroDismissed = false;
     let lastHudInteractive = false;
     let lastProgressPct = -1;
 
     const animate = (ts: number) => {
+      if (!isInView) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(animate);
       const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
       lastTs = ts;
@@ -3022,24 +3037,12 @@ export default function Hero() {
         }
       });
 
-      // Snappy critically-damped spring (stiffness: 240, damping: 32, mass: 0.3) with 4 substeps
-      const subSteps = 4;
-      const stepDt = dt / subSteps;
-      for (let s = 0; s < subSteps; s++) {
-        const introAccel =
-          (SPRING_STIFFNESS * (introTargetRef.current - introCurrentRef.current) -
-            SPRING_DAMPING * introVelocityRef.current) /
-          SPRING_MASS;
-        introVelocityRef.current += introAccel * stepDt;
-        introCurrentRef.current += introVelocityRef.current * stepDt;
-
-        const tAccel =
-          (SPRING_STIFFNESS * (targetTRef.current - currentTRef.current) -
-            SPRING_DAMPING * velocityTRef.current) /
-          SPRING_MASS;
-        velocityTRef.current += tAccel * stepDt;
-        currentTRef.current += velocityTRef.current * stepDt;
-      }
+      // Frame-rate-independent LERP to smooth discrete mouse-wheel ticks without adding delay
+      const smoothFactor = 1 - Math.exp(-10 * dt);
+      introCurrentRef.current +=
+        (introTargetRef.current - introCurrentRef.current) * smoothFactor;
+      currentTRef.current +=
+        (targetTRef.current - currentTRef.current) * smoothFactor;
 
       const easedIntro = clamp01(introCurrentRef.current);
       const t = clamp01(currentTRef.current / DURATION) * DURATION;
@@ -3068,13 +3071,18 @@ export default function Hero() {
       const nextIntroDismissed = easedIntro >= 0.98;
       if (nextIntroDismissed !== lastIntroDismissed) {
         lastIntroDismissed = nextIntroDismissed;
-        setIntroDismissed(nextIntroDismissed);
+        if (introOverlayRef.current) {
+          introOverlayRef.current.setAttribute('aria-hidden', String(nextIntroDismissed));
+          introOverlayRef.current.style.pointerEvents = nextIntroDismissed ? 'none' : 'auto';
+        }
       }
 
       const nextHudInteractive = nextHudOpacity > 0.1;
       if (nextHudInteractive !== lastHudInteractive) {
         lastHudInteractive = nextHudInteractive;
-        setHudInteractive(nextHudInteractive);
+        if (mobilePillRef.current) {
+          mobilePillRef.current.style.pointerEvents = nextHudInteractive ? 'auto' : 'none';
+        }
       }
 
       // Gentle botanical wind sway
@@ -3223,21 +3231,55 @@ export default function Hero() {
       const pct = Math.round(clamp01(t / DURATION) * 100);
       if (pct !== lastProgressPct) {
         lastProgressPct = pct;
-        setFilmProgress(pct);
+        if (filmProgressRef.current) {
+          filmProgressRef.current.textContent = `${pct}%`;
+        }
       }
 
       const beatIdx = BEATS.findIndex((b) => t >= b.min && t < b.max);
       if (beatIdx !== -1 && beatIdx !== activeBeatRef.current) {
         activeBeatRef.current = beatIdx;
-        setActiveBeatIdx(beatIdx);
-        setBeat(BEATS[beatIdx]);
+        const nextBeat =
+          localizedBeatsRef.current[beatIdx] ?? BEATS[beatIdx] ?? BEATS[0];
+        if (beatNumRef.current) beatNumRef.current.textContent = nextBeat.num;
+        if (beatTagRef.current) beatTagRef.current.textContent = nextBeat.tag;
+        if (beatTitleRef.current) beatTitleRef.current.textContent = nextBeat.title;
+        if (beatDescRef.current) beatDescRef.current.textContent = nextBeat.desc;
+        beatDotRefs.current.forEach((dot, idx) => {
+          if (!dot) return;
+          dot.className = `h-1.5 rounded-full transition-colors duration-300 ${
+            idx === beatIdx
+              ? 'bg-[#C81E2B] shadow-xs'
+              : idx < beatIdx
+                ? 'bg-[#0F2442]'
+                : 'bg-slate-200'
+          }`;
+        });
       }
     };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView = entry.isIntersecting;
+        if (isInView && rafId === 0) {
+          lastTs = performance.now();
+          rafId = requestAnimationFrame(animate);
+        } else if (!isInView && rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0 }
+    );
+    if (showcaseRef.current) {
+      observer.observe(showcaseRef.current);
+    }
 
     rafId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      if (rafId !== 0) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       scene.traverse((obj) => {
@@ -3281,11 +3323,12 @@ export default function Hero() {
     };
   }, []);
 
-  const localizedBeat = t.hero.beats[activeBeatIdx] ?? beat;
+  const initialBeat = localizedBeatsRef.current[0] ?? BEATS[0];
 
   return (
     <div
       id="showcase"
+      ref={showcaseRef}
       className={`relative w-full overflow-x-clip bg-white text-[#0B1648] ${
         isBn ? 'font-[var(--font-bn)] tracking-normal' : ''
       }`}
@@ -3300,16 +3343,14 @@ export default function Hero() {
         className="fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden bg-[#d8e2ec]"
         aria-hidden="true"
       >
-        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full will-change-transform" />
+        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
       </div>
 
       {/* 1. Opening Full-Bleed Architectural Hero */}
       <div
         ref={introOverlayRef}
-        aria-hidden={introDismissed}
-        className={`fixed inset-0 z-30 flex flex-col justify-between bg-[#0A1320] pt-16 will-change-[opacity] ${
-          introDismissed ? 'pointer-events-none' : 'pointer-events-auto'
-        }`}
+        aria-hidden={false}
+        className="pointer-events-auto fixed inset-0 z-30 flex flex-col justify-between bg-[#0A1320] pt-16 will-change-[opacity]"
         style={{ opacity: 1 }}
       >
         {/* Full-Bleed Architectural Tower Photograph (gently scales 1 -> 1.06 on scroll) */}
@@ -3384,7 +3425,7 @@ export default function Hero() {
 
             <Link
               href="/about"
-              className="inline-flex items-center rounded-lg border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/20"
+              className="inline-flex items-center rounded-lg border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/20"
             >
               {isBn ? 'আমাদের সম্পর্কে' : 'About Us'}
             </Link>
@@ -3392,7 +3433,7 @@ export default function Hero() {
         </div>
 
         {/* Bottom 3-Column Service Strip */}
-        <div className="relative z-20 w-full border-t border-white/20 bg-black/40 backdrop-blur-sm">
+        <div className="relative z-20 w-full border-t border-white/20 bg-black/55">
           <div className="mx-auto max-w-7xl px-5 md:px-10">
             <div className="grid grid-cols-1 divide-y divide-white/15 md:grid-cols-3 md:divide-x md:divide-y-0">
               {HERO_SERVICES.map((service) => (
@@ -3426,35 +3467,28 @@ export default function Hero() {
       >
         {/* Mobile-Only Unique 7-Beat Progress Pill + Skip Button */}
         <div
-          className={`absolute inset-x-3 top-[74px] flex items-center justify-between gap-3 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-2 shadow-md md:hidden ${
-            hudInteractive ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
-          style={{
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-          }}
+          ref={mobilePillRef}
+          className="pointer-events-none absolute inset-x-3 top-[74px] flex items-center justify-between gap-3 rounded-full border border-slate-200/90 bg-white/95 px-3.5 py-2 shadow-md md:hidden"
         >
           <div className="flex flex-1 items-center gap-2">
-            <span className="font-mono text-[10px] font-bold tabular-nums text-[#0B1648]">
-              {filmProgress}%
+            <span
+              ref={filmProgressRef}
+              className="font-mono text-[10px] font-bold tabular-nums text-[#0B1648]"
+            >
+              0%
             </span>
             <div className="grid flex-1 grid-cols-7 gap-1">
-              {BEATS.map((b, idx) => {
-                const isDone = idx < activeBeatIdx;
-                const isActive = idx === activeBeatIdx;
-                return (
-                  <span
-                    key={b.num}
-                    className={`h-1.5 rounded-full transition-colors duration-300 ${
-                      isActive
-                        ? 'bg-[#C81E2B] shadow-xs'
-                        : isDone
-                          ? 'bg-[#0F2442]'
-                          : 'bg-slate-200'
-                    }`}
-                  />
-                );
-              })}
+              {BEATS.map((b, idx) => (
+                <span
+                  key={b.num}
+                  ref={(el) => {
+                    beatDotRefs.current[idx] = el;
+                  }}
+                  className={`h-1.5 rounded-full transition-colors duration-300 ${
+                    idx === 0 ? 'bg-[#C81E2B] shadow-xs' : 'bg-slate-200'
+                  }`}
+                />
+              ))}
             </div>
           </div>
           <button
@@ -3469,27 +3503,33 @@ export default function Hero() {
 
         {/* Phase Narrative Card */}
         <div className="pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-8 sm:left-8 sm:max-w-md md:bottom-10 md:left-10">
-          <div
-            className="rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2.5 shadow-lg sm:rounded-2xl sm:px-5 sm:py-4"
-            style={{
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-            }}
-          >
+          <div className="rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 shadow-lg sm:rounded-2xl sm:px-5 sm:py-4">
             <div className="mb-1 flex items-center gap-2.5 sm:mb-2 sm:gap-3">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B91C1C]">
-                {localizedBeat.num}
+              <span
+                ref={beatNumRef}
+                className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B91C1C]"
+              >
+                {initialBeat.num}
               </span>
               <span className="h-px w-6 bg-[#1D4ED8]/40 sm:w-7" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1D4ED8]">
-                {localizedBeat.tag}
+              <span
+                ref={beatTagRef}
+                className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1D4ED8]"
+              >
+                {initialBeat.tag}
               </span>
             </div>
-            <h2 className="mb-1 text-lg font-semibold leading-[1.15] tracking-tight text-[#0B1648] sm:mb-1.5 sm:text-2xl md:text-3xl">
-              {localizedBeat.title}
+            <h2
+              ref={beatTitleRef}
+              className="mb-1 text-lg font-semibold leading-[1.15] tracking-tight text-[#0B1648] sm:mb-1.5 sm:text-2xl md:text-3xl"
+            >
+              {initialBeat.title}
             </h2>
-            <p className="text-[11px] leading-snug text-slate-600 sm:text-sm sm:leading-relaxed">
-              {localizedBeat.desc}
+            <p
+              ref={beatDescRef}
+              className="text-[11px] leading-snug text-slate-600 sm:text-sm sm:leading-relaxed"
+            >
+              {initialBeat.desc}
             </p>
           </div>
         </div>
