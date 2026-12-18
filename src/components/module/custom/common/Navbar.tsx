@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { siteConfig } from "@/src/config/site.config";
 import { ThemeToggle } from "@/src/components/shared/ThemeToggle";
@@ -12,6 +13,7 @@ import { useLanguage } from "@/src/context/LanguageContext";
  * Public-facing navigation bar branded for BTS Developer's LTD.
  */
 export default function Navbar() {
+    const pathname = usePathname();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const { lang, setLang, t } = useLanguage();
@@ -70,25 +72,40 @@ export default function Navbar() {
                     aria-label="Primary navigation"
                     className="hidden items-center gap-6 lg:flex"
                 >
-                    {navLinks.map((item) =>
-                        item.isRoute ? (
+                    {navLinks.map((item) => {
+                        const isActive =
+                            item.isRoute &&
+                            (pathname === item.href ||
+                                pathname.startsWith(`${item.href}/`));
+
+                        return item.isRoute ? (
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className="text-sm font-medium text-[#0F2442]/80 transition-colors hover:text-[#C81E2B]"
+                                className={`relative rounded px-1 py-1 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/20 ${
+                                    isActive
+                                        ? "font-semibold text-[#0F2442]"
+                                        : "font-medium text-[#0F2442]/80 hover:text-[#C81E2B]"
+                                }`}
                             >
                                 {item.label}
+                                {isActive && (
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute right-1 -bottom-0.5 left-1 h-0.5 rounded-full bg-[#C81E2B]"
+                                    />
+                                )}
                             </Link>
                         ) : (
                             <a
                                 key={item.href}
                                 href={item.href}
-                                className="text-sm font-medium text-[#0F2442]/80 transition-colors hover:text-[#C81E2B]"
+                                className="rounded px-1 py-1 text-sm font-medium text-[#0F2442]/80 transition-colors hover:text-[#C81E2B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/20"
                             >
                                 {item.label}
                             </a>
-                        )
-                    )}
+                        );
+                    })}
                 </nav>
 
                 {/* Actions: Language Switcher Pill + Client Portal */}
@@ -177,27 +194,42 @@ export default function Navbar() {
             {mobileOpen && (
                 <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
                     <nav className="flex flex-col space-y-1.5">
-                        {navLinks.map((item) =>
-                            item.isRoute ? (
+                        {navLinks.map((item) => {
+                            const isActive =
+                                item.isRoute &&
+                                (pathname === item.href ||
+                                    pathname.startsWith(`${item.href}/`));
+
+                            return item.isRoute ? (
                                 <Link
                                     key={item.href}
                                     href={item.href}
                                     onClick={() => setMobileOpen(false)}
-                                    className="rounded-lg px-3 py-2 text-sm font-medium text-[#0F2442] hover:bg-slate-100"
+                                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/20 ${
+                                        isActive
+                                            ? "bg-slate-50 font-semibold text-[#0F2442]"
+                                            : "font-medium text-[#0F2442] hover:bg-slate-100"
+                                    }`}
                                 >
-                                    {item.label}
+                                    <span>{item.label}</span>
+                                    {isActive && (
+                                        <span
+                                            aria-hidden="true"
+                                            className="h-1.5 w-1.5 rounded-full bg-[#C81E2B]"
+                                        />
+                                    )}
                                 </Link>
                             ) : (
                                 <a
                                     key={item.href}
                                     href={item.href}
                                     onClick={() => setMobileOpen(false)}
-                                    className="rounded-lg px-3 py-2 text-sm font-medium text-[#0F2442] hover:bg-slate-100"
+                                    className="rounded-lg px-3 py-2 text-sm font-medium text-[#0F2442] hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/20"
                                 >
                                     {item.label}
                                 </a>
-                            )
-                        )}
+                            );
+                        })}
 
                     </nav>
                     <div

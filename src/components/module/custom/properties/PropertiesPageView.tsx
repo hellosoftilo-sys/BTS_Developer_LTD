@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Building2,
-  ChevronRight,
   Layers,
   MapPin,
   Maximize2,
@@ -31,8 +30,8 @@ const STATUS_BADGE_STYLES: Record<PropertyStatusKey, string> = {
 };
 
 const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-function toBanglaDigits(num: number): string {
-  return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
+function toBanglaDigits(value: number | string): string {
+  return String(value).replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
 }
 
 export default function PropertiesPageView() {
@@ -56,6 +55,23 @@ export default function PropertiesPageView() {
     { key: "commercial", label: isBn ? "বাণিজ্যিক" : "Commercial" },
     { key: "land", label: isBn ? "জমি ও এস্টেট" : "Land & Estates" },
   ];
+
+  const portfolioStats = useMemo(() => {
+    const items = t.properties.items;
+    const total = items.length;
+    const ongoing = items.filter((item) => item.status === "ongoing").length;
+    const ready = items.filter((item) => item.status === "ready").length;
+    const formatCount = (n: number) => {
+      const padded = String(n).padStart(2, "0");
+      return isBn ? toBanglaDigits(padded) : padded;
+    };
+
+    return {
+      total: formatCount(total),
+      ongoing: formatCount(ongoing),
+      ready: formatCount(ready),
+    };
+  }, [t.properties.items, isBn]);
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -101,62 +117,116 @@ export default function PropertiesPageView() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F2442]">
-      {/* 1. Editorial Hero Banner (Matching /about) */}
-      <section className="relative overflow-hidden bg-[#0F2442] text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <FallbackImage
-            src="/architectural-statement.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-center opacity-20"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#081426]/95 via-[#0F2442]/85 to-[#0F2442]/95" />
-        </div>
+      {/* 1. White-Mode Architectural Split-Editorial Header */}
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-5 pt-10 pb-12 md:px-10 md:pt-14 md:pb-16">
+          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Left Column: Editorial Identity */}
+            <div className="lg:col-span-7">
+              <nav
+                aria-label="Breadcrumb"
+                className="mb-5 flex items-center gap-2 text-xs text-slate-400"
+              >
+                <Link
+                  href="/"
+                  className="transition-colors hover:text-[#0F2442] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/20 rounded"
+                >
+                  {isBn ? "হোম" : "Home"}
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className="font-medium text-slate-600">
+                  {isBn ? "প্রপার্টিজ" : "Properties"}
+                </span>
+              </nav>
 
-        <div className="relative mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-20">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-6 flex items-center gap-2 text-xs font-medium text-slate-300"
-          >
-            <Link href="/" className="transition-colors hover:text-white">
-              {isBn ? "হোম" : "Home"}
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-            <span className="text-white">
-              {isBn ? "প্রপার্টিজ" : "Properties"}
-            </span>
-          </nav>
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full bg-[#C81E2B]"
+                />
+                <span
+                  className={`text-[11px] font-semibold uppercase text-slate-500 ${
+                    isBn ? "" : "font-mono tracking-[0.2em]"
+                  }`}
+                >
+                  {isBn
+                    ? "বিটিএস ডেভেলপারস লিমিটেড • পোর্টফোলিও"
+                    : "BTS DEVELOPER'S LTD • PORTFOLIO"}
+                </span>
+              </div>
 
-          <div className="max-w-3xl">
-            <div className="mb-3 flex items-center gap-2.5">
-              <span className="h-2 w-2 rounded-full bg-[#C81E2B]" />
-              <span
-                className={`text-[11px] font-semibold uppercase text-slate-300 ${
-                  isBn ? "" : "font-mono tracking-[0.2em]"
+              <h1
+                className={`mt-3 text-4xl font-bold text-[#0F2442] sm:text-5xl lg:text-6xl ${
+                  isBn ? "" : "tracking-tight"
                 }`}
               >
+                {isBn ? "আমাদের প্রপার্টিসমূহ" : "Our Properties"}
+              </h1>
+
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
                 {isBn
-                  ? "বিটিএস ডেভেলপারস লিমিটেড · পোর্টফোলিও"
-                  : "BTS DEVELOPER'S LTD · PORTFOLIO"}
-              </span>
+                  ? "ঢাকার অভিজাত এলাকায় আমাদের আবাসিক, বাণিজ্যিক এবং সুপরিকল্পিত আবাসন প্রকল্পসমূহ ঘুরে দেখুন।"
+                  : "Explore our curated portfolio of earthquake-resilient residential, commercial, and estate developments across Dhaka."}
+              </p>
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              {isBn ? "আমাদের সকল প্রপার্টি" : "Our Properties"}
-            </h1>
+            {/* Right Column: Live Portfolio Telemetry Strip */}
+            <div className="lg:col-span-5">
+              <div className="grid grid-cols-3 gap-6 border-t border-slate-200 pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+                <div>
+                  <p className="text-3xl font-semibold tabular-nums text-[#0F2442] sm:text-4xl">
+                    {portfolioStats.total}
+                  </p>
+                  <p
+                    className={`mt-1 text-xs uppercase text-slate-500 ${
+                      isBn ? "" : "tracking-wider"
+                    }`}
+                  >
+                    {isBn ? "মোট প্রকল্প" : "Total Projects"}
+                  </p>
+                </div>
 
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-              {isBn
-                ? "ঢাকার অভিজাত এলাকায় আমাদের আবাসিক, বাণিজ্যিক এবং সুপরিকল্পিত আবাসন প্রকল্পসমূহ ঘুরে দেখুন।"
-                : "Explore our curated portfolio of earthquake-resilient residential, commercial, and estate developments across Dhaka."}
-            </p>
+                <div>
+                  <p className="text-3xl font-semibold tabular-nums text-[#0F2442] sm:text-4xl">
+                    {portfolioStats.ongoing}
+                  </p>
+                  <p
+                    className={`mt-1 flex items-center gap-1.5 text-xs uppercase text-slate-500 ${
+                      isBn ? "" : "tracking-wider"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]"
+                    />
+                    <span>{isBn ? "চলমান" : "Ongoing"}</span>
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-3xl font-semibold tabular-nums text-[#0F2442] sm:text-4xl">
+                    {portfolioStats.ready}
+                  </p>
+                  <p
+                    className={`mt-1 flex items-center gap-1.5 text-xs uppercase text-slate-500 ${
+                      isBn ? "" : "tracking-wider"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+                    />
+                    <span>{isBn ? "রেডি" : "Ready"}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* 2. Interactive Filter & Search Bar + Grid */}
-      <section className="mx-auto max-w-7xl px-5 py-10 md:px-12 md:py-14">
+      <section className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Status Tabs */}
