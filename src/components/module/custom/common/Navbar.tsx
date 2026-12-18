@@ -31,7 +31,7 @@ export default function Navbar() {
         { label: t.nav.residences, href: "/properties", isRoute: true },
         { label: t.nav.inspirations, href: "/#inspirations", isRoute: false },
         { label: t.nav.about, href: "/about", isRoute: true },
-        { label: t.nav.contact, href: "/#contact", isRoute: false },
+        { label: t.nav.contact, href: "/contact", isRoute: true },
     ];
 
     return (
