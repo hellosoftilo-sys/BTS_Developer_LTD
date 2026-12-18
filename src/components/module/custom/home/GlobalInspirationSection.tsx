@@ -6,7 +6,8 @@ import Reveal from "@/src/components/module/custom/common/Reveal";
 import FallbackImage from "@/src/components/module/custom/common/FallbackImage";
 
 export default function GlobalInspirationSection() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isBn = lang === "bn";
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [mobileActiveIndex, setMobileActiveIndex] = useState<number>(0);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -52,29 +53,27 @@ export default function GlobalInspirationSection() {
   return (
     <section
       id="inspirations"
-      className="relative z-25 w-full scroll-mt-16 overflow-hidden bg-[#081426] px-5 py-16 text-white sm:px-8 sm:py-20 lg:px-12 lg:py-20"
+      className="relative z-25 w-full scroll-mt-16 overflow-hidden bg-white px-5 py-16 text-[#0F2442] sm:px-8 md:py-24 lg:px-12"
     >
-      {/* Subtle Ambient Architectural Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-48 right-0 h-96 w-96 rounded-full bg-[#0F2442]/70 blur-[140px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 left-0 h-80 w-80 rounded-full bg-[#C81E2B]/10 blur-[140px]"
-      />
-
       <div className="relative mx-auto max-w-7xl">
         {/* Minimal Luxury Section Header */}
         <Reveal>
           <div className="mb-8 max-w-3xl lg:mb-10">
             <div className="mb-3 flex items-center gap-2.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#C81E2B]" />
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-slate-300">
+              <span
+                className={`font-mono text-[11px] font-semibold uppercase text-[#0F2442]/70 ${
+                  isBn ? "tracking-normal" : "tracking-[0.26em]"
+                }`}
+              >
                 {t.inspirations.eyebrow}
               </span>
             </div>
-            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            <h2
+              className={`text-3xl font-semibold text-[#0F2442] sm:text-4xl lg:text-5xl ${
+                isBn ? "tracking-normal" : "tracking-tight"
+              }`}
+            >
               {t.inspirations.heading}
             </h2>
           </div>
@@ -96,10 +95,10 @@ export default function GlobalInspirationSection() {
                   onFocus={() => setActiveIndex(index)}
                   aria-pressed={isActive}
                   aria-label={`${item.name} — ${item.city}`}
-                  className={`group relative h-full overflow-hidden rounded-2xl bg-[#0F2442] text-left transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                  className={`group relative h-full overflow-hidden rounded-2xl bg-[#0F2442] text-left transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/40 ${
                     isActive
-                      ? "flex-[4] border border-white/25"
-                      : "flex-[1] cursor-pointer border border-white/10 brightness-75 hover:brightness-95"
+                      ? "flex-[4] border border-slate-200 shadow-sm"
+                      : "flex-[1] cursor-pointer border border-slate-200 brightness-75 hover:brightness-95"
                   }`}
                 >
                   <FallbackImage
@@ -156,11 +155,19 @@ export default function GlobalInspirationSection() {
                   >
                     <div className="mb-2.5 flex items-center gap-2">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]" />
-                      <span className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-slate-200">
+                      <span
+                        className={`font-mono text-[11px] font-medium uppercase text-slate-200 ${
+                          isBn ? "tracking-normal" : "tracking-[0.22em]"
+                        }`}
+                      >
                         {item.city}
                       </span>
                     </div>
-                    <h3 className="text-3xl font-semibold tracking-tight text-white">
+                    <h3
+                      className={`text-3xl font-semibold text-white ${
+                        isBn ? "tracking-normal" : "tracking-tight"
+                      }`}
+                    >
                       {item.name}
                     </h3>
                   </div>
@@ -200,7 +207,7 @@ export default function GlobalInspirationSection() {
                   ref={(el) => {
                     cardRefs.current[index] = el;
                   }}
-                  className="relative h-[360px] min-w-[82vw] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/15 bg-[#0F2442] sm:h-[400px] sm:min-w-[60vw]"
+                  className="relative h-[360px] min-w-[82vw] shrink-0 snap-center overflow-hidden rounded-2xl border border-slate-200 bg-[#0F2442] sm:h-[400px] sm:min-w-[60vw]"
                 >
                   <FallbackImage
                     src={item.image}
@@ -225,11 +232,19 @@ export default function GlobalInspirationSection() {
                     </div>
                     <div className="mb-2 flex items-center gap-2">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]" />
-                      <span className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-slate-200">
+                      <span
+                        className={`font-mono text-[11px] font-medium uppercase text-slate-200 ${
+                          isBn ? "tracking-normal" : "tracking-[0.2em]"
+                        }`}
+                      >
                         {item.city}
                       </span>
                     </div>
-                    <h3 className="text-2xl font-semibold tracking-tight text-white">
+                    <h3
+                      className={`text-2xl font-semibold text-white ${
+                        isBn ? "tracking-normal" : "tracking-tight"
+                      }`}
+                    >
                       {item.name}
                     </h3>
                   </div>
@@ -257,7 +272,7 @@ export default function GlobalInspirationSection() {
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     isActive
                       ? "w-7 bg-[#C81E2B]"
-                      : "w-1.5 bg-white/25 hover:bg-white/45"
+                      : "w-1.5 bg-slate-300 hover:bg-slate-400"
                   }`}
                 />
               );

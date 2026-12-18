@@ -54,14 +54,14 @@ export default function PropertiesSection() {
   return (
     <section
       id="residences"
-      className="relative z-25 w-full border-t border-white/15 bg-[#060F1E] text-white"
+      className="relative z-25 w-full scroll-mt-[64px] border-t border-white/15 bg-[#060F1E] text-white"
     >
       {/* ===================================================================
           DESKTOP: Spatial Split-Viewport Stage (hidden lg:grid)
          =================================================================== */}
-      <div className="relative hidden w-full bg-[#060F1E] text-white lg:grid lg:h-[calc(100dvh-76px)] lg:min-h-[560px] lg:max-h-[840px] lg:grid-cols-12 lg:overflow-hidden">
+      <div className="relative hidden w-full bg-[#060F1E] text-white lg:grid lg:h-[76dvh] lg:min-h-[520px] lg:max-h-[700px] lg:grid-cols-12 lg:overflow-hidden">
         {/* Left Column: The Interactive Architectural Ledger */}
-        <div className="col-span-5 flex h-full flex-col justify-between overflow-hidden border-r border-white/15 bg-[#060F1E] px-6 py-5 xl:px-10 xl:py-6">
+        <div className="col-span-5 flex h-full flex-col justify-between overflow-hidden border-r border-white/15 bg-[#060F1E] px-6 py-4 xl:px-10 xl:py-5">
           {/* Top Header & Hairline Filter */}
           <div className="shrink-0">
             {/* Ledger Header */}
@@ -125,7 +125,7 @@ export default function PropertiesSection() {
                   href={`/properties/${item.id}`}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onFocus={() => setActiveIndex(idx)}
-                  className={`group relative flex items-center justify-between gap-4 border-b border-white/10 py-2.5 pr-2 pl-4 transition-all duration-300 xl:py-3.5 ${
+                  className={`group relative flex items-center justify-between gap-4 border-b border-white/10 py-2 pr-2 pl-4 transition-all duration-300 xl:py-2.5 ${
                     isActive
                       ? "translate-x-2 text-white"
                       : "text-white/40 hover:text-white"
@@ -247,7 +247,7 @@ export default function PropertiesSection() {
             <div className="absolute inset-x-0 bottom-0 z-30 border-t border-white/15 bg-[#060F1E]/60 backdrop-blur-md">
               <div className="grid grid-cols-12 items-stretch divide-x divide-white/15">
                 {/* STATUS */}
-                <div className="col-span-3 px-6 py-5">
+                <div className="col-span-3 px-6 py-4">
                   <p
                     className={`font-mono text-[10px] uppercase text-white/50 ${
                       isBn ? "tracking-normal" : "tracking-[0.2em]"
@@ -275,7 +275,7 @@ export default function PropertiesSection() {
                 </div>
 
                 {/* STORIES */}
-                <div className="col-span-3 px-6 py-5">
+                <div className="col-span-3 px-6 py-4">
                   <p
                     className={`font-mono text-[10px] uppercase text-white/50 ${
                       isBn ? "tracking-normal" : "tracking-[0.2em]"
@@ -289,7 +289,7 @@ export default function PropertiesSection() {
                 </div>
 
                 {/* UNIT SIZE */}
-                <div className="col-span-3 px-6 py-5">
+                <div className="col-span-3 px-6 py-4">
                   <p
                     className={`font-mono text-[10px] uppercase text-white/50 ${
                       isBn ? "tracking-normal" : "tracking-[0.2em]"
@@ -305,7 +305,7 @@ export default function PropertiesSection() {
                 {/* EXPLORE PROJECT CTA */}
                 <Link
                   href={`/properties/${activeItem.id}`}
-                  className={`group col-span-3 flex items-center justify-between bg-[#0F2442]/40 px-6 py-5 text-xs font-semibold uppercase text-white transition-colors duration-300 hover:bg-[#C81E2B] ${
+                  className={`group col-span-3 flex items-center justify-between bg-[#0F2442]/40 px-6 py-4 text-xs font-semibold uppercase text-white transition-colors duration-300 hover:bg-[#C81E2B] ${
                     isBn ? "tracking-normal text-sm" : "tracking-[0.16em]"
                   }`}
                 >
