@@ -108,6 +108,14 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  href="/careers"
+                  className="text-slate-600 transition-colors hover:text-[#C81E2B]"
+                >
+                  {t.nav.careers}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/contact"
                   className="text-slate-600 transition-colors hover:text-[#C81E2B]"
                 >
