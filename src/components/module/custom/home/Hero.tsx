@@ -3409,8 +3409,8 @@ export default function Hero() {
           {/* Short Company Introduction */}
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
             {isBn
-              ? 'ঢাকার প্রাইম লোকেশনে ভূমিকম্প-সহনশীল আবাসিক অ্যাপার্টমেন্ট, আধুনিক বাণিজ্যিক ভবন এবং স্বচ্ছ ল্যান্ড ডেভেলপমেন্টে আপনার বিশ্বস্ত পার্টনার।'
-              : 'Your trusted partner for earthquake-resilient residential apartments, Grade-A commercial towers, and transparent land development across Dhaka.'}
+              ? '২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে দীর্ঘ ১৯ বছরের অভিজ্ঞতায় নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন নির্মাণে আপনার বিশ্বস্ত পার্টনার।'
+              : 'Starting from Feni in 2007, your trusted partner with 19 years of experience in building safe, comfortable, and quality housing.'}
           </p>
 
           {/* 2 Solid CTAs */}

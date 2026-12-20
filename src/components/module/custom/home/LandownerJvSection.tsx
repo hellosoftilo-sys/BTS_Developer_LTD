@@ -89,8 +89,8 @@ export default function LandownerJvSection() {
 
               <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                 {pick(
-                  "Transform your prime plot in Dhaka into a high-value, earthquake-resilient landmark through a transparent joint-venture partnership.",
-                  "ঢাকার প্রাইম লোকেশনে আপনার জমিকে একটি নিরাপদ, আধুনিক ও উচ্চমূল্যের স্থাপত্যে রূপান্তর করুন সম্পূর্ণ স্বচ্ছ যৌথ নির্মাণের মাধ্যমে।"
+                  "Transform your prime plot in Feni into a safe, comfortable, and planned housing project through transparent documentation and 19 years of experience.",
+                  "ফেনীর প্রাইম লোকেশনে আপনার জমিকে একটি নিরাপদ, আরামদায়ক ও পরিকল্পিত আবাসন প্রকল্পে রূপান্তর করুন স্বচ্ছ কাগজপত্র ও দীর্ঘ ১৯ বছরের অভিজ্ঞতার মাধ্যমে।"
                 )}
               </p>
 

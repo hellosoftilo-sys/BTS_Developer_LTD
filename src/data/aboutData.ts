@@ -131,58 +131,58 @@ export const aboutData: AboutData = {
     homeLabelBn: "হোম",
     currentLabelEn: "About Us",
     currentLabelBn: "আমাদের সম্পর্কে",
-    eyebrowEn: "BTS DEVELOPER'S LTD · REAL ESTATE & CONSTRUCTION",
-    eyebrowBn: "বিটিএস ডেভেলপারস লিমিটেড · রিয়েল এস্টেট ও নির্মাণ",
-    titleEn: "Engineering Trust, Crafting Landmarks.",
-    titleBn: "আস্থার ভিত্তি, আগামীর আধুনিক স্থাপত্য।",
+    eyebrowEn: "BTS DEVELOPERS LTD. · SINCE 2007 IN FENI",
+    eyebrowBn: "BTS Developers Ltd. · ২০০৭ সাল থেকে ফেনীতে",
+    titleEn: "19 Years of Trust & Quality Housing.",
+    titleBn: "আস্থা ও নির্ভরযোগ্যতার ১৯ বছরের পথচলা।",
     subtitleEn:
-      "A premier real estate and construction enterprise dedicated to earthquake-resilient architecture, transparent dealings, and enduring urban living across Bangladesh.",
+      "Starting from Feni in 2007, BTS Developers Ltd. has been building safe, comfortable, and quality housing by combining modern architecture, superior materials, and planned management.",
     subtitleBn:
-      "ভূমিকম্প-সহনশীল স্থাপত্য, শতভাগ স্বচ্ছ লেনদেন এবং বাংলাদেশে টেকসই আধুনিক নগর জীবন নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ একটি শীর্ষস্থানীয় রিয়েল এস্টেট ও নির্মাণ প্রতিষ্ঠান।",
+      "২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে BTS Developers Ltd. দীর্ঘ ১৯ বছরের অভিজ্ঞতায় ফেনীর আবাসন খাতে আস্থা ও নির্ভরযোগ্যতার সঙ্গে কাজ করে যাচ্ছে।",
   },
   story: {
-    eyebrowEn: "WHO WE ARE",
-    eyebrowBn: "আমাদের পরিচিতি",
-    headingEn: "Built on Structural Integrity & Generational Value.",
-    headingBn: "দৃঢ় কাঠামো ও দীর্ঘমেয়াদী মূল্যের ওপর প্রতিষ্ঠিত।",
+    eyebrowEn: "ABOUT US",
+    eyebrowBn: "আমাদের সম্পর্কে",
+    headingEn: "Turning Every Family's Dream Address Into Reality.",
+    headingBn: "প্রতিটি পরিবারের স্বপ্নের ঠিকানাকে বাস্তবে রূপ দেওয়া।",
     paragraphsEn: [
-      "BTS Developer's LTD was established with a clear purpose: to raise the benchmark of residential and commercial real estate development in Bangladesh. Every structure we envision balances timeless architectural aesthetics with rigorous geotechnical and structural engineering.",
-      "From prime urban apartments to high-capacity commercial towers and planned land estates, we partner closely with homeowners, corporate investors, and landowners. Our process prioritizes legal clarity, certified materials, and disciplined execution so every handover becomes a lasting legacy.",
+      "Starting its journey from Feni in 2007, BTS Developers Ltd. has been working with trust and reliability in Feni's housing sector with 19 years of experience.",
+      "We combine modern architecture, superior construction materials, and planned management to build safe, comfortable, and quality housing. Our goal is not just to construct buildings, but to turn every family's dream address into reality.",
     ],
     paragraphsBn: [
-      "বিটিএস ডেভেলপারস লিমিটেড একটি সুস্পষ্ট লক্ষ্য নিয়ে যাত্রা শুরু করেছে—বাংলাদেশের আবাসিক ও বাণিজ্যিক রিয়েল এস্টেট খাতে মান ও আস্থার নতুন মানদণ্ড স্থাপন করা। আমাদের প্রতিটি প্রকল্পে নান্দনিক স্থাপত্যশৈলীর সাথে নিখুঁত ভূ-তাত্ত্বিক ও স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ের সমন্বয় ঘটে।",
-      "আধুনিক আবাসিক ফ্ল্যাট থেকে শুরু করে বহুতল বাণিজ্যিক টাওয়ার ও সুপরিকল্পিত আবাসন প্রকল্পে আমরা ক্রেতা, বিনিয়োগকারী ও জমির মালিকদের সাথে নিবিড়ভাবে কাজ করি। স্বচ্ছ আইনি প্রক্রিয়া, পরীক্ষিত নির্মাণসামগ্রী এবং নির্ধারিত সময়ে হস্তান্তরের মাধ্যমে আমরা প্রতিটি স্থাপনাকে প্রজন্মের সম্পদে রূপান্তর করি।",
+      "২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে BTS Developers Ltd. দীর্ঘ ১৯ বছরের অভিজ্ঞতায় ফেনীর আবাসন খাতে আস্থা ও নির্ভরযোগ্যতার সঙ্গে কাজ করে যাচ্ছে।",
+      "আমরা আধুনিক স্থাপত্য, উন্নত নির্মাণসামগ্রী এবং পরিকল্পিত ব্যবস্থাপনার সমন্বয়ে নির্মাণ করছি নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন। আমাদের লক্ষ্য শুধু ভবন নির্মাণ নয়, বরং প্রতিটি পরিবারের স্বপ্নের ঠিকানাকে বাস্তবে রূপ দেওয়া।",
     ],
     image: "/flagship-tower.jpg",
-    imageAltEn: "BTS Developer's LTD Flagship Architectural Tower",
-    imageAltBn: "বিটিএস ডেভেলপারস লিমিটেডের ফ্ল্যাগশিপ স্থাপত্য টাওয়ার",
-    captionEn: "BTS Developer's LTD · Flagship Engineering Standard",
-    captionBn: "বিটিএস ডেভেলপারস লিমিটেড · ফ্ল্যাগশিপ প্রকৌশল মানদণ্ড",
+    imageAltEn: "BTS Developers Ltd. Architectural Project in Feni",
+    imageAltBn: "BTS Developers Ltd. এর আধুনিক আবাসন প্রকল্প",
+    captionEn: "BTS Developers Ltd. · Safe, Comfortable & Quality Housing",
+    captionBn: "BTS Developers Ltd. · নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন",
   },
   stats: [
     {
-      valueEn: "15+ Years",
-      valueBn: "১৫+ বছর",
-      labelEn: "Years of Vision",
-      labelBn: "দীর্ঘমেয়াদী অভিজ্ঞতা ও দৃষ্টিভঙ্গি",
+      valueEn: "Since 2007",
+      valueBn: "২০০৭ সাল",
+      labelEn: "Started Journey in Feni",
+      labelBn: "ফেনী থেকে যাত্রা শুরু",
     },
     {
-      valueEn: "12+ Projects",
-      valueBn: "১২+ প্রকল্প",
-      labelEn: "Projects in Pipeline",
-      labelBn: "চলমান ও আসন্ন প্রকল্প",
+      valueEn: "19+ Years",
+      valueBn: "১৯+ বছর",
+      labelEn: "Real Estate Experience",
+      labelBn: "দীর্ঘ বাস্তব অভিজ্ঞতা",
     },
     {
-      valueEn: "100% BNBC",
-      valueBn: "১০০% বিএনবিসি",
-      labelEn: "Quality & Seismic Checks",
-      labelBn: "মান ও ভূমিকম্প নিরাপত্তা যাচাই",
+      valueEn: "100% Clear",
+      valueBn: "স্বচ্ছ কাগজপত্র",
+      labelEn: "Land & Flat Transparency",
+      labelBn: "জমি ও ফ্ল্যাট সংক্রান্ত স্বচ্ছতা",
     },
     {
       valueEn: "On-Time",
-      valueBn: "সময়মতো",
-      labelEn: "Client Commitment",
-      labelBn: "প্রতিশ্রুত প্রকল্প হস্তান্তর",
+      valueBn: "সময়নিষ্ঠ",
+      labelEn: "Project Handover",
+      labelBn: "নির্ধারিত সময়ে প্রকল্প হস্তান্তর",
     },
   ],
   ownerSection: {
@@ -194,125 +194,123 @@ export const aboutData: AboutData = {
   owner: {
     nameEn: "Md. Tariqul Islam",
     nameBn: "মো. তরিকুল ইসলাম",
-    roleEn: "Managing Director, BTS Developer's LTD",
-    roleBn: "ব্যবস্থাপনা পরিচালক, বিটিএস ডেভেলপারস লিমিটেড",
+    roleEn: "Managing Director, BTS Developers Ltd.",
+    roleBn: "ব্যবস্থাপনা পরিচালক, BTS Developers Ltd.",
     image:
       "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=900&q=85",
     quoteEn:
-      "A home or commercial landmark is more than concrete and steel—it is a lifelong promise of safety, dignity, and enduring value for every family and landowner who places their trust in us.",
+      "Our goal is not just to construct buildings, but to turn every family's dream address into reality with transparent documentation and on-time handover.",
     quoteBn:
-      "একটি বাড়ি বা বাণিজ্যিক স্থাপনা কেবল ইট-সিমেন্টের কাঠামো নয়; এটি প্রতিটি পরিবার ও জমির মালিকের আস্থা, নিরাপত্তা ও ভবিষ্যৎ প্রজন্মের সম্মানের প্রতি আমাদের আজীবন অঙ্গীকার।",
+      "আমাদের লক্ষ্য শুধু ভবন নির্মাণ নয়, বরং স্বচ্ছ কাগজপত্র ও নির্ধারিত সময়ে প্রকল্প হস্তান্তরের মাধ্যমে প্রতিটি পরিবারের স্বপ্নের ঠিকানাকে বাস্তবে রূপ দেওয়া।",
     bioEn:
-      "At BTS Developer's LTD, we never compromise on structural safety, material grade, or legal transparency. Whether you are acquiring a residence for your family or entrusting us with your ancestral land for joint development, our engineering and advisory teams stand committed to delivering excellence on schedule.",
+      "Since starting our journey in Feni in 2007, BTS Developers Ltd. has never compromised on construction quality, material grade, or legal transparency. Whether you are buying a modern flat or partnering with us for planned land development, our team is committed to delivering safe and worry-free housing.",
     bioBn:
-      "বিটিএস ডেভেলপারস লিমিটেডে আমরা কাঠামোগত নিরাপত্তা, নির্মাণসামগ্রীর মান কিংবা আইনি স্বচ্ছতার ক্ষেত্রে কোনো আপস করি না। আপনি পরিবারের জন্য একটি নিরাপদ আবাস খুঁজুন বা যৌথ উদ্যোগে জমি উন্নয়নের সিদ্ধান্ত নিন, আমাদের দক্ষ প্রকৌশলী ও উপদেষ্টা দল নির্ধারিত সময়ে সেরা মান উপহার দিতে প্রতিশ্রুতিবদ্ধ।",
+      "২০০৭ সালে ফেনী থেকে যাত্রা শুরুর পর থেকে BTS Developers Ltd. কখনো নির্মাণসামগ্রীর মান, কাজের গুণগত মান কিংবা কাগজপত্রের স্বচ্ছতার ক্ষেত্রে আপস করেনি। আধুনিক ফ্ল্যাট ক্রয় কিংবা জমি উন্নয়ন ও পরিকল্পিত আবাসন প্রকল্পে আমরা প্রতিটি পরিবারের জন্য নিরাপদ ও নিশ্চিন্ত আবাসন নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ।",
   },
   mission: {
     eyebrowEn: "OUR MISSION",
-    eyebrowBn: "আমাদের উদ্দেশ্য",
-    titleEn: "Delivering Safe, Transparent & Timeless Spaces",
-    titleBn: "নিরাপদ, স্বচ্ছ ও কালজয়ী স্থাপনা নির্মাণ",
+    eyebrowBn: "আমাদের মিশন",
+    titleEn: "Safe & Worry-Free Housing for Every Family",
+    titleBn: "প্রতিটি পরিবারের জন্য নিরাপদ ও নিশ্চিন্ত আবাসন",
     textEn:
-      "To design and construct BNBC-compliant residential and commercial developments using certified materials, modern engineering practices, and complete legal and financial transparency—ensuring every project is handed over on time.",
+      "To ensure safe and worry-free housing for every family through transparent documentation, superior construction materials, quality workmanship, and on-time project handover.",
     textBn:
-      "বিএনবিসি (BNBC) নীতিমালা অনুসরণ করে পরীক্ষিত নির্মাণসামগ্রী, আধুনিক প্রকৌশল প্রযুক্তি এবং শতভাগ আইনি ও আর্থিক স্বচ্ছতার সাথে আবাসিক ও বাণিজ্যিক প্রকল্প নির্মাণ এবং নির্ধারিত সময়ে হস্তান্তর নিশ্চিত করা।",
+      "স্বচ্ছ কাগজপত্র, উন্নত নির্মাণসামগ্রী, মানসম্মত নির্মাণকাজ এবং নির্ধারিত সময়ে প্রকল্প হস্তান্তরের মাধ্যমে প্রতিটি পরিবারের জন্য নিরাপদ ও নিশ্চিন্ত আবাসন নিশ্চিত করা।",
   },
   vision: {
     eyebrowEn: "OUR VISION",
-    eyebrowBn: "আমাদের লক্ষ্য",
-    titleEn: "Redefining Bangladesh's Urban Skyline",
-    titleBn: "বাংলাদেশের নগর স্থাপত্যে নতুন দিগন্ত",
+    eyebrowBn: "আমাদের ভিশন",
+    titleEn: "Most Trusted Developer Across Bangladesh",
+    titleBn: "সমগ্র বাংলাদেশে সবচেয়ে বিশ্বস্ত ডেভেলপার",
     textEn:
-      "To become Bangladesh's most trusted real estate group by pioneering earthquake-resilient, sustainable, and globally inspired architecture that elevates everyday urban living for generations.",
+      "To establish ourselves as the most trusted and reliable developer company across Bangladesh.",
     textBn:
-      "ভূমিকম্প-সহনশীল, পরিবেশবান্ধব ও বিশ্বমানের স্থাপত্যশৈলীর মাধ্যমে বাংলাদেশের সবচেয়ে নির্ভরযোগ্য রিয়েল এস্টেট গ্রুপ হিসেবে প্রতিষ্ঠিত হওয়া, যা প্রজন্মের পর প্রজন্ম মানুষের জীবনযাত্রার মান উন্নত করবে।",
+      "সমগ্র বাংলাদেশে সবচেয়ে বিশ্বস্ত ও আস্থাভাজন ডেভেলপার কোম্পানি হিসেবে নিজেদের প্রতিষ্ঠিত করা।",
   },
   coreValuesSection: {
-    eyebrowEn: "CORE PILLARS",
-    eyebrowBn: "আমাদের মূলনীতি",
-    headingEn: "The Principles That Guide Every Brick",
-    headingBn: "যে মূলনীতিতে গড়ে ওঠে প্রতিটি স্থাপনা",
+    eyebrowEn: "WHAT WE DO",
+    eyebrowBn: "আমরা যা করি",
+    headingEn: "Comprehensive Housing & Development Services",
+    headingBn: "আমাদের সেবাসমূহ ও কর্মক্ষেত্র",
     subEn:
-      "Four non-negotiable commitments that define how we engineer, communicate, and deliver.",
+      "From residential building construction to modern flat sales and planned housing projects.",
     subBn:
-      "চারটি অবিচল অঙ্গীকার যা আমাদের প্রকৌশল, যোগাযোগ এবং প্রকল্প হস্তান্তরের মান নির্ধারণ করে।",
+      "আবাসিক ভবন নির্মাণ থেকে শুরু করে আধুনিক ফ্ল্যাট বিক্রয় এবং পরিকল্পিত আবাসন প্রকল্প।",
   },
   coreValues: [
     {
-      titleEn: "Structural Safety",
-      titleBn: "কাঠামোগত নিরাপত্তা",
+      titleEn: "Residential Building Construction",
+      titleBn: "আবাসিক ভবন নির্মাণ",
       descEn:
-        "Every foundation and frame is engineered with deep soil testing, seismic resilience, and strict load-factor verification.",
+        "Safe, comfortable, and quality residential buildings constructed with modern architecture and planned management.",
       descBn:
-        "প্রতিটি ভবনের ভিত্তি ও কাঠামো গভীর মাটি পরীক্ষা, ভূমিকম্প-সহনশীল নকশা এবং কঠোর ভারবহন মান যাচাইয়ের মাধ্যমে নির্মিত হয়।",
+        "আধুনিক স্থাপত্য, উন্নত নির্মাণসামগ্রী এবং পরিকল্পিত ব্যবস্থাপনার সমন্বয়ে নিরাপদ ও আরামদায়ক আবাসিক ভবন নির্মাণ।",
     },
     {
-      titleEn: "Architectural Excellence",
-      titleBn: "স্থাপত্যিক উৎকর্ষ",
+      titleEn: "Modern Flat Sales",
+      titleBn: "আধুনিক ফ্ল্যাট বিক্রয়",
       descEn:
-        "Functional floorplates, abundant natural light, cross-ventilation, and refined facades inspired by global landmarks.",
+        "Thoughtfully designed modern apartments in prime locations of Feni with transparent documentation.",
       descBn:
-        "কার্যকর ফ্লোর প্ল্যান, পর্যাপ্ত প্রাকৃতিক আলো-বাতাস এবং বিশ্বমানের স্থাপত্য থেকে অনুপ্রাণিত নান্দনিক বহিরাবরণ।",
+        "ফেনীর প্রাইম লোকেশনে স্বচ্ছ কাগজপত্রসহ সময়োপযোগী ডিজাইন ও নাগরিক সুবিধাসম্পন্ন আধুনিক ফ্ল্যাট বিক্রয়।",
     },
     {
-      titleEn: "On-Time Handover",
-      titleBn: "নির্ধারিত সময়ে হস্তান্তর",
+      titleEn: "Land Development & Planned Housing",
+      titleBn: "জমি উন্নয়ন ও পরিকল্পিত আবাসন প্রকল্প",
       descEn:
-        "Disciplined milestone tracking and dedicated site supervision ensure keys are delivered strictly on schedule.",
+        "Planned housing projects and land development built with long-term value and legal clarity.",
       descBn:
-        "সুশৃঙ্খল প্রকল্প ব্যবস্থাপনা ও সার্বক্ষণিক প্রকৌশল তদারকির মাধ্যমে প্রতিশ্রুত সময়েই ফ্ল্যাট ও স্পেস হস্তান্তর নিশ্চিত করা হয়।",
+        "দীর্ঘমেয়াদী মূল্য ও আইনি স্বচ্ছতার সাথে জমি উন্নয়ন ও পরিকল্পিত আবাসন প্রকল্প বাস্তবায়ন।",
     },
     {
-      titleEn: "Transparent Dealings",
-      titleBn: "স্বচ্ছ ও নির্ভরযোগ্য লেনদেন",
+      titleEn: "Transparent Documentation",
+      titleBn: "স্বচ্ছ কাগজপত্র ও আইনি নিশ্চয়তা",
       descEn:
-        "Clear documentation, honest pricing, and open progress reporting for every flat buyer and landowner partner.",
+        "Ensuring complete transparency in all land and flat related documentation for worry-free ownership.",
       descBn:
-        "প্রতিটি ক্রেতা ও জমির মালিকের জন্য স্পষ্ট কাগজপত্র, সঠিক মূল্য নির্ধারণ এবং কাজের নিয়মিত ও স্বচ্ছ অগ্রগতি প্রতিবেদন।",
+        "জমি ও ফ্ল্যাট সংক্রান্ত প্রতিটি বিষয়ে শতভাগ স্বচ্ছতা নিশ্চিতকরণ, যাতে আপনার বিনিয়োগ থাকে সম্পূর্ণ নিশ্চিন্ত।",
     },
   ],
   qualitySection: {
-    eyebrowEn: "ENGINEERING EXCELLENCE",
-    eyebrowBn: "প্রকৌশল ও মান নিয়ন্ত্রণ",
-    headingEn: "Uncompromising Construction Standards",
-    headingBn: "নির্মাণ মানে আপসহীন উৎকর্ষ",
+    eyebrowEn: "WHY BTS DEVELOPERS?",
+    eyebrowBn: "কেন BTS Developers?",
+    headingEn: "Why Families Trust BTS Developers Ltd.",
+    headingBn: "কেন BTS Developers?",
     subEn:
-      "Why discerning buyers and landowners place long-term confidence in BTS Developer's LTD.",
+      "Five core commitments that define our 19-year legacy in Feni's real estate sector.",
     subBn:
-      "সচেতন ক্রেতা ও জমির মালিকেরা যে কারণে বিটিএস ডেভেলপারস লিমিটেডের ওপর দীর্ঘমেয়াদী আস্থা রাখেন।",
+      "ফেনীর আবাসন খাতে দীর্ঘ ১৯ বছরের আস্থা ও নির্ভরযোগ্যতার পেছনে আমাদের পাঁচটি মূল অঙ্গীকার।",
   },
   qualityStandards: [
     {
-      titleEn: "BNBC & Seismic Zone Compliance",
-      titleBn: "বিএনবিসি ও ভূমিকম্প মানদণ্ড",
-      descEn:
-        "100% adherence to Bangladesh National Building Code (BNBC) and Zone-4 seismic lateral-load design with shear-core reinforcement.",
-      descBn:
-        "বাংলাদেশ ন্যাশনাল বিল্ডিং কোড (BNBC) এবং জোন-৪ ভূমিকম্প প্রতিরোধী নীতিমালা শতভাগ অনুসরণ করে শিয়ার-কোর ও কাঠামোগত নকশা প্রণয়ন।",
+      titleEn: "Experience",
+      titleBn: "অভিজ্ঞতা",
+      descEn: "Long-standing practical experience in housing construction since 2007.",
+      descBn: "আবাসন নির্মাণে দীর্ঘদিনের বাস্তব অভিজ্ঞতা।",
     },
     {
-      titleEn: "High-Grade Materials",
-      titleBn: "উচ্চমানের নির্মাণসামগ্রী",
-      descEn:
-        "Certified Grade-60/72W deformed steel, computerized batch-plant ready-mix concrete, and lab-tested aggregates at every pour.",
-      descBn:
-        "প্রতিটি ঢালাইয়ে পরীক্ষিত গ্রেড-৬০/৭২ডব্লিউ স্টিল রড, অটোমেটেড ব্যাচ-প্ল্যান্টের রেডি-মিক্স কংক্রিট এবং ল্যাব-পরীক্ষিত উপকরণ ব্যবহার।",
+      titleEn: "Transparent Documentation",
+      titleBn: "স্বচ্ছ কাগজপত্র",
+      descEn: "Ensuring complete transparency in land and flat related matters.",
+      descBn: "জমি ও ফ্ল্যাট সংক্রান্ত বিষয়ে স্বচ্ছতা নিশ্চিতকরণ।",
     },
     {
-      titleEn: "Modern Sustainability",
-      titleBn: "আধুনিক ও পরিবেশবান্ধব প্রযুক্তি",
-      descEn:
-        "Low-E acoustic glazing, rainwater harvesting readiness, energy-efficient MEP risers, and heat-reflective roof treatments.",
-      descBn:
-        "লো-ই শব্দরোধী গ্লাস, বৃষ্টির পানি সংরক্ষণ ব্যবস্থা, বিদ্যুৎ-সাশ্রয়ী এমইপি সিস্টেম এবং তাপ-প্রতিরোধী ছাদ নির্মাণ প্রযুক্তি।",
+      titleEn: "On-Time Handover",
+      titleBn: "সময়নিষ্ঠ হস্তান্তর",
+      descEn: "Commitment to handing over every project within the promised timeframe.",
+      descBn: "প্রতিশ্রুত সময়ের মধ্যে প্রকল্প হস্তান্তরের অঙ্গীকার।",
     },
     {
-      titleEn: "Legal & Documentation Clarity",
-      titleBn: "আইনি ও দলিলপত্রের স্বচ্ছতা",
-      descEn:
-        "Thorough title vetting, RAJUK/authority approvals, and unambiguous joint-venture and sale deeds verified by legal counsel.",
-      descBn:
-        "নিখুঁত জমির মালিকানা যাচাই, রাজউক ও সংশ্লিষ্ট কর্তৃপক্ষের অনুমোদন এবং অভিজ্ঞ আইনজীবী দ্বারা পরীক্ষিত স্বচ্ছ চুক্তিপত্র।",
+      titleEn: "Superior Construction Materials",
+      titleBn: "উন্নত নির্মাণসামগ্রী",
+      descEn: "Using quality materials to strictly maintain construction standards.",
+      descBn: "নির্মাণের গুণগত মান বজায় রাখতে মানসম্মত উপকরণ ব্যবহার।",
+    },
+    {
+      titleEn: "Modern Amenities",
+      titleBn: "আধুনিক সুযোগ-সুবিধা",
+      descEn: "Harmonizing contemporary design with essential civic facilities.",
+      descBn: "সময়োপযোগী ডিজাইন ও প্রয়োজনীয় নাগরিক সুবিধার সমন্বয়।",
     },
   ],
   engineersSection: {
@@ -330,12 +328,12 @@ export const aboutData: AboutData = {
   cta: {
     eyebrowEn: "PARTNER WITH US",
     eyebrowBn: "আমাদের সাথে যুক্ত হোন",
-    headingEn: "Ready to Explore Our Developments or Discuss Your Land?",
-    headingBn: "আমাদের প্রকল্প দেখতে বা জমি নিয়ে আলোচনা করতে প্রস্তুত?",
+    headingEn: "Ready to Explore Our Projects in Feni?",
+    headingBn: "আমাদের প্রকল্প দেখতে বা পরামর্শ করতে প্রস্তুত?",
     subEn:
-      "Discover ongoing residential and commercial landmarks across Dhaka, or schedule a private consultation with our advisors.",
+      "Discover our projects in Feni — Home Garden, Shopno Bilash, and BTS Tower — or schedule a consultation with our team.",
     subBn:
-      "ঢাকার বিভিন্ন অভিজাত এলাকায় আমাদের চলমান আবাসিক ও বাণিজ্যিক প্রকল্পগুলো দেখুন অথবা আমাদের উপদেষ্টাদের সাথে পরামর্শের সময় নির্ধারণ করুন।",
+      "ফেনীতে আমাদের প্রকল্পসমূহ — হোম গার্ডেন, স্বপ্ন বিলাস ও বিটিএস টাওয়ার — ঘুরে দেখুন অথবা আমাদের দলের সাথে যোগাযোগ করুন।",
     primaryBtnEn: "Explore Properties",
     primaryBtnBn: "প্রকল্পসমূহ দেখুন",
     secondaryBtnEn: "Contact Us",

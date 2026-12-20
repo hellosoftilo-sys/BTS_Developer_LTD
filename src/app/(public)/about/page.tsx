@@ -4,7 +4,7 @@ import AboutPageView from "@/src/components/module/custom/about/AboutPageView";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about BTS Developer's LTD — our engineering standards, leadership, mission, vision, and commitment to quality real estate in Bangladesh.",
+    "Learn about BTS Developers Ltd. — started in Feni in 2007 with 19 years of experience in safe, comfortable, and quality housing.",
 };
 
 export default function AboutPage() {

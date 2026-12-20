@@ -165,8 +165,8 @@ export default function PropertiesPageView() {
 
               <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
                 {isBn
-                  ? "ঢাকার অভিজাত এলাকায় আমাদের আবাসিক, বাণিজ্যিক এবং সুপরিকল্পিত আবাসন প্রকল্পসমূহ ঘুরে দেখুন।"
-                  : "Explore our curated portfolio of earthquake-resilient residential, commercial, and estate developments across Dhaka."}
+                  ? "ফেনীর প্রাইম লোকেশনে আমাদের আবাসিক ভবন, আধুনিক ফ্ল্যাট এবং পরিকল্পিত আবাসন প্রকল্পসমূহ ঘুরে দেখুন।"
+                  : "Explore our residential buildings, modern flats, and planned housing projects across prime locations in Feni."}
               </p>
             </div>
 

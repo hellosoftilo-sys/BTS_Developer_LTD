@@ -9,7 +9,7 @@ import { aboutData } from "@/src/data/aboutData";
 import FallbackImage from "@/src/components/module/custom/common/FallbackImage";
 import Reveal from "@/src/components/module/custom/common/Reveal";
 
-const BN_NUMERALS = ["০১", "০২", "০৩", "০৪"];
+const BN_NUMERALS = ["০১", "০২", "০৩", "০৪", "০৫"];
 
 export default function AboutPageView() {
   const { lang } = useLanguage();

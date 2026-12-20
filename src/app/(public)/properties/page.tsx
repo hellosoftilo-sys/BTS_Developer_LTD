@@ -4,7 +4,7 @@ import PropertiesPageView from "@/src/components/module/custom/properties/Proper
 export const metadata: Metadata = {
   title: "Our Properties",
   description:
-    "Explore all residential apartments, commercial towers, and land estates by BTS Developer's LTD across Dhaka.",
+    "Explore our residential and housing projects in Feni by BTS Developers Ltd. — Home Garden, Shopno Bilash, and BTS Tower.",
 };
 
 export default function PropertiesPage() {

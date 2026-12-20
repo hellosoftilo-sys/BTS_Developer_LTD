@@ -58,10 +58,10 @@ export interface ISiteConfig {
 
 export const siteConfig: ISiteConfig = {
   // ── Identity & Branding ───────────────────────────────────────────────────
-  appName: "BTS Developer's LTD",
+  appName: "BTS Developers Ltd.",
   appSlug: "bts_developers_ltd",
   description:
-    "BTS Developer's LTD — Premier Real Estate, Commercial Towers & Residential Property Development.",
+    "BTS Developers Ltd. — Trusted Real Estate & Housing Developer in Feni since 2007.",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   logoUrl: "/logo.png",
   faviconUrl: "/favicon.ico",

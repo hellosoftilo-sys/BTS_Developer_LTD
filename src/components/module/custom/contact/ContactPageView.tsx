@@ -21,9 +21,9 @@ const PHONE_DISPLAY_BN = "+৮৮০ ১৭০০-০০০০০০";
 const PHONE_HREF = "tel:+8801700000000";
 const WHATSAPP_HREF = "https://wa.me/8801700000000";
 const MAPS_DIRECTIONS_HREF =
-  "https://www.google.com/maps/search/?api=1&query=Gulshan+Avenue+Dhaka+1212+Bangladesh";
+  "https://www.google.com/maps/search/?api=1&query=Feni+Sadar+Feni+Bangladesh";
 const MAPS_EMBED_SRC =
-  "https://www.google.com/maps?q=Gulshan+Avenue,+Dhaka+1212,+Bangladesh&output=embed";
+  "https://www.google.com/maps?q=Feni+Sadar,+Feni,+Bangladesh&output=embed";
 
 function isInquiryTypeId(value: string | null): value is InquiryTypeId {
   return (
@@ -162,8 +162,8 @@ export default function ContactPageView() {
             <div className="lg:col-span-5 lg:pb-1">
               <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
                 {pick(
-                  "Connect directly with our Dhaka advisory team for residential residences, commercial spaces, or joint-venture land partnerships.",
-                  "আবাসিক ফ্ল্যাট, বাণিজ্যিক স্পেস কিংবা জমির যৌথ উন্নয়ন প্রকল্প—যেকোনো প্রয়োজনে আমাদের ঢাকা অ্যাডভাইজরি টিমের সাথে সরাসরি যোগাযোগ করুন।"
+                  "Connect directly with our Feni advisory team for residential flats, land development, or planned housing projects.",
+                  "আবাসিক ফ্ল্যাট, আধুনিক ভবন কিংবা জমি উন্নয়ন ও পরিকল্পিত আবাসন প্রকল্প—যেকোনো প্রয়োজনে আমাদের ফেনী অ্যাডভাইজরি টিমের সাথে সরাসরি যোগাযোগ করুন।"
                 )}
               </p>
             </div>
@@ -255,8 +255,8 @@ export default function ContactPageView() {
                 </p>
                 <p className="mt-2 text-base font-medium leading-relaxed text-[#0F2442]">
                   {pick(
-                    "Level 12, BTS Corporate Tower, Gulshan Avenue, Dhaka-1212, Bangladesh",
-                    "লেভেল ১২, বিটিএস কর্পোরেট টাওয়ার, গুলশান এভিনিউ, ঢাকা-১২১২, বাংলাদেশ"
+                    "Feni Sadar, Feni, Bangladesh",
+                    "ফেনী সদর, ফেনী, বাংলাদেশ"
                   )}
                 </p>
                 <p className="mt-2 text-sm text-slate-500">
@@ -417,8 +417,8 @@ export default function ContactPageView() {
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder={pick(
-                          "Share your preferred area (e.g., Gulshan, Banani, Dhanmondi), unit size, or land details...",
-                          "আপনার পছন্দের এলাকা (যেমন: গুলশান, বনানী, ধানমন্ডি), ফ্ল্যাটের আয়তন বা জমির বিবরণ লিখুন..."
+                          "Share your preferred area in Feni (e.g., Sadar Hospital Mor, Adalat Para, Mohipal), flat size, or land details...",
+                          "ফেনীতে আপনার পছন্দের এলাকা (যেমন: সদর হসপিটাল মোড়, আদালত পাড়া, মহিপাল), ফ্ল্যাটের আয়তন বা জমির বিবরণ লিখুন..."
                         )}
                         className="w-full resize-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-[#0F2442] placeholder:text-slate-400 transition-colors focus:border-[#0F2442] focus:outline-none"
                       />
