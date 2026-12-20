@@ -80,13 +80,13 @@ export function SystemHealthCards({ initialHealth }: SystemHealthCardsProps) {
     <section aria-labelledby="system-health-heading" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3
+          <h2
             id="system-health-heading"
-            className="text-base font-semibold text-foreground"
+            className="text-base font-semibold tracking-tight text-slate-800 dark:text-slate-100"
           >
             Server Health Overview
-          </h3>
-          <p className="text-xs text-muted-foreground">
+          </h2>
+          <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
             Live database latency, system memory, local uploads disk usage, and
             runtime environment
           </p>
@@ -96,7 +96,7 @@ export function SystemHealthCards({ initialHealth }: SystemHealthCardsProps) {
           type="button"
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-surface-elevated disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-3.5 py-2 text-[12.5px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -117,40 +117,40 @@ export function SystemHealthCards({ initialHealth }: SystemHealthCardsProps) {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* 1. Database Status */}
-        <div className="rounded-xl border border-border bg-surface p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-muted-foreground">
+            <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
               Database Status
             </p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B1648]/[0.06] text-[#0B1648] dark:bg-[var(--color-primary)]/15 dark:text-[var(--color-primary)]">
               <Database className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
 
           <div className="mt-3 flex items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
                 !health
-                  ? "bg-muted text-muted-foreground"
+                  ? "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                   : isDbHealthy
-                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                  : "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300"
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  : "bg-red-50 text-[#C81E2B] dark:bg-red-950/60 dark:text-red-300"
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   !health
-                    ? "bg-muted-foreground"
+                    ? "bg-slate-400"
                     : isDbHealthy
                     ? "bg-emerald-500"
-                    : "bg-red-500"
+                    : "bg-[#C81E2B]"
                 }`}
               />
               {health ? (isDbHealthy ? "Healthy" : "Degraded") : "Unavailable"}
             </span>
 
             {health?.database && (
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="font-mono text-[12px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
                 {health.database.latencyMs} ms
               </span>
             )}

@@ -27,17 +27,17 @@ export function NotificationsAdminTabs({
       <div
         role="tablist"
         aria-label="Notifications and Email configuration"
-        className="inline-flex rounded-xl border border-border bg-surface p-1 shadow-xs"
+        className="inline-flex rounded-xl border border-slate-200/80 bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === "smtp"}
           onClick={() => setActiveTab("smtp")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[13.5px] font-medium transition-colors ${
             activeTab === "smtp"
-              ? "bg-[var(--color-primary)] text-white shadow-xs"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              ? "bg-[#0B1648] text-white shadow-xs dark:bg-[var(--color-primary)]"
+              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           }`}
         >
           <ServerCog className="h-4 w-4" />
@@ -49,10 +49,10 @@ export function NotificationsAdminTabs({
           role="tab"
           aria-selected={activeTab === "templates"}
           onClick={() => setActiveTab("templates")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[13.5px] font-medium transition-colors ${
             activeTab === "templates"
-              ? "bg-[var(--color-primary)] text-white shadow-xs"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              ? "bg-[#0B1648] text-white shadow-xs dark:bg-[var(--color-primary)]"
+              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           }`}
         >
           <FileCode2 className="h-4 w-4" />

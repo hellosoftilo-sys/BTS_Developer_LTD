@@ -113,15 +113,15 @@ const CONSTRUCTION_STAGE_PILLS: Array<{
 ];
 
 const textareaCls =
-  "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-2 focus:ring-[#0B1648]/20";
+  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13.5px] leading-relaxed text-slate-700 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-2 focus:ring-[#0B1648]/15";
 
 function LangBadge({ lang }: { lang: "en" | "bn" }) {
   return lang === "en" ? (
-    <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0B1648]">
+    <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-[#0B1648]">
       EN
     </span>
   ) : (
-    <span className="inline-flex items-center rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#C81E2B]">
+    <span className="font-bn inline-flex items-center rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-[#C81E2B]">
       বাংলা
     </span>
   );
@@ -685,13 +685,73 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
           </div>
         )}
 
-        {/* Visual-First Cover Image Hero */}
-        <CoverHeroUpload
-          value={form.image}
-          onChange={(url) => setField("image", url)}
-          propertyId={propertyId}
-          projectTitle={form.titleEn}
-        />
+        {/* Compact Cover Image + Side-by-Side Quick Controls */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+          <div className="lg:col-span-5">
+            <CoverHeroUpload
+              value={form.image}
+              onChange={(url) => setField("image", url)}
+              propertyId={propertyId}
+              projectTitle={form.titleEn}
+            />
+          </div>
+
+          <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <FormSelect
+                label="Project Type"
+                required
+                value={form.category}
+                onChange={(e) =>
+                  setField("category", e.target.value as PropertyCategory)
+                }
+                options={PROJECT_TYPE_PILLS.map((opt) => ({
+                  label: opt.label,
+                  value: opt.value,
+                }))}
+              />
+
+              <FormSelect
+                label="Construction Stage"
+                required
+                value={form.status}
+                onChange={(e) =>
+                  setField("status", e.target.value as PropertyStatus)
+                }
+                options={CONSTRUCTION_STAGE_PILLS.map((opt) => ({
+                  label: opt.label,
+                  value: opt.value,
+                }))}
+              />
+
+              <FormInput
+                label="Handover Date (EN)"
+                value={form.handoverDateEn}
+                onChange={(e) => setField("handoverDateEn", e.target.value)}
+                placeholder="e.g. December 2027"
+              />
+
+              <div className="flex flex-col justify-end">
+                <label className="mb-1.5 text-[13px] font-medium text-slate-700">
+                  Homepage Highlight
+                </label>
+                <label className="flex h-[38px] cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-[13.5px] font-medium text-slate-700 transition-colors hover:bg-slate-100/70">
+                  <span>Featured Project</span>
+                  <input
+                    type="checkbox"
+                    checked={form.isFeatured}
+                    onChange={(e) => setField("isFeatured", e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-[#0B1648] focus:ring-[#0B1648]"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <p className="text-[12px] text-slate-500">
+              Display order is managed from the Properties table using the up/down arrows.
+            </p>
+          </div>
+        </div>
 
         {/* Focused Section Card */}
         <section
@@ -965,8 +1025,8 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                 </div>
               </div>
 
-              {/* Coordinates, Sort Order & Featured */}
-              <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+              {/* Coordinates */}
+              <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
                 <FormInput
                   label="Latitude"
                   required
@@ -981,23 +1041,6 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                   onChange={(e) => setField("lng", e.target.value)}
                   placeholder="91.3976"
                 />
-                <FormInput
-                  label="Sort Order"
-                  type="number"
-                  value={form.sortOrder}
-                  onChange={(e) => setField("sortOrder", e.target.value)}
-                />
-                <div className="flex items-end pb-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-[#0B1648]">
-                    <input
-                      type="checkbox"
-                      checked={form.isFeatured}
-                      onChange={(e) => setField("isFeatured", e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-[#0B1648] focus:ring-[#0B1648]"
-                    />
-                    Featured Project
-                  </label>
-                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1593,31 +1636,44 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                   </button>
                 </div>
 
-                {form.floorPlans.map((fp, idx) => (
-                  <div
-                    key={idx}
-                    className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#0B1648]">
-                        Floor Plan #{idx + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setField(
-                            "floorPlans",
-                            form.floorPlans.filter((_, i) => i !== idx)
-                          )
-                        }
-                        className="rounded-lg p-1.5 text-[#C81E2B] hover:bg-red-50"
-                        aria-label="Remove floor plan"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {form.floorPlans.map((fp, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-col space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[12px] font-semibold text-[#0B1648]">
+                          Floor Plan #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setField(
+                              "floorPlans",
+                              form.floorPlans.filter((_, i) => i !== idx)
+                            )
+                          }
+                          className="rounded-lg p-1 text-[#C81E2B] hover:bg-red-50"
+                          aria-label="Remove floor plan"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
 
-                    <div className={bilingualGridCls}>
+                      <ImageUploadField
+                        label="Floor Plan Drawing"
+                        variant="floorplan"
+                        propertyId={propertyId}
+                        value={fp.image}
+                        onChange={(url) => {
+                          const next = [...form.floorPlans];
+                          next[idx] = { ...next[idx], image: url };
+                          setField("floorPlans", next);
+                        }}
+                      />
+
+                      <div className="grid grid-cols-1 gap-2.5">
                       {showEn && (
                         <FormInput
                           label="Label (EN)"
@@ -1752,18 +1808,7 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                       )}
                     </div>
 
-                    <ImageUploadField
-                      label="Floor Plan Image"
-                      propertyId={propertyId}
-                      value={fp.image}
-                      onChange={(url) => {
-                        const next = [...form.floorPlans];
-                        next[idx] = { ...next[idx], image: url };
-                        setField("floorPlans", next);
-                      }}
-                    />
-
-                    <div className={bilingualGridCls}>
+                    <div className="grid grid-cols-1 gap-2.5">
                       {showEn && (
                         <div>
                           <label className="mb-1 block text-xs font-medium text-slate-700">
@@ -1807,6 +1852,42 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                     </div>
                   </div>
                 ))}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setField("floorPlans", [
+                        ...form.floorPlans,
+                        {
+                          labelEn: "",
+                          labelBn: "",
+                          sizeSqFt: "",
+                          sizeSqFtBn: "",
+                          bedrooms: "",
+                          bedroomsBn: "",
+                          bathrooms: "",
+                          bathroomsBn: "",
+                          balconies: "",
+                          balconiesBn: "",
+                          image: "",
+                          highlightsEn: [],
+                          highlightsBn: [],
+                        },
+                      ])
+                    }
+                    className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-4 text-center transition-colors hover:border-[#0B1648]/50 hover:bg-slate-50"
+                  >
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-[#0B1648] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <Plus className="h-4 w-4" />
+                    </div>
+                    <span className="mt-2.5 text-[13px] font-medium text-slate-800">
+                      Add Floor Plan
+                    </span>
+                    <span className="mt-1 inline-flex items-center rounded bg-slate-200/70 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600">
+                      4:3 Floor Plan
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
           )}

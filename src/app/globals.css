@@ -74,6 +74,31 @@ html[lang="bn"] li {
   line-height: 1.75;
 }
 
+/* Dashboard typography & eye-comfort polish */
+.dashboard-shell {
+  font-family: var(--font-dashboard-sans), var(--font-dashboard-bn), -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="bn"] .dashboard-shell,
+.dashboard-shell .font-bn,
+.dashboard-shell [lang="bn"] {
+  font-family: var(--font-dashboard-bn), var(--font-dashboard-sans), sans-serif;
+  letter-spacing: 0 !important;
+  line-height: 1.625;
+}
+
+.dashboard-shell .font-mono {
+  font-family: var(--font-dashboard-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-shell .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 html {
   scroll-behavior: smooth;
 }

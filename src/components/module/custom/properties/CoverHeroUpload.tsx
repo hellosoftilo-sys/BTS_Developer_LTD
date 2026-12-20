@@ -101,9 +101,9 @@ export function CoverHeroUpload({
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`group relative h-56 w-full overflow-hidden rounded-2xl border bg-slate-100 sm:h-72 ${
+          className={`group relative aspect-[16/9] w-full overflow-hidden rounded-xl border bg-slate-100 ${
             isDragging
-              ? "border-2 border-dashed border-[#0B1648] ring-4 ring-[#0B1648]/10"
+              ? "border-dashed border-[#0B1648] ring-2 ring-[#0B1648]/15"
               : "border-slate-200"
           }`}
         >
@@ -114,26 +114,27 @@ export function CoverHeroUpload({
             className="h-full w-full object-cover"
           />
 
-          <div className="absolute left-4 top-4 rounded-lg bg-[#0B1648]/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-            Cover Photo
+          <div className="absolute left-3 top-3 rounded-md bg-[#0B1648]/85 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-white">
+            16:9 Cover
           </div>
 
           {isUploading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0B1648]/70 text-white">
-              <Loader2 className="h-7 w-7 animate-spin" />
-              <span className="text-xs font-semibold">Uploading cover photo...</span>
+              <Loader2 className="h-6 w-6 animate-spin" />
+              <span className="text-[12px] font-medium">Uploading cover photo...</span>
             </div>
           )}
 
-          <div className="absolute bottom-4 right-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur-sm">
+          <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5 opacity-95 transition-opacity group-hover:opacity-100">
             <button
               type="button"
               disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1648] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0B1648]/90 disabled:opacity-60"
+              title="Replace cover photo"
+              aria-label="Replace cover photo"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/90 bg-white/95 text-[#0B1648] shadow-xs backdrop-blur-xs transition-colors hover:bg-white disabled:opacity-60"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Change Cover
             </button>
             <button
               type="button"
@@ -142,10 +143,11 @@ export function CoverHeroUpload({
                 setUploadError(null);
                 onChange("");
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#C81E2B] transition-colors hover:bg-red-50"
+              title="Remove cover photo"
+              aria-label="Remove cover photo"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200/90 bg-white/95 text-[#C81E2B] shadow-xs backdrop-blur-xs transition-colors hover:bg-red-50 disabled:opacity-60"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Remove
             </button>
           </div>
         </div>
@@ -168,28 +170,31 @@ export function CoverHeroUpload({
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`flex h-56 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 text-center transition-colors sm:h-72 ${
+          className={`flex aspect-[16/9] w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-5 text-center transition-colors ${
             isDragging
-              ? "border-[#0B1648] bg-slate-100"
-              : "border-slate-300 bg-white hover:border-[#0B1648] hover:bg-slate-50/70"
+              ? "border-[#0B1648] bg-slate-100/80"
+              : "border-slate-300 bg-slate-50/60 hover:border-[#0B1648]/50 hover:bg-slate-50"
           }`}
         >
           {isUploading ? (
             <div className="flex flex-col items-center gap-2 text-[#0B1648]">
-              <Loader2 className="h-8 w-8 animate-spin" />
-              <p className="text-sm font-semibold">Uploading Property Cover Photo...</p>
+              <Loader2 className="h-7 w-7 animate-spin" />
+              <p className="text-[13.5px] font-medium">Uploading Property Cover Photo...</p>
             </div>
           ) : (
             <>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-[#0B1648]">
-                <ImagePlus className="h-6 w-6" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-[#0B1648] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <ImagePlus className="h-5 w-5" />
               </div>
-              <p className="mt-3 text-sm font-semibold text-[#0B1648]">
-                Click or drag to upload Property Cover Photo — Recommended 16:9
+              <p className="mt-2.5 text-[13.5px] font-medium text-slate-800">
+                Click or drag to upload cover photo
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[12px] text-slate-500">
                 JPEG, PNG, or WebP up to 5MB <span className="text-[#C81E2B]">*</span>
               </p>
+              <span className="mt-2 inline-flex items-center rounded-md bg-slate-200/70 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                16:9 Cover
+              </span>
             </>
           )}
         </div>

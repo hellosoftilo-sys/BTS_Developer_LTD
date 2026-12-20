@@ -37,23 +37,23 @@ export function OverviewStats({ stats }: OverviewStatsProps) {
         return (
           <div
             key={stat.id}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
                 {stat.label}
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B1648]/[0.06] text-[#0B1648] dark:bg-[var(--color-primary)]/15 dark:text-[var(--color-primary)]">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
 
             <div className="mt-3 flex items-baseline justify-between gap-2">
-              <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <p className="font-mono text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100">
                 {stat.value}
               </p>
               {stat.change && (
-                <span className={`text-xs font-medium ${trendColor}`}>
+                <span className={`text-[11.5px] font-medium tabular-nums ${trendColor}`}>
                   {stat.change}
                 </span>
               )}

@@ -462,45 +462,45 @@ export function LeadsManager({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#0B1648]">
-          Leads & Site Visits
-        </h2>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+          Leads &amp; Site Visits
+        </h1>
+        <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">
           Track public contact/JV inquiries and property site-visit bookings for CRM follow-up.
         </p>
       </div>
 
       {/* Summary Cards (zero gradients) */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Total Inquiries
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#0B1648]">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
             {inquiriesTotal}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             New Inquiries (Page)
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#C81E2B]">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#C81E2B]">
             {summaryCounts.newInquiries}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Total Site Visits
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#0B1648]">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
             {visitsTotal}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Pending Visits (Page)
           </p>
-          <p className="mt-1 text-2xl font-bold text-amber-700">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-amber-700">
             {summaryCounts.pendingVisits}
           </p>
         </div>

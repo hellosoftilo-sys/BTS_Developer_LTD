@@ -93,9 +93,9 @@ export function DataTable<T>({
   const endItem = Math.min(effectiveTotal, page * limit);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900">
       {(onSearchChange || filters || toolbarActions) && (
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+        <div className="flex flex-col gap-3 border-b border-slate-200/80 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
           <div className="flex flex-1 flex-wrap items-center gap-3">
             {onSearchChange && (
               <div className="relative w-full sm:max-w-xs">
@@ -109,7 +109,7 @@ export function DataTable<T>({
                   onChange={(e) => handleSearchInputChange(e.target.value)}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13.5px] leading-relaxed text-slate-700 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-2 focus:ring-[#0B1648]/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                 />
               </div>
             )}
@@ -122,9 +122,9 @@ export function DataTable<T>({
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
+        <table className="w-full border-collapse text-left text-[13.5px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+            <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
               {columns.map((col, idx) => (
                 <th
                   key={`${col.header}-${idx}`}
@@ -137,7 +137,7 @@ export function DataTable<T>({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+          <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
             {isLoading ? (
               Array.from({ length: skeletonRows }).map((_, rowIdx) => (
                 <tr key={`skeleton-${rowIdx}`} className="animate-pulse">
@@ -158,10 +158,10 @@ export function DataTable<T>({
                     <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800">
                       <Inbox className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    <p className="text-[14px] font-medium text-slate-900 dark:text-slate-200">
                       {emptyTitle}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
                       {emptyDescription}
                     </p>
                   </div>
@@ -183,7 +183,7 @@ export function DataTable<T>({
                     return (
                       <td
                         key={`cell-${rowIdx}-${colIdx}`}
-                        className={`px-4 py-3.5 text-slate-700 dark:text-slate-300 ${
+                        className={`px-4 py-3.5 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300 ${
                           col.className ?? ""
                         }`}
                       >
@@ -199,13 +199,13 @@ export function DataTable<T>({
       </div>
 
       {onPageChange && (
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 text-xs text-slate-600 sm:flex-row dark:border-slate-800 dark:text-slate-400">
-          <p>
-            Showing <span className="font-semibold text-slate-900 dark:text-slate-100">{startItem}</span>
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 px-4 py-3 text-[12.5px] text-slate-500 sm:flex-row dark:border-slate-800 dark:text-slate-400">
+          <p className="tabular-nums">
+            Showing <span className="font-medium text-slate-900 dark:text-slate-100">{startItem}</span>
             {" "}to{" "}
-            <span className="font-semibold text-slate-900 dark:text-slate-100">{endItem}</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">{endItem}</span>
             {" "}of{" "}
-            <span className="font-semibold text-slate-900 dark:text-slate-100">{effectiveTotal}</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">{effectiveTotal}</span>
             {" "}results
           </p>
 
@@ -215,7 +215,7 @@ export function DataTable<T>({
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1 || isLoading}
               aria-label="Previous page"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200/80 px-2.5 text-[12.5px] font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Prev
@@ -233,10 +233,10 @@ export function DataTable<T>({
                   onClick={() => onPageChange(item)}
                   disabled={isLoading}
                   aria-current={item === page ? "page" : undefined}
-                  className={`h-8 min-w-8 rounded-lg px-2 font-medium transition-colors ${
+                  className={`h-8 min-w-8 rounded-lg px-2 text-[12.5px] font-medium tabular-nums transition-colors ${
                     item === page
-                      ? "bg-[var(--color-primary)] text-white"
-                      : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                      ? "bg-[#0B1648] text-white dark:bg-[var(--color-primary)]"
+                      : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
                   {item}
@@ -249,7 +249,7 @@ export function DataTable<T>({
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages || isLoading}
               aria-label="Next page"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200/80 px-2.5 text-[12.5px] font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" />

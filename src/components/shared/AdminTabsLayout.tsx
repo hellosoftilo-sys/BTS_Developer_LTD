@@ -100,7 +100,7 @@ export function AdminTabsLayout({ hub, children }: AdminTabsLayoutProps) {
 
   return (
     <div>
-      <div className="mb-6 border-b border-border">
+      <div className="mb-6 border-b border-slate-200/80 dark:border-slate-800">
         <nav
           aria-label={
             activeHub === "users"
@@ -120,9 +120,9 @@ export function AdminTabsLayout({ hub, children }: AdminTabsLayoutProps) {
                 key={tab.href}
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-[13.5px] font-medium transition-colors ${
                   isActive
-                    ? "border-[var(--color-primary)] text-[var(--color-primary)]"
+                    ? "border-[#0B1648] text-[#0B1648] dark:border-[var(--color-primary)] dark:text-[var(--color-primary)]"
                     : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200"
                 }`}
               >

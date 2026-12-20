@@ -262,21 +262,24 @@ export function AdminPropertyPreview({
   ].filter((g) => Boolean(g.url));
 
   return (
-    <div className="relative pb-16">
+    <div
+      lang={lang}
+      className={`relative pb-16 ${lang === "bn" ? "font-bn" : ""}`}
+    >
       {/* Sticky Top Action Bar */}
-      <header className="sticky -top-6 z-20 -mx-6 -mt-6 mb-6 border-b border-slate-200 bg-white px-6 py-3.5">
+      <header className="sticky -top-5 z-20 -mx-5 -mt-5 mb-6 border-b border-slate-200/80 bg-white px-5 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-top-7 lg:-mx-7 lg:-mt-7 lg:px-7">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
               href="/admin/properties"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1648] transition-colors hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-[12.5px] font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Properties
             </Link>
 
             <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ring-1 ring-inset ${
                 isPublished
                   ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
                   : "bg-amber-50 text-amber-800 ring-amber-600/20"

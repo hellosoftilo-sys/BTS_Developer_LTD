@@ -127,93 +127,45 @@ export function GalleryDropzoneSection({
         className="hidden"
       />
 
-      {/* Multi-file Drag & Drop Zone */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => {
-          if (!isUploading) fileInputRef.current?.click();
-        }}
-        onKeyDown={(e) => {
-          if ((e.key === "Enter" || e.key === " ") && !isUploading) {
-            e.preventDefault();
-            fileInputRef.current?.click();
-          }
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
-          isDragging
-            ? "border-[#0B1648] bg-slate-100"
-            : "border-slate-300 bg-slate-50/70 hover:border-[#0B1648] hover:bg-slate-50"
-        }`}
-      >
-        {isUploading ? (
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#0B1648]">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Uploading {group} photos...
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-1">
-            <ImagePlus className="h-5 w-5 text-[#0B1648]" />
-            <p className="text-xs font-semibold text-[#0B1648]">
-              Click or drag &amp; drop {group} images here
-            </p>
-            <p className="text-[11px] text-slate-500">
-              Select multiple JPEG, PNG, or WebP files (max 5MB each)
-            </p>
-          </div>
-        )}
-      </div>
+      {/* Compact Grid of Uploaded Items + Add Image Tile */}
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4">
+        {items.map((item, idx) => (
+          <div
+            key={idx}
+            className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
+          >
+            <div className="relative aspect-[4/3] w-full bg-slate-100">
+              {item.url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={item.url}
+                  alt={item.captionEn || `${labelTitle} #${idx + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                  No image
+                </div>
+              )}
+              <span className="absolute left-2 top-2 rounded-md bg-[#0B1648]/85 px-1.5 py-0.5 font-mono text-[10.5px] font-medium tabular-nums text-white">
+                #{idx + 1}
+              </span>
+              <button
+                type="button"
+                onClick={() => onChange(items.filter((_, i) => i !== idx))}
+                title="Remove image"
+                aria-label="Remove image"
+                className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-200/90 bg-white/95 text-[#C81E2B] opacity-95 shadow-xs backdrop-blur-xs transition-opacity hover:bg-red-50 group-hover:opacity-100"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
-      {uploadError && (
-        <p role="alert" className="text-xs font-medium text-[#C81E2B]">
-          {uploadError}
-        </p>
-      )}
-
-      {/* Visual Grid of Uploaded Items */}
-      {items.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {items.map((item, idx) => (
-            <div
-              key={idx}
-              className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
-            >
-              <div className="relative h-40 w-full bg-slate-100">
-                {item.url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={item.url}
-                    alt={item.captionEn || `${labelTitle} #${idx + 1}`}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-slate-400">
-                    No image uploaded
-                  </div>
-                )}
-                <span className="absolute left-2.5 top-2.5 rounded-md bg-[#0B1648]/85 px-2 py-0.5 text-[11px] font-semibold text-white">
-                  #{idx + 1}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onChange(items.filter((_, i) => i !== idx))}
-                  aria-label="Remove image"
-                  className="absolute right-2.5 top-2.5 rounded-lg border border-red-200 bg-white/95 p-1.5 text-[#C81E2B] shadow-sm hover:bg-red-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <div className="space-y-2.5 p-3">
+            {(showEn || showBn) && (
+              <div className="space-y-2 p-2.5">
                 {showEn && (
-                  <div className="flex items-center gap-2">
-                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-[#0B1648]">
+                  <div className="flex items-center gap-1.5">
+                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-[#0B1648]">
                       EN
                     </span>
                     <input
@@ -224,14 +176,14 @@ export function GalleryDropzoneSection({
                         next[idx] = { ...next[idx], captionEn: e.target.value };
                         onChange(next);
                       }}
-                      placeholder="Caption in English..."
-                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-2 focus:ring-[#0B1648]/20"
+                      placeholder="Caption..."
+                      className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-[12px] text-slate-700 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-1 focus:ring-[#0B1648]/20"
                     />
                   </div>
                 )}
                 {showBn && (
-                  <div className="flex items-center gap-2">
-                    <span className="shrink-0 rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-[#C81E2B]">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bn shrink-0 rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-[#C81E2B]">
                       বাংলা
                     </span>
                     <input
@@ -242,15 +194,66 @@ export function GalleryDropzoneSection({
                         next[idx] = { ...next[idx], captionBn: e.target.value };
                         onChange(next);
                       }}
-                      placeholder="বাংলায় ক্যাপশন..."
-                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-2 focus:ring-[#0B1648]/20"
+                      placeholder="ক্যাপশন..."
+                      className="font-bn w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-[12px] text-slate-700 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-1 focus:ring-[#0B1648]/20"
                     />
                   </div>
                 )}
               </div>
+            )}
+          </div>
+        ))}
+
+        {/* Add Image Upload Tile (same compact aspect-[4/3] grid tile) */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            if (!isUploading) fileInputRef.current?.click();
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === "Enter" || e.key === " ") && !isUploading) {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          className={`flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-3 text-center transition-colors ${
+            isDragging
+              ? "border-[#0B1648] bg-slate-100/80"
+              : "border-slate-300 bg-slate-50/60 hover:border-[#0B1648]/50 hover:bg-slate-50"
+          }`}
+        >
+          {isUploading ? (
+            <div className="flex flex-col items-center gap-1.5 text-[#0B1648]">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span className="text-[12px] font-medium">Uploading...</span>
             </div>
-          ))}
+          ) : (
+            <>
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-[#0B1648] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <ImagePlus className="h-4 w-4" />
+              </div>
+              <p className="mt-2 text-[12.5px] font-medium text-slate-800">
+                Add Image
+              </p>
+              <span className="mt-1 inline-flex items-center rounded bg-slate-200/70 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600">
+                4:3 Gallery
+              </span>
+            </>
+          )}
         </div>
+      </div>
+
+      {uploadError && (
+        <p role="alert" className="text-[12.5px] font-medium text-[#C81E2B]">
+          {uploadError}
+        </p>
       )}
     </div>
   );

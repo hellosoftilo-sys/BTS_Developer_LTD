@@ -144,6 +144,7 @@ export function EngineerFormModal({
 
             <ImageUploadField
               label="Engineer Photo"
+              variant="square"
               required
               value={image}
               onChange={setImage}

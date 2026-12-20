@@ -3,6 +3,8 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowDown,
+  ArrowUp,
   Building2,
   Eye,
   Loader2,
@@ -17,6 +19,7 @@ import {
   createPropertyDraftAction,
   deletePropertyAction,
   getPropertiesList,
+  updatePropertyAction,
 } from "../../../../services/custom/property.service";
 import type {
   IProperty,
@@ -106,6 +109,7 @@ export function PropertiesManager({
 
   const [deleteTarget, setDeleteTarget] = useState<IProperty | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [reorderingId, setReorderingId] = useState<string | null>(null);
 
   const fetchProperties = useCallback(
     async (overrides?: {
@@ -239,11 +243,68 @@ export function PropertiesManager({
 
   // Client-side guard in case backend hasn't implemented publicationStatus query filtering yet
   const visibleProperties = useMemo(() => {
-    if (publicationTab === "ALL") return properties;
-    return properties.filter(
-      (p) => resolvePublicationStatus(p) === publicationTab
+    const base =
+      publicationTab === "ALL"
+        ? properties
+        : properties.filter(
+            (p) => resolvePublicationStatus(p) === publicationTab
+          );
+    return [...base].sort(
+      (a, b) => (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999)
     );
   }, [properties, publicationTab]);
+
+  const handleMoveOrder = async (row: IProperty, direction: "up" | "down") => {
+    const idx = visibleProperties.findIndex((p) => p.id === row.id);
+    if (idx === -1) return;
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= visibleProperties.length) return;
+
+    const current = visibleProperties[idx];
+    const neighbor = visibleProperties[targetIdx];
+    const currentOrder = current.sortOrder ?? idx + 1;
+    const neighborOrder = neighbor.sortOrder ?? targetIdx + 1;
+    const nextCurrentOrder =
+      currentOrder === neighborOrder
+        ? direction === "up"
+          ? Math.max(0, currentOrder - 1)
+          : currentOrder + 1
+        : neighborOrder;
+    const nextNeighborOrder =
+      currentOrder === neighborOrder ? currentOrder : currentOrder;
+
+    setReorderingId(row.id);
+    setFeedback(null);
+    setProperties((prev) =>
+      prev.map((p) => {
+        if (p.id === current.id) return { ...p, sortOrder: nextCurrentOrder };
+        if (p.id === neighbor.id) return { ...p, sortOrder: nextNeighborOrder };
+        return p;
+      })
+    );
+
+    try {
+      const [resA, resB] = await Promise.all([
+        updatePropertyAction(current.id, { sortOrder: nextCurrentOrder }),
+        updatePropertyAction(neighbor.id, { sortOrder: nextNeighborOrder }),
+      ]);
+      if (!resA.success || !resB.success) {
+        setFeedback({
+          type: "error",
+          text: resA.message || resB.message || "Failed to update property order.",
+        });
+        await fetchProperties();
+      }
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Failed to update property order.",
+      });
+      await fetchProperties();
+    } finally {
+      setReorderingId(null);
+    }
+  };
 
   const counts = useMemo(() => {
     return {
@@ -317,14 +378,14 @@ export function PropertiesManager({
       cell: (row) => (
         <div className="flex flex-wrap items-center gap-1.5">
           <span
-            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${
+            className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11.5px] font-medium capitalize ring-1 ring-inset ${
               CATEGORY_BADGE[row.category] ?? "bg-slate-100 text-slate-700"
             }`}
           >
             {row.category || "—"}
           </span>
           <span
-            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${
+            className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11.5px] font-medium capitalize ring-1 ring-inset ${
               STATUS_BADGE[row.status] ?? "bg-slate-100 text-slate-700"
             }`}
           >
@@ -344,6 +405,43 @@ export function PropertiesManager({
           <span className="truncate">{row.locationEn || "—"}</span>
         </p>
       ),
+    },
+    {
+      header: "Order",
+      className: "whitespace-nowrap",
+      cell: (row) => {
+        const idx = visibleProperties.findIndex((p) => p.id === row.id);
+        const isFirst = idx <= 0;
+        const isLast = idx === -1 || idx >= visibleProperties.length - 1;
+        const isBusy = reorderingId !== null;
+        return (
+          <div className="inline-flex items-center gap-1">
+            <span className="w-6 font-mono text-[12px] font-medium tabular-nums text-slate-600">
+              {row.sortOrder ?? idx + 1}
+            </span>
+            <button
+              type="button"
+              disabled={isFirst || isBusy}
+              onClick={() => void handleMoveOrder(row, "up")}
+              title="Move up"
+              aria-label={`Move ${row.titleEn || "property"} up`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#0B1648] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              disabled={isLast || isBusy}
+              onClick={() => void handleMoveOrder(row, "down")}
+              title="Move down"
+              aria-label={`Move ${row.titleEn || "property"} down`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#0B1648] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowDown className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        );
+      },
     },
     {
       header: "Actions",
@@ -390,10 +488,10 @@ export function PropertiesManager({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-[#0B1648]">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
             Properties Portfolio
-          </h2>
-          <p className="text-sm text-slate-500">
+          </h1>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">
             Manage bilingual residential, commercial, and land projects with auto-saved drafts, media, and floor plans.
           </p>
         </div>
@@ -401,7 +499,7 @@ export function PropertiesManager({
           type="button"
           disabled={isCreatingDraft}
           onClick={() => void handleCreateDraft()}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0B1648]/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2 text-[13.5px] font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors hover:bg-[#0B1648]/90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isCreatingDraft ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -414,8 +512,8 @@ export function PropertiesManager({
 
       {/* Summary Cards (zero gradients) */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Total Listed
           </p>
           <p className="mt-1 text-2xl font-bold text-[#0B1648]">{total}</p>

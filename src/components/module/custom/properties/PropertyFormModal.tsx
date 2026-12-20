@@ -617,6 +617,7 @@ export function PropertyFormModal({
 
                 <ImageUploadField
                   label="Cover Image"
+                  variant="cover"
                   required
                   value={form.image}
                   onChange={(url) => setField("image", url)}
@@ -926,6 +927,7 @@ export function PropertyFormModal({
                           </div>
                           <ImageUploadField
                             label="Image URL"
+                            variant="gallery"
                             value={item.url}
                             onChange={(url) => {
                               const next = [...items];
@@ -995,10 +997,11 @@ export function PropertyFormModal({
                   </button>
                 </div>
 
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {form.floorPlans.map((fp, idx) => (
-                  <div key={idx} className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                  <div key={idx} className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#0B1648]">
+                      <span className="font-mono text-[12px] font-semibold text-[#0B1648]">
                         Floor Plan #{idx + 1}
                       </span>
                       <button
@@ -1018,6 +1021,7 @@ export function PropertyFormModal({
 
                     <ImageUploadField
                       label="Floor Plan Image"
+                      variant="floorplan"
                       value={fp.image}
                       onChange={(url) => {
                         const next = [...form.floorPlans];
@@ -1119,6 +1123,7 @@ export function PropertyFormModal({
                     </div>
                   </div>
                 ))}
+                </div>
               </div>
             )}
 

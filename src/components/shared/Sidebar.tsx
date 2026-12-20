@@ -138,11 +138,11 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
   const navContent = (
     <div className="flex h-full flex-col bg-white dark:bg-slate-950">
       {/* Brand Header */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 px-5 dark:border-slate-800">
         <Link
           href="/"
           onClick={onClose}
-          className="flex items-center gap-2.5 font-bold tracking-tight text-slate-900 dark:text-white"
+          className="flex items-center gap-2.5 font-semibold tracking-tight text-slate-900 dark:text-white"
         >
           {siteConfig.logoUrl ? (
             <Image
@@ -161,7 +161,9 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
               {siteConfig.appName.slice(0, 2).toUpperCase()}
             </span>
           )}
-          <span className="truncate text-base">{siteConfig.appName}</span>
+          <span className="truncate text-[15px] font-semibold tracking-tight text-slate-900 dark:text-white">
+            {siteConfig.appName}
+          </span>
         </Link>
 
         <button
@@ -193,7 +195,7 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
                   type="button"
                   onClick={() => toggleSection(section.title, isSectionOpen)}
                   aria-expanded={isSectionOpen}
-                  className="mb-1.5 flex w-full items-center justify-between rounded-md px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+                  className="mb-1.5 flex w-full items-center justify-between rounded-md px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 transition-colors hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
                 >
                   <span>{section.title}</span>
                   <ChevronDown
@@ -204,7 +206,7 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
                   />
                 </button>
               ) : (
-                <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
                   {section.title}
                 </p>
               )}
@@ -227,17 +229,17 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
                           href={item.href}
                           onClick={onClose}
                           aria-current={active ? "page" : undefined}
-                          className={`group flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          className={`group flex items-center justify-between rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors ${
                             active
-                              ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
-                              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100"
+                              ? "bg-[#0B1648]/[0.06] text-[#0B1648] dark:bg-[var(--color-primary)]/15 dark:text-slate-100"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100"
                           }`}
                         >
                           <span className="flex items-center gap-3 truncate">
                             <Icon
                               className={`h-4 w-4 shrink-0 ${
                                 active
-                                  ? "text-[var(--color-primary)]"
+                                  ? "text-[#0B1648] dark:text-slate-100"
                                   : "text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300"
                               }`}
                               aria-hidden="true"
@@ -246,7 +248,7 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
                           </span>
 
                           {item.badge !== undefined && (
-                            <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11.5px] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                               {item.badge}
                             </span>
                           )}
@@ -262,10 +264,12 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
       </nav>
 
       {/* Footer Role Badge */}
-      <div className="shrink-0 border-t border-slate-200 px-4 pt-3 pb-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-        <div className="flex items-center justify-between">
-          <span className="truncate font-medium">{user.name || user.email}</span>
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+      <div className="shrink-0 border-t border-slate-200/80 px-4 pt-3 pb-4 text-[12.5px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate font-medium text-slate-700 dark:text-slate-300">
+            {user.name || user.email}
+          </span>
+          <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             {user.role.replace("_", " ")}
           </span>
         </div>
@@ -276,7 +280,7 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
   return (
     <>
       {/* Desktop Static Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 lg:flex dark:border-slate-800">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:flex dark:border-slate-800">
         {navContent}
       </aside>
 
@@ -288,7 +292,7 @@ export function Sidebar({ user, isOpen, onClose }: SidebarProps) {
             onClick={onClose}
             aria-hidden="true"
           />
-          <aside className="relative z-50 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 shadow-2xl dark:border-slate-800">
+          <aside className="relative z-50 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200/80 shadow-xl dark:border-slate-800">
             {navContent}
           </aside>
         </div>

@@ -46,10 +46,10 @@ export default function MyProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
           My Profile
-        </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        </h1>
+        <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
           Manage your personal account details.
         </p>
       </div>

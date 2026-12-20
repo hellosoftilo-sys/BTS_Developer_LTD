@@ -461,10 +461,10 @@ export function CareersManager({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-[#0B1648]">
-            Careers & Applications
-          </h2>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            Careers &amp; Applications
+          </h1>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">
             Manage bilingual job openings by department and review candidate CV submissions.
           </p>
         </div>
@@ -474,7 +474,7 @@ export function CareersManager({
             setEditingJob(null);
             setJobModalOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0B1648]/90"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2 text-[13.5px] font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors hover:bg-[#0B1648]/90"
         >
           <Plus className="h-4 w-4" />
           Add Job Opening
@@ -483,33 +483,35 @@ export function CareersManager({
 
       {/* Summary Cards (zero gradients) */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Job Openings
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#0B1648]">{jobs.length}</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
+            {jobs.length}
+          </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Active Openings
           </p>
-          <p className="mt-1 text-2xl font-bold text-emerald-700">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-emerald-700">
             {counts.activeJobs}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Total Applications
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#0B1648]">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
             {applicationsTotal}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Shortlisted / Hired (Page)
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#C81E2B]">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#C81E2B]">
             {counts.shortlistedOrHired}
           </p>
         </div>

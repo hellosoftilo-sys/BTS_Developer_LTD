@@ -107,6 +107,7 @@ export function AboutProfileForm({
         </h3>
         <ImageUploadField
           label="Owner Portrait"
+          variant="portrait"
           required
           value={owner.image}
           onChange={(url) => setOwner((p) => ({ ...p, image: url }))}

@@ -17,7 +17,7 @@ const variantClasses: Record<
   secondary:
     "bg-[var(--color-secondary)] text-white hover:opacity-90 focus:ring-[var(--color-secondary)]/30",
   danger:
-    "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500/30",
+    "bg-[#C81E2B] text-white hover:bg-[#B01824] focus:ring-[#C81E2B]/30",
 };
 
 export function SubmitButton({
@@ -37,7 +37,7 @@ export function SubmitButton({
       type={type}
       disabled={isDisabled}
       aria-busy={isLoading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold shadow-sm transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-[13.5px] font-medium shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses[variant]} ${className}`}
       {...props}
     >
       {isLoading && (

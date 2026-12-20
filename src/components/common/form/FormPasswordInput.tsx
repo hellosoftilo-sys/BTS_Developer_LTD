@@ -35,15 +35,15 @@ export const FormPasswordInput = forwardRef<
     const helperId = `${inputId}-helper`;
 
     return (
-      <div className={`flex flex-col gap-1.5 ${containerClassName}`}>
+      <div className={`flex flex-col ${containerClassName}`}>
         {label && (
           <label
             htmlFor={inputId}
-            className="text-sm font-medium text-slate-700 dark:text-slate-200"
+            className="mb-1.5 text-[13px] font-medium text-slate-700 dark:text-slate-200"
           >
             {label}
             {required && (
-              <span className="ml-0.5 text-red-500" aria-hidden="true">
+              <span className="ml-0.5 text-[#C81E2B]" aria-hidden="true">
                 *
               </span>
             )}
@@ -60,10 +60,10 @@ export const FormPasswordInput = forwardRef<
             aria-describedby={
               error ? errorId : helperText ? helperId : undefined
             }
-            className={`w-full rounded-lg border bg-white py-2 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+            className={`w-full rounded-lg border bg-white py-2 pl-3.5 pr-10 text-[13.5px] leading-relaxed text-slate-700 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
               error
-                ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
-                : "border-slate-300 focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)]/20 dark:border-slate-700"
+                ? "border-[#C81E2B] focus:border-[#C81E2B] focus:ring-[#C81E2B]/15"
+                : "border-slate-200 focus:border-[#0B1648] focus:ring-[#0B1648]/15 dark:border-slate-700"
             } ${className}`}
             {...props}
           />
@@ -84,11 +84,11 @@ export const FormPasswordInput = forwardRef<
         </div>
 
         {error ? (
-          <p id={errorId} role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
+          <p id={errorId} role="alert" className="mt-1.5 text-[12.5px] font-medium text-[#C81E2B] dark:text-red-400">
             {error}
           </p>
         ) : helperText ? (
-          <p id={helperId} className="text-xs text-slate-500 dark:text-slate-400">
+          <p id={helperId} className="mt-1.5 text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
             {helperText}
           </p>
         ) : null}

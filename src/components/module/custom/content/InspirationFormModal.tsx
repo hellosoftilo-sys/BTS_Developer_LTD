@@ -243,6 +243,7 @@ export function InspirationFormModal({
 
             <ImageUploadField
               label="Landmark Image"
+              variant="cover"
               required
               value={image}
               onChange={setImage}

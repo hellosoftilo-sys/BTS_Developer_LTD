@@ -321,10 +321,10 @@ export function ContentManager({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-[#0B1648]">
-            Corporate Content & Team
-          </h2>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            Corporate Content &amp; Team
+          </h1>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">
             Manage bilingual About profile, engineering team members, and global architectural inspirations.
           </p>
         </div>
@@ -336,7 +336,7 @@ export function ContentManager({
               setEditingEngineer(null);
               setEngineerModalOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0B1648]/90"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2 text-[13.5px] font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors hover:bg-[#0B1648]/90"
           >
             <Plus className="h-4 w-4" />
             Add Engineer
@@ -350,7 +350,7 @@ export function ContentManager({
               setEditingInspiration(null);
               setInspirationModalOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0B1648]/90"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2 text-[13.5px] font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors hover:bg-[#0B1648]/90"
           >
             <Plus className="h-4 w-4" />
             Add Inspiration
@@ -360,35 +360,35 @@ export function ContentManager({
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Leadership Profile
           </p>
-          <p className="mt-1 truncate text-base font-bold text-[#0B1648]">
+          <p className="mt-1.5 truncate text-base font-semibold tracking-tight text-slate-900">
             {about?.owner?.nameEn || "Not Configured"}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Team Engineers
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#0B1648]">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
             {engineers.length}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Global Inspirations
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#C81E2B]">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#C81E2B]">
             {inspirations.length}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Stats & Values
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+            Stats &amp; Values
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#0B1648]">
+          <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
             {(about?.stats?.length ?? 0) +
               (about?.coreValues?.length ?? 0) +
               (about?.qualityStandards?.length ?? 0)}

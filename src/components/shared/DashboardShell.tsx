@@ -14,7 +14,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-950">
+    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-700 antialiased dark:bg-slate-950 dark:text-slate-200">
       <Sidebar
         user={user}
         isOpen={sidebarOpen}
@@ -23,7 +23,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Navbar user={user} onOpenSidebar={() => setSidebarOpen(true)} />
-        <main className="scrollbar-thin flex-1 overflow-y-auto p-6">
+        <main className="scrollbar-thin flex-1 overflow-y-auto p-5 sm:p-6 lg:p-7">
           {children}
         </main>
       </div>
