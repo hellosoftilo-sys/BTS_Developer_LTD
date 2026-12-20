@@ -29,7 +29,10 @@ export default function SiteVisitSidebar({
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const sanitizedDigits = phoneNumber.replace(/[^\d+]/g, "");
+  const asciiPhone = phoneNumber.replace(/[০-৯]/g, (d) =>
+    String("০১২৩৪৫৬৭৮৯".indexOf(d))
+  );
+  const sanitizedDigits = asciiPhone.replace(/[^\d+]/g, "");
   const whatsappDigits = sanitizedDigits.replace(/^\+/, "");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -43,6 +46,22 @@ export default function SiteVisitSidebar({
           : "Please enter your name and phone number."
       );
       return;
+    }
+
+    const lines = [
+      `Hello BTS Developers Ltd., I would like to book a site visit for ${propertyTitle}.`,
+      `Name: ${name.trim()}`,
+      `Phone: ${phone.trim()}`,
+      visitDate ? `Preferred Date: ${visitDate}` : null,
+      message.trim() ? `Message: ${message.trim()}` : null,
+    ].filter(Boolean);
+
+    if (typeof window !== "undefined" && whatsappDigits) {
+      window.open(
+        `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(lines.join("\n"))}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
     }
 
     setSubmitted(true);

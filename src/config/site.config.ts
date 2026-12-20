@@ -65,7 +65,7 @@ export const siteConfig: ISiteConfig = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   logoUrl: "/logo.png",
   faviconUrl: "/favicon.ico",
-  supportEmail: "info@btsdevelopersltd.com",
+  supportEmail: "btsgroupltd1@gmail.com",
 
   // ── Theme (injected as CSS variables in the root layout) ─────────────────
   theme: {

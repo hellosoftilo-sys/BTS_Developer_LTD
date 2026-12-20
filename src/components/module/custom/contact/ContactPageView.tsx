@@ -16,10 +16,12 @@ const INQUIRY_TYPES: { id: InquiryTypeId; en: string; bn: string }[] = [
   { id: "general", en: "General Inquiry", bn: "সাধারণ যোগাযোগ" },
 ];
 
-const PHONE_DISPLAY_EN = "+880 1700-000000";
-const PHONE_DISPLAY_BN = "+৮৮০ ১৭০০-০০০০০০";
-const PHONE_HREF = "tel:+8801700000000";
-const WHATSAPP_HREF = "https://wa.me/8801700000000";
+const PHONE_DISPLAY_EN = "+880 1823-935454";
+const PHONE_DISPLAY_BN = "+৮৮০ ১৮২৩-৯৩৫৪৫৪";
+const PHONE_HREF = "tel:+8801823935454";
+const WHATSAPP_HREF = "https://wa.me/8801823935454";
+const FACEBOOK_HREF = "https://www.facebook.com/btsdevl";
+const YOUTUBE_HREF = "https://www.youtube.com/@BTSDevelopersLTD";
 const MAPS_DIRECTIONS_HREF =
   "https://www.google.com/maps/search/?api=1&query=Feni+Sadar+Feni+Bangladesh";
 const MAPS_EMBED_SRC =
@@ -86,6 +88,20 @@ export default function ContactPageView() {
         )
       );
       return;
+    }
+
+    const lines = [
+      `Hello BTS Developers Ltd.,`,
+      `Inquiry Type: ${selectedInquiryLabel}`,
+      `Name: ${trimmedName}`,
+      `Phone: ${trimmedPhone}`,
+      trimmedEmail ? `Email: ${trimmedEmail}` : null,
+      message.trim() ? `Message: ${message.trim()}` : null,
+    ].filter(Boolean);
+
+    const waUrl = `${WHATSAPP_HREF}?text=${encodeURIComponent(lines.join("\n"))}`;
+    if (typeof window !== "undefined") {
+      window.open(waUrl, "_blank", "noopener,noreferrer");
     }
 
     setSubmitted(true);
@@ -195,7 +211,12 @@ export default function ContactPageView() {
                   {pick(PHONE_DISPLAY_EN, PHONE_DISPLAY_BN)}
                 </a>
                 <p className="mt-1 text-sm text-slate-500">
-                  {pick("+880 2-55000000 (Landline)", "+৮৮০ ২-৫৫০০০০০০ (ল্যান্ডলাইন)")}
+                  <a
+                    href="tel:+8801611303375"
+                    className="transition-colors hover:text-[#C81E2B]"
+                  >
+                    {pick("+880 1611-303375", "+৮৮০ ১৬১১-৩০৩৩৭৫")}
+                  </a>
                 </p>
               </div>
 
@@ -242,6 +263,26 @@ export default function ContactPageView() {
                 >
                   {siteConfig.supportEmail}
                 </a>
+                <div className="mt-3 flex flex-wrap items-center gap-4 text-sm font-medium">
+                  <a
+                    href={FACEBOOK_HREF}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-[#1D4ED8]"
+                  >
+                    <span>Facebook</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={YOUTUBE_HREF}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-[#C81E2B]"
+                  >
+                    <span>YouTube</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
 
               {/* 4. Corporate Office */}
@@ -438,7 +479,7 @@ export default function ContactPageView() {
                     type="submit"
                     className="w-full rounded-lg bg-[#C81E2B] px-8 py-3.5 font-medium text-white transition-colors hover:bg-[#A61722] sm:w-auto"
                   >
-                    {pick("Send Inquiry →", "বার্তা পাঠান →")}
+                    {pick("Send via WhatsApp →", "হোয়াটসঅ্যাপে পাঠান →")}
                   </button>
                 </form>
               )}

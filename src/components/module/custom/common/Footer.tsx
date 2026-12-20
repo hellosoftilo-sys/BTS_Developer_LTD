@@ -166,7 +166,41 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
-                <span>{t.contact.phones[0]}</span>
+                <div className="flex flex-col gap-0.5">
+                  <a
+                    href="tel:+8801823935454"
+                    className="transition-colors hover:text-[#1D4ED8]"
+                  >
+                    {t.contact.phones[0]}
+                  </a>
+                  {t.contact.phones[1] && (
+                    <a
+                      href="tel:+8801611303375"
+                      className="transition-colors hover:text-[#1D4ED8]"
+                    >
+                      {t.contact.phones[1]}
+                    </a>
+                  )}
+                </div>
+              </li>
+              <li className="flex items-center gap-3 pt-1 text-xs font-semibold">
+                <a
+                  href="https://www.facebook.com/btsdevl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0F2442] transition-colors hover:text-[#1D4ED8]"
+                >
+                  Facebook
+                </a>
+                <span className="text-slate-300">•</span>
+                <a
+                  href="https://www.youtube.com/@BTSDevelopersLTD"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0F2442] transition-colors hover:text-[#C81E2B]"
+                >
+                  YouTube
+                </a>
               </li>
             </ul>
           </div>
