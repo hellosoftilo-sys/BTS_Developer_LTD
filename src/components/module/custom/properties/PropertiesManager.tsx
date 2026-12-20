@@ -4,9 +4,10 @@ import React, { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Building2,
-  Edit3,
+  Eye,
   Loader2,
   MapPin,
+  Pencil,
   Plus,
   Star,
   Trash2,
@@ -195,6 +196,12 @@ export function PropertiesManager({
     }
   };
 
+  const handleOpenPreview = (row: IProperty) => {
+    const targetId = row.id || row.slug;
+    if (!targetId) return;
+    router.push(`/admin/properties/${encodeURIComponent(targetId)}`);
+  };
+
   const handleOpenEdit = (row: IProperty) => {
     const targetId = row.id || row.slug;
     if (!targetId) return;
@@ -250,16 +257,20 @@ export function PropertiesManager({
 
   const columns: IDataTableColumn<IProperty>[] = [
     {
-      header: "Project",
+      header: "Property",
       cell: (row) => (
-        <div className="flex items-center gap-3">
-          <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+        <button
+          type="button"
+          onClick={() => handleOpenPreview(row)}
+          className="group flex w-full max-w-[260px] items-center gap-3 text-left xl:max-w-[320px]"
+        >
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
             {row.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={row.image}
                 alt={row.titleEn || "Property"}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
@@ -267,9 +278,9 @@ export function PropertiesManager({
               </div>
             )}
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <p className="truncate font-semibold text-[#0B1648]">
+              <p className="truncate font-semibold text-[#0B1648] group-hover:underline">
                 {row.titleEn || "Untitled Draft"}
               </p>
               {row.isFeatured && (
@@ -282,15 +293,13 @@ export function PropertiesManager({
             <p className="truncate text-xs text-slate-500">
               {row.titleBn || "—"}
             </p>
-            <p className="truncate font-mono text-[11px] text-slate-400">
-              {row.slug ? `/${row.slug}` : `ID: ${row.id}`}
-            </p>
           </div>
-        </div>
+        </button>
       ),
     },
     {
-      header: "Publication",
+      header: "Status",
+      className: "whitespace-nowrap",
       cell: (row) => {
         const pubStatus = resolvePublicationStatus(row);
         return (
@@ -303,79 +312,76 @@ export function PropertiesManager({
       },
     },
     {
-      header: "Category",
+      header: "Category & Stage",
+      className: "whitespace-nowrap",
       cell: (row) => (
-        <span
-          className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${
-            CATEGORY_BADGE[row.category] ?? "bg-slate-100 text-slate-700"
-          }`}
-        >
-          {row.category || "—"}
-        </span>
-      ),
-    },
-    {
-      header: "Stage",
-      cell: (row) => (
-        <span
-          className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${
-            STATUS_BADGE[row.status] ?? "bg-slate-100 text-slate-700"
-          }`}
-        >
-          {row.status || "—"}
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${
+              CATEGORY_BADGE[row.category] ?? "bg-slate-100 text-slate-700"
+            }`}
+          >
+            {row.category || "—"}
+          </span>
+          <span
+            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${
+              STATUS_BADGE[row.status] ?? "bg-slate-100 text-slate-700"
+            }`}
+          >
+            {row.status || "—"}
+          </span>
+        </div>
       ),
     },
     {
       header: "Location",
       cell: (row) => (
-        <div className="max-w-[220px]">
-          <p className="flex items-center gap-1 truncate text-xs font-medium text-slate-700">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]" />
-            <span className="truncate">{row.locationEn || "—"}</span>
-          </p>
-          <p className="truncate pl-4.5 text-[11px] text-slate-500">
-            {row.locationBn || "—"}
-          </p>
-        </div>
-      ),
-    },
-    {
-      header: "Specs",
-      cell: (row) => (
-        <div className="text-xs text-slate-600">
-          <p className="font-medium text-slate-800">{row.storiesEn || "—"}</p>
-          <p className="text-[11px] text-slate-500">{row.unitSizeEn || "—"}</p>
-        </div>
+        <p
+          title={row.locationEn || undefined}
+          className="flex max-w-[170px] items-center gap-1.5 text-xs font-medium text-slate-700 xl:max-w-[210px]"
+        >
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]" />
+          <span className="truncate">{row.locationEn || "—"}</span>
+        </p>
       ),
     },
     {
       header: "Actions",
       headerClassName: "text-right",
-      className: "text-right",
-      cell: (row) => {
-        const isDraft = resolvePublicationStatus(row) === "DRAFT";
-        return (
-          <div className="flex items-center justify-end gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleOpenEdit(row)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B1648] transition-colors hover:bg-slate-50"
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              {isDraft ? "Resume Draft" : "Edit"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setDeleteTarget(row)}
-              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#C81E2B] transition-colors hover:bg-red-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Delete
-            </button>
-          </div>
-        );
-      },
+      className: "whitespace-nowrap text-right",
+      cell: (row) => (
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleOpenPreview(row)}
+            title="Preview Property"
+            aria-label={`Preview ${row.titleEn || "property"}`}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B1648] transition-colors hover:bg-slate-50"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            <span className="hidden xl:inline">Preview</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOpenEdit(row)}
+            title="Edit Property"
+            aria-label={`Edit ${row.titleEn || "property"}`}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B1648] transition-colors hover:bg-slate-50"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            <span className="hidden xl:inline">Edit</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setDeleteTarget(row)}
+            title="Delete Property"
+            aria-label={`Delete ${row.titleEn || "property"}`}
+            className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white p-1.5 text-[#C81E2B] transition-colors hover:bg-red-50"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ),
     },
   ];
 
