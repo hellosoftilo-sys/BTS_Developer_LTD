@@ -127,14 +127,14 @@ function makeConcreteTexture(): THREE.CanvasTexture {
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#cbd5e1';
+  ctx.fillStyle = '#d8d4cc';
   ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 4200; i++) {
-    const v = 188 + Math.floor(Math.random() * 34);
-    ctx.fillStyle = `rgba(${v},${v + 3},${v + 7},0.32)`;
-    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  for (let i = 0; i < 6500; i++) {
+    const v = 204 + Math.floor(Math.random() * 24);
+    ctx.fillStyle = `rgba(${v},${v - 3},${v - 8},0.22)`;
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 1.2, 1.2);
   }
-  ctx.strokeStyle = 'rgba(100,116,139,0.22)';
+  ctx.strokeStyle = 'rgba(130,124,116,0.16)';
   ctx.lineWidth = 1;
   for (let y = 0; y < 256; y += 32) {
     ctx.beginPath();
@@ -202,12 +202,10 @@ function makeSkyTexture(): THREE.CanvasTexture {
   c.height = 512;
   const ctx = c.getContext('2d')!;
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, '#4a89dc');
-  grad.addColorStop(0.28, '#7eb2e8');
-  grad.addColorStop(0.56, '#bdd4ec');
-  grad.addColorStop(0.78, '#dce6f0');
-  grad.addColorStop(0.92, '#f1e4d5');
-  grad.addColorStop(1.0, '#f6ebe0');
+  grad.addColorStop(0.0, '#b9cde0');
+  grad.addColorStop(0.36, '#d7e2ec');
+  grad.addColorStop(0.75, '#eceae4');
+  grad.addColorStop(1.0, '#e4e6e8');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 32, 512);
   return new THREE.CanvasTexture(c);
@@ -359,8 +357,8 @@ function makeLeafClusterTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Dense overlapping elliptical botanical leaves
-  const shades = ['#2d4a2b', '#4a6b44', '#6b8a4e', '#3a5934', '#557547'];
+  // Dense overlapping elliptical botanical leaves (natural olive & deep-green tones)
+  const shades = ['#3d5a34', '#4f6d42', '#2f4729', '#45633a', '#35502d'];
   for (let i = 0; i < 115; i++) {
     const angle = Math.random() * Math.PI * 2;
     const radius = Math.pow(Math.random(), 0.55) * 96;
@@ -412,7 +410,7 @@ function makeGlassAlbedoTexture(baseHex: string, mullionHex: string): THREE.Canv
   c.height = size;
   const ctx = c.getContext('2d')!;
 
-  // Deep architectural glass base
+  // Cool sky-reflecting tinted architectural glass base
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, size, size);
 
@@ -420,43 +418,39 @@ function makeGlassAlbedoTexture(baseHex: string, mullionHex: string): THREE.Canv
   const rows = 24;
   const cw = size / cols;
   const rh = size / rows;
+  const glassTones = ['#465b6e', '#566b7d', '#3e4f5e'];
 
   for (let r = 0; r < rows; r++) {
-    // Horizontal spandrel & transom mullion
+    // Subtle precast concrete / stone horizontal spandrel & slab depth
     ctx.fillStyle = mullionHex;
-    ctx.fillRect(0, r * rh, size, 3.5);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-    ctx.fillRect(0, r * rh + 3.5, size, 1);
+    ctx.fillRect(0, r * rh, size, 4);
+    ctx.fillStyle = 'rgba(28, 34, 42, 0.22)';
+    ctx.fillRect(0, r * rh + 4, size, 1.2);
 
     for (let col = 0; col < cols; col++) {
       const x = col * cw;
       const y = r * rh;
 
-      // Vertical mullion
+      // Light warm-grey architectural concrete/stone vertical mullion
       ctx.fillStyle = mullionHex;
-      ctx.fillRect(x, y, 3, rh);
+      ctx.fillRect(x, y, 2.8, rh);
 
-      const wx = x + 3;
-      const wy = y + 4.5;
-      const ww = cw - 3.5;
-      const wh = rh - 5;
+      const wx = x + 2.8;
+      const wy = y + 5.2;
+      const ww = cw - 3.2;
+      const wh = rh - 5.6;
 
-      if (isCityWindowLit(r, col)) {
-        // Subtle warm-tinted glass over lit bay
-        const tint = ctx.createLinearGradient(wx, wy, wx, wy + wh);
-        tint.addColorStop(0, 'rgba(110, 72, 34, 0.42)');
-        tint.addColorStop(1, 'rgba(42, 26, 14, 0.28)');
-        ctx.fillStyle = tint;
-        ctx.fillRect(wx, wy, ww, wh);
-      } else {
-        // Dark glossy exterior glass with subtle sky-reflection gradient
-        const refl = ctx.createLinearGradient(wx, wy, wx, wy + wh);
-        refl.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
-        refl.addColorStop(0.45, 'rgba(255, 255, 255, 0.02)');
-        refl.addColorStop(1, 'rgba(0, 0, 0, 0.18)');
-        ctx.fillStyle = refl;
-        ctx.fillRect(wx, wy, ww, wh);
-      }
+      // Subtle per-pane glass variation + soft vertical sky-reflection gradient (zero orange squares)
+      const paneHash = ((r * 13 + col * 7) % 3);
+      ctx.fillStyle = glassTones[paneHash];
+      ctx.fillRect(wx, wy, ww, wh);
+
+      const refl = ctx.createLinearGradient(wx, wy, wx, wy + wh);
+      refl.addColorStop(0, 'rgba(215, 228, 240, 0.24)');
+      refl.addColorStop(0.45, 'rgba(180, 200, 218, 0.08)');
+      refl.addColorStop(1, 'rgba(24, 34, 46, 0.26)');
+      ctx.fillStyle = refl;
+      ctx.fillRect(wx, wy, ww, wh);
     }
   }
 
@@ -471,11 +465,22 @@ function makeAsphaltTexture(): THREE.CanvasTexture {
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#141923';
+  ctx.fillStyle = '#343942';
   ctx.fillRect(0, 0, 256, 256);
+
+  // Subtle longitudinal tire-wear bands
+  const wearLeft = ctx.createLinearGradient(0, 0, 256, 0);
+  wearLeft.addColorStop(0.0, 'rgba(64, 70, 80, 0.0)');
+  wearLeft.addColorStop(0.28, 'rgba(72, 78, 88, 0.16)');
+  wearLeft.addColorStop(0.5, 'rgba(42, 46, 54, 0.08)');
+  wearLeft.addColorStop(0.72, 'rgba(72, 78, 88, 0.16)');
+  wearLeft.addColorStop(1.0, 'rgba(64, 70, 80, 0.0)');
+  ctx.fillStyle = wearLeft;
+  ctx.fillRect(0, 0, 256, 256);
+
   for (let i = 0; i < 9500; i++) {
-    const v = 16 + Math.floor(Math.random() * 28);
-    ctx.fillStyle = `rgba(${v},${v + 2},${v + 5},0.45)`;
+    const v = 46 + Math.floor(Math.random() * 26);
+    ctx.fillStyle = `rgba(${v},${v + 3},${v + 8},0.35)`;
     ctx.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5);
   }
   const tex = new THREE.CanvasTexture(c);
@@ -801,13 +806,13 @@ export default function Hero() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xd8e2ec);
-    scene.fog = new THREE.FogExp2(0xd8e2ec, 0.0075);
+    scene.background = new THREE.Color(0xe4e6e8);
+    scene.fog = new THREE.FogExp2(0xe4e6e8, 0.0085);
 
     const initAspect = window.innerWidth / Math.max(1, window.innerHeight);
     const getResponsiveFov = (aspect: number) =>
@@ -846,10 +851,10 @@ export default function Hero() {
           vec3 dir = normalize(vWorldPos);
           float h = clamp(dir.y, -0.2, 1.0);
 
-          vec3 dayZenith = vec3(0.290, 0.537, 0.863);
-          vec3 dayMid = vec3(0.494, 0.698, 0.910);
-          vec3 dayHorizon = vec3(0.863, 0.902, 0.941);
-          vec3 dayLow = vec3(0.945, 0.894, 0.835);
+          vec3 dayZenith = vec3(0.725, 0.804, 0.878);
+          vec3 dayMid = vec3(0.843, 0.886, 0.925);
+          vec3 dayHorizon = vec3(0.925, 0.918, 0.894);
+          vec3 dayLow = vec3(0.894, 0.902, 0.910);
           vec3 dayCol = mix(dayLow, dayHorizon, smoothstep(-0.08, 0.06, h));
           dayCol = mix(dayCol, dayMid, smoothstep(0.06, 0.35, h));
           dayCol = mix(dayCol, dayZenith, smoothstep(0.35, 0.85, h));
@@ -896,24 +901,25 @@ export default function Hero() {
     duskEnvMat.dispose();
     envScene.remove(duskEnvSky);
 
-    // Golden-Hour Cinema Lighting Rig (warm key vs cool shadow contrast)
-    const hemiLight = new THREE.HemisphereLight(0xcde2f8, 0x3b4252, 0.55);
+    // Realistic Architectural Daylight Rig (warm afternoon sun + cool sky bounce)
+    const hemiLight = new THREE.HemisphereLight(0xe8f0f8, 0x5c5852, 0.85);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.4);
-    keyLight.position.set(46, 56, 36);
+    const keyLight = new THREE.DirectionalLight(0xfff4e2, 2.8);
+    keyLight.position.set(52, 64, 42);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.left = -52;
     keyLight.shadow.camera.right = 52;
     keyLight.shadow.camera.top = 52;
     keyLight.shadow.camera.bottom = -52;
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 175;
-    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.bias = -0.0003;
+    keyLight.shadow.normalBias = 0.04;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7ca7e8, 0.6);
+    const rimLight = new THREE.DirectionalLight(0xbfd6ee, 0.75);
     rimLight.position.set(-40, 28, -32);
     scene.add(rimLight);
 
@@ -928,31 +934,32 @@ export default function Hero() {
     const heroInteriorTex = makeHeroInteriorTexture();
     const contactShadowTex = makeContactShadowTexture();
     const wovenRugTex = makeWovenRugTexture();
-    const glassObsidianTex = makeGlassAlbedoTexture('#11151E', '#252C3A');
-    const glassBronzeTex = makeGlassAlbedoTexture('#231C16', '#7A6348');
-    const glassSapphireTex = makeGlassAlbedoTexture('#122036', '#485B75');
-    const glassTealTex = makeGlassAlbedoTexture('#112226', '#263B40');
+    const glassObsidianTex = makeGlassAlbedoTexture('#465b6e', '#c8c5be');
+    const glassBronzeTex = makeGlassAlbedoTexture('#566b7d', '#b4b8bc');
+    const glassSapphireTex = makeGlassAlbedoTexture('#3e4f5e', '#8d949c');
+    const glassTealTex = makeGlassAlbedoTexture('#4a5f6d', '#c8c5be');
     const asphaltTex = makeAsphaltTexture();
     const emissiveWindowTex = makeEmissiveWindowTexture();
     const goldTrailTex = makeLightTrailTexture('#FFF1D0', '#FFB84D');
     const redTrailTex = makeLightTrailTexture('#FF8A80', '#E53935');
 
     const matConcrete = new THREE.MeshStandardMaterial({
+      color: 0xf8f6f2,
       map: concreteTex,
-      roughness: 0.76,
-      metalness: 0.08,
+      roughness: 0.78,
+      metalness: 0.05,
     });
     const matSlabEdge = new THREE.MeshStandardMaterial({
-      color: 0x161d28,
+      color: 0x282c32,
       emissive: 0x000000,
       emissiveIntensity: 0.0,
-      roughness: 0.42,
-      metalness: 0.65,
+      roughness: 0.38,
+      metalness: 0.55,
     });
     const matGunmetal = new THREE.MeshStandardMaterial({
-      color: 0x121822,
-      roughness: 0.25,
-      metalness: 0.8,
+      color: 0x282c32,
+      roughness: 0.38,
+      metalness: 0.55,
     });
     const matChampagneTrim = new THREE.MeshStandardMaterial({
       color: 0xc9a96e,
@@ -963,9 +970,9 @@ export default function Hero() {
     });
     const matHeroInterior = new THREE.MeshStandardMaterial({
       map: heroInteriorTex,
-      emissive: new THREE.Color('#FFB85C'),
+      emissive: new THREE.Color('#ffe8c8'),
       emissiveMap: heroInteriorTex,
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.32,
       roughness: 0.75,
       metalness: 0.05,
     });
@@ -983,15 +990,15 @@ export default function Hero() {
       metalness: 0.12,
     });
     const matGlass = new THREE.MeshPhysicalMaterial({
-      color: 0x16324f,
-      roughness: 0.06,
-      metalness: 0.35,
+      color: 0x2c4257,
+      roughness: 0.08,
+      metalness: 0.25,
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
       reflectivity: 0.95,
-      envMapIntensity: 1.6,
+      envMapIntensity: 2.0,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.36,
       depthWrite: false,
     });
 
@@ -1012,9 +1019,9 @@ export default function Hero() {
     // 1. REAL MODERN URBAN ROAD NETWORK, SIDEWALKS, CROSSWALKS & TRAFFIC
     const roadMat = new THREE.MeshStandardMaterial({
       map: asphaltTex,
-      color: 0x1e293b,
-      roughness: 0.55,
-      metalness: 0.15,
+      color: 0xffffff,
+      roughness: 0.62,
+      metalness: 0.08,
     });
     const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72 });
 
@@ -1050,7 +1057,7 @@ export default function Hero() {
 
     // Solid Amber Center Dividers & Dashed White Lane Lines
     const amberLineMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-    const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+    const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xd4d8de });
     [-31, 31].forEach((rz) => {
       const center = new THREE.Mesh(new THREE.PlaneGeometry(240, 0.18), amberLineMat);
       center.rotation.x = -Math.PI / 2;
@@ -1240,7 +1247,7 @@ export default function Hero() {
       roughness: 0.92,
     });
     const leafCardGeo = new THREE.PlaneGeometry(1.55, 1.55);
-    const leafCardMats = [0x2d4a2b, 0x4a6b44, 0x6b8a4e].map(
+    const leafCardMats = [0x3d5a34, 0x4f6d42, 0x2f4729].map(
       (col) =>
         new THREE.MeshStandardMaterial({
           map: leafClusterTex,
@@ -1252,18 +1259,7 @@ export default function Hero() {
     );
     const treeCanopies: THREE.Group[] = [];
 
-    [
-      [-21, 18, 1.05],
-      [-21, 6, 0.95],
-      [-21, -8, 1.08],
-      [-21, -19, 0.96],
-      [21, 18, 1.0],
-      [21, 6, 1.06],
-      [21, -8, 0.92],
-      [21, -19, 1.02],
-      [-13, 21, 0.95],
-      [13, 21, 0.98],
-    ].forEach(([tx, tz, sc], idx) => {
+    const addBotanicalTree = (tx: number, tz: number, sc: number, idx: number) => {
       const tree = new THREE.Group();
       const trunkCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(0, 0, 0),
@@ -1314,6 +1310,38 @@ export default function Hero() {
       tree.position.set(tx, 0, tz);
       tree.scale.setScalar(sc);
       towerGroup.add(tree);
+    };
+
+    const plazaTreeSpecs: Array<[number, number, number]> = [
+      [-21, 18, 1.05],
+      [-21, 6, 0.95],
+      [-21, -8, 1.08],
+      [-21, -19, 0.96],
+      [21, 18, 1.0],
+      [21, 6, 1.06],
+      [21, -8, 0.92],
+      [21, -19, 1.02],
+      [-13, 21, 0.95],
+      [13, 21, 0.98],
+    ];
+
+    // Dense roadside tree boulevards along main avenues (x = ±25, z = ±25, and outer sidewalks)
+    const boulevardTreeSpecs: Array<[number, number, number]> = [];
+    const boulevardOffsets = [-21, -13, -5, 5, 13, 21];
+    boulevardOffsets.forEach((p, i) => {
+      const s1 = 0.85 + ((i * 7) % 6) * 0.1;
+      const s2 = 0.9 + ((i * 5) % 6) * 0.09;
+      boulevardTreeSpecs.push([p, 25, s1], [p, -25, s2], [25, p, s2], [-25, p, s1]);
+    });
+    const outerOffsets = [-56, -45, -18, -7, 7, 18, 45, 56];
+    outerOffsets.forEach((p, i) => {
+      const s1 = 0.95 + ((i * 3) % 5) * 0.1;
+      const s2 = 0.92 + ((i * 4) % 5) * 0.11;
+      boulevardTreeSpecs.push([p, 37.5, s1], [p, -37.5, s2], [37.5, p, s2], [-37.5, p, s1]);
+    });
+
+    [...plazaTreeSpecs, ...boulevardTreeSpecs].forEach(([tx, tz, sc], idx) => {
+      addBotanicalTree(tx, tz, sc, idx);
     });
 
     // Manicured Ornamental Shrub Beds, Dark Soil Mulch & Slatted Teak Cantilever Benches
@@ -1464,9 +1492,9 @@ export default function Hero() {
     // Curved Elevated Highways & Long-Exposure Light Trails (La Defense Vibe)
     const highwayDeckMat = new THREE.MeshStandardMaterial({
       map: asphaltTex,
-      color: 0x1a2232,
-      roughness: 0.52,
-      metalness: 0.2,
+      color: 0xf0f2f5,
+      roughness: 0.58,
+      metalness: 0.1,
     });
     const parapetRailMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.65 });
     const goldTrailMat = new THREE.MeshBasicMaterial({
@@ -1564,7 +1592,7 @@ export default function Hero() {
       6.5
     );
 
-    // 3. LUXURY ARCHITECTURAL GLASS SKYLINE (4 Distinct Silhouettes & 4 Rich Glass Tones)
+    // 3. LUXURY ARCHITECTURAL GLASS SKYLINE (4 Distinct Silhouettes & Realistic Curtain-Wall Tones)
     const cityGlassMats = [
       glassObsidianTex,
       glassBronzeTex,
@@ -1578,23 +1606,28 @@ export default function Hero() {
           emissive: new THREE.Color('#FFB84D'),
           emissiveMap: emissiveWindowTex,
           emissiveIntensity: 0.0,
-          metalness: 0.78,
-          roughness: 0.16,
-          envMapIntensity: 1.4,
-          clearcoat: 0.3,
-          clearcoatRoughness: 0.14,
+          metalness: 0.45,
+          roughness: 0.14,
+          envMapIntensity: 1.8,
+          clearcoat: 0.6,
+          clearcoatRoughness: 0.12,
         })
     );
 
     const parapetMat = new THREE.MeshStandardMaterial({
-      color: 0x1e2430,
-      roughness: 0.55,
-      metalness: 0.45,
+      color: 0x6b727c,
+      roughness: 0.65,
+      metalness: 0.25,
     });
     const atriumCoreMat = new THREE.MeshStandardMaterial({
-      color: 0x141a24,
-      roughness: 0.42,
-      metalness: 0.65,
+      color: 0x525a64,
+      roughness: 0.55,
+      metalness: 0.35,
+    });
+    const rooftopGreenMat = new THREE.MeshStandardMaterial({
+      color: 0x3d5a34,
+      roughness: 0.9,
+      metalness: 0.0,
     });
     const cityCrownLedMat = new THREE.MeshStandardMaterial({
       color: 0xffd27d,
@@ -1671,7 +1704,42 @@ export default function Hero() {
       { x: 80, z: 6, w: 11.0, d: 10.5, h: 29, rotY: 0.07, type: 'monolith', tone: 2 },
     ];
 
-    skylineSpecs.forEach(({ x, z, w, d, h, rotY, type, tone }) => {
+    const addRooftopDetails = (
+      parent: THREE.Group,
+      rw: number,
+      rd: number,
+      topY: number,
+      idx: number
+    ) => {
+      // Subtle architectural mechanical penthouse enclosure
+      const mech = new THREE.Mesh(
+        new THREE.BoxGeometry(rw * 0.36, 1.35, rd * 0.34),
+        parapetMat
+      );
+      mech.position.set(-rw * 0.16, topY + 0.68, -rd * 0.14);
+      mech.castShadow = true;
+      mech.receiveShadow = true;
+      parent.add(mech);
+
+      // Rooftop greenery terrace patch
+      const greenPatch = new THREE.Mesh(
+        new THREE.BoxGeometry(rw * 0.32, 0.22, rd * 0.28),
+        rooftopGreenMat
+      );
+      greenPatch.position.set(rw * 0.18, topY + 0.12, rd * 0.16);
+      greenPatch.receiveShadow = true;
+      parent.add(greenPatch);
+
+      const shrub = new THREE.Mesh(
+        new THREE.PlaneGeometry(Math.min(rw, rd) * 0.22, 0.85),
+        leafCardMats[idx % leafCardMats.length]
+      );
+      shrub.position.set(rw * 0.18, topY + 0.55, rd * 0.16);
+      shrub.rotation.y = idx * 0.7;
+      parent.add(shrub);
+    };
+
+    skylineSpecs.forEach(({ x, z, w, d, h, rotY, type, tone }, sIdx) => {
       const bGroup = new THREE.Group();
       bGroup.position.set(x, 0, z);
       bGroup.rotation.y = rotY;
@@ -1704,6 +1772,7 @@ export default function Hero() {
         );
         led.position.y = h + 1.12;
         bGroup.add(led);
+        addRooftopDetails(bGroup, w * 0.74, d * 0.74, h, sIdx);
       } else if (type === 'monolith') {
         // Crisp rectangular high-rise with recessed mechanical floor & rooftop parapet rim
         const lowerH = h * 0.66;
@@ -1733,6 +1802,7 @@ export default function Hero() {
         );
         led.position.y = h + 0.74;
         bGroup.add(led);
+        addRooftopDetails(bGroup, w, d, h, sIdx);
       } else if (type === 'twin') {
         // Two offset rectangular glass volumes joined by a recessed vertical atrium core
         const wingW = w * 0.44;
@@ -1776,6 +1846,7 @@ export default function Hero() {
         );
         capR.position.set(w * 0.28, hRight + 0.27, d * 0.08);
         bGroup.add(capR);
+        addRooftopDetails(bGroup, wingW, wingD, hLeft, sIdx);
       } else {
         // Sleek wide elliptical curved glass tower (subtle background accent)
         const cylGeo = new THREE.CylinderGeometry(w, w * 1.02, h, 36);
@@ -1802,6 +1873,7 @@ export default function Hero() {
         crownLed.position.y = h + 0.64;
         crownLed.scale.set(1.55, 1, 0.78);
         bGroup.add(crownLed);
+        addRooftopDetails(bGroup, w * 1.1, d * 0.85, h + 0.55, sIdx);
       }
 
       towerGroup.add(bGroup);
@@ -3001,11 +3073,11 @@ export default function Hero() {
     window.addEventListener('resize', onResize, { passive: true });
 
     // Day Mood Sky, Fog & Glass Colors
-    const dayBgColor = new THREE.Color(0xd8e2ec);
-    const dayFogColor = new THREE.Color(0xd8e2ec);
-    const dayKeyColor = new THREE.Color(0xfff1dc);
-    const dayGlassColor = new THREE.Color(0x16324f);
-    const dayHemiColor = new THREE.Color(0xcde2f8);
+    const dayBgColor = new THREE.Color(0xe4e6e8);
+    const dayFogColor = new THREE.Color(0xe4e6e8);
+    const dayKeyColor = new THREE.Color(0xfff4e2);
+    const dayGlassColor = new THREE.Color(0x2c4257);
+    const dayHemiColor = new THREE.Color(0xe8f0f8);
 
     // 60fps Animation Loop (paused automatically when Hero is scrolled out of view)
     let rafId = 0;
@@ -3131,19 +3203,19 @@ export default function Hero() {
       redTrailMat.opacity = 0;
 
       matGlass.color.copy(dayGlassColor);
-      matGlass.metalness = 0.35;
-      matGlass.roughness = 0.06;
-      matGlass.opacity = 0.42;
-      matHeroInterior.emissiveIntensity = 0.55;
+      matGlass.metalness = 0.25;
+      matGlass.roughness = 0.08;
+      matGlass.opacity = 0.36;
+      matHeroInterior.emissiveIntensity = 0.32;
 
       matSlabEdge.emissiveIntensity = 0.0;
       matGoldLed.emissiveIntensity = 0.25;
       crownBeaconMat.emissiveIntensity = 0.45;
-      cityCrownLedMat.emissiveIntensity = 0.15;
-      streetLampGlowMat.emissiveIntensity = 0.25;
-      streetPoolGlowMat.opacity = 0.04;
+      cityCrownLedMat.emissiveIntensity = 0.0;
+      streetLampGlowMat.emissiveIntensity = 0.15;
+      streetPoolGlowMat.opacity = 0.0;
       cityGlassMats.forEach((m) => {
-        m.emissiveIntensity = 0.18;
+        m.emissiveIntensity = 0.0;
       });
 
       if (scene.background instanceof THREE.Color) {
@@ -3151,16 +3223,16 @@ export default function Hero() {
       }
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.copy(dayFogColor);
-        scene.fog.density = 0.0075;
+        scene.fog.density = 0.0085;
       }
       skyUniforms.uFinale.value = skyFinaleAlpha;
       scene.environment = envRT.texture;
       hemiLight.color.copy(dayHemiColor);
-      hemiLight.intensity = 0.55;
+      hemiLight.intensity = 0.85;
       keyLight.color.copy(dayKeyColor);
-      keyLight.intensity = 2.4;
-      rimLight.intensity = 0.6;
-      renderer.toneMappingExposure = 1.0;
+      keyLight.intensity = 2.8;
+      rimLight.intensity = 0.75;
+      renderer.toneMappingExposure = 1.08;
 
       floorItems.forEach((item) => {
         const start = (item.index / FLOORS) * 0.8;
