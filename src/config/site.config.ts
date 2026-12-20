@@ -63,7 +63,7 @@ export const siteConfig: ISiteConfig = {
   description:
     "BTS Developer's LTD — Premier Real Estate, Commercial Towers & Residential Property Development.",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  logoUrl: "/logo.jpg",
+  logoUrl: "/logo.png",
   faviconUrl: "/favicon.ico",
   supportEmail: "info@btsdevelopersltd.com",
 
