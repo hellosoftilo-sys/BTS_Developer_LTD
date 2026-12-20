@@ -438,7 +438,7 @@ export const translations = {
     },
     nav: {
    
-      residences: "প্রপার্টিজ",
+      residences: "সকল প্রকল্প",
       inspirations: "বিশ্বমানের স্থাপত্য",
       about: "আমাদের সম্পর্কে",
       careers: "ক্যারিয়ার",
