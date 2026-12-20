@@ -47,7 +47,7 @@ export const superAdminProtectedRoutes: RouteConfig = {
 
 export const adminProtectedRoutes: RouteConfig = {
   exact: [],
-  patterns: [/^\/admin(\/.*)?$/],
+  patterns: [/^\/admin(\/.*)?$/, /^\/dashboard(\/.*)?$/],
 };
 
 export const userProtectedRoutes: RouteConfig = {

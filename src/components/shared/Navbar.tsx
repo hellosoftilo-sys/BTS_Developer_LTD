@@ -38,6 +38,10 @@ const ROUTE_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: "/admin/system", title: "System & Settings" },
   { prefix: "/admin/activity-logs", title: "System & Settings" },
   { prefix: "/admin/dashboard/audit-logs", title: "System & Settings" },
+  { prefix: "/admin/properties", title: "Properties" },
+  { prefix: "/admin/leads", title: "Leads & Site Visits" },
+  { prefix: "/admin/careers", title: "Careers & Applications" },
+  { prefix: "/admin/content", title: "Corporate Content & Team" },
 ];
 
 export function Navbar({ user, onOpenSidebar }: NavbarProps) {

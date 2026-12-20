@@ -96,17 +96,39 @@ export const userNavItems: INavSection[] = [
  * উদাহরণ: কোনো ক্লায়েন্টের জন্য CRM, POS, বা Course মডিউল বানালে Core কোডে হাত না দিয়ে এখানে যোগ করবেন।
  */
 export const customNavItems: INavSection[] = [
-  // {
-  //   title: "Client Module",
-  //   items: [
-  //     {
-  //       title: "Custom Feature",
-  //       href: "/admin/dashboard/custom-feature",
-  //       icon: "Box",
-  //       role: [IUserRole.ADMIN, IUserRole.SUPER_ADMIN],
-  //     },
-  //   ],
-  // },
+  {
+    title: "Real Estate",
+    items: [
+      {
+        title: "Properties",
+        href: "/admin/properties",
+        icon: "Building2",
+        role: [IUserRole.ADMIN, IUserRole.SUPER_ADMIN],
+        matchPaths: ["/admin/properties", "/dashboard/properties"],
+      },
+      {
+        title: "Leads & Visits",
+        href: "/admin/leads",
+        icon: "Inbox",
+        role: [IUserRole.ADMIN, IUserRole.SUPER_ADMIN],
+        matchPaths: ["/admin/leads"],
+      },
+      {
+        title: "Careers",
+        href: "/admin/careers",
+        icon: "Briefcase",
+        role: [IUserRole.ADMIN, IUserRole.SUPER_ADMIN],
+        matchPaths: ["/admin/careers"],
+      },
+      {
+        title: "Content & Team",
+        href: "/admin/content",
+        icon: "Landmark",
+        role: [IUserRole.ADMIN, IUserRole.SUPER_ADMIN],
+        matchPaths: ["/admin/content"],
+      },
+    ],
+  },
 ];
 
 /**
