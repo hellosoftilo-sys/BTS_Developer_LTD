@@ -52,81 +52,88 @@ const BEATS: FilmBeat[] = [
     max: 6,
     num: '01 / 07',
     tag: '00:00 – 00:06',
-    title: 'Foundation & Piling',
-    desc: 'Deep bored concrete piles beneath a heavy mat foundation anchor the 24-story tower.',
+    title: 'Deep Piling & Site Prep',
+    desc: 'Precision geotechnical engineering and deep bored piling lay the groundwork for a lasting landmark.',
   },
   {
     min: 6,
     max: 12,
     num: '02 / 07',
     tag: '00:06 – 00:12',
-    title: 'Core & Vertical Systems',
-    desc: 'Reinforced concrete shear core, animated glass elevator, and color-coded MEP risers.',
+    title: 'Foundation & Structural Core',
+    desc: 'High-strength reinforced concrete mat foundations and the central core engineered for seismic resilience.',
   },
   {
     min: 12,
     max: 18,
     num: '03 / 07',
     tag: '00:12 – 00:18',
-    title: 'Structural Rise & Crown',
-    desc: 'Twenty-four slabs with champagne-gold columns and Low-E curtain wall lock into elevation.',
+    title: 'Grand Double-Height Podium',
+    desc: "An expansive arrival plaza, sculptural glass lobby, and cantilevered canopy anchor the tower's base.",
   },
   {
     min: 18,
     max: 24,
     num: '04 / 07',
     tag: '00:18 – 00:24',
-    title: 'Approaching Suite 18A',
-    desc: 'Upper floors open smoothly in an architectural cutaway as the camera glides to Floor 18.',
+    title: 'Vertical Floor-by-Floor Rise',
+    desc: 'Precision-engineered concrete slabs and columns ascend steadily story by story into the skyline.',
   },
   {
     min: 24,
     max: 32,
     num: '05 / 07',
     tag: '00:24 – 00:32',
-    title: 'Living Salon & Kitchen',
-    desc: 'Soft warm architectural lighting brings the oak lounge and Calacatta marble island to life.',
+    title: 'Glass Facade & Bronze Fins',
+    desc: 'Floor-to-ceiling reflective sapphire glass and charcoal-bronze vertical fins frame panoramic daylight.',
   },
   {
     min: 32,
     max: 41,
     num: '06 / 07',
     tag: '00:32 – 00:41',
-    title: 'Master Suite & Layout',
-    desc: 'Calm, unobstructed view across the full floorplate with zero wall clipping.',
+    title: 'Sky-Gardens & Green Terraces',
+    desc: 'Layered landscaped terraces and a rooftop sky-garden bring serene greenery into the heart of the city.',
   },
   {
     min: 41,
     max: 46,
     num: '07 / 07',
     tag: '00:41 – 00:45',
-    title: 'Completed Tower Finale',
-    desc: 'The facade seals back into place, revealing the fully completed 24-story tower.',
+    title: 'Completed Iconic Tower',
+    desc: 'Crowned with warm architectural lighting and a finished glass-and-bronze facade, the landmark stands complete.',
   },
 ];
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-const clampFrame = (frameNumber: number) =>
+const clampExactFrame = (frameNumber: number) =>
   Math.max(1, Math.min(TOTAL_FRAMES, frameNumber));
+
+interface CoverRect {
+  imgW: number;
+  imgH: number;
+  canvasW: number;
+  canvasH: number;
+  offsetX: number;
+  offsetY: number;
+  drawWidth: number;
+  drawHeight: number;
+}
 
 function getFrameSrc(frameNumber: number): string {
   return `/frames/frame_${String(frameNumber).padStart(4, '0')}.webp?v=4`;
 }
 
 /**
- * Draw an image onto the canvas with CSS `object-fit: cover` center-crop math.
+ * Compute CSS `object-fit: cover` center-crop destination rectangle.
  */
-function drawImageCover(
-  ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
+function computeCoverRect(
+  imgW: number,
+  imgH: number,
   canvasWidth: number,
   canvasHeight: number
-) {
-  const imgW = img.naturalWidth;
-  const imgH = img.naturalHeight;
-  if (!imgW || !imgH || !canvasWidth || !canvasHeight) return;
-
+): CoverRect {
   const imgRatio = imgW / imgH;
   const canvasRatio = canvasWidth / canvasHeight;
 
@@ -145,10 +152,16 @@ function drawImageCover(
     offsetX = (canvasWidth - drawWidth) / 2;
   }
 
-  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+  return {
+    imgW,
+    imgH,
+    canvasW: canvasWidth,
+    canvasH: canvasHeight,
+    offsetX,
+    offsetY,
+    drawWidth,
+    drawHeight,
+  };
 }
 
 export default function Hero() {
@@ -205,24 +218,49 @@ export default function Hero() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     let isCancelled = false;
     const frames: (HTMLImageElement | null)[] = new Array(TOTAL_FRAMES + 1).fill(null);
     const loadedFlags: boolean[] = new Array(TOTAL_FRAMES + 1).fill(false);
 
-    let desiredFrame = 1;
-    let lastDrawnFrame = -1;
+    let desiredExactFrame = 1;
+    let lastDrawnExactFrame = -1;
+    let lastDrawnBaseCandidate = -1;
+    let lastDrawnNextCandidate = -1;
+    let cachedCoverRect: CoverRect | null = null;
     let bgPreloadTimer: number | null = null;
 
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       const w = window.innerWidth;
       const h = Math.max(1, window.innerHeight);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      lastDrawnFrame = -1;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      cachedCoverRect = null;
+      lastDrawnExactFrame = -1;
+      lastDrawnBaseCandidate = -1;
+      lastDrawnNextCandidate = -1;
+    };
+
+    const getCoverRectForImage = (img: HTMLImageElement): CoverRect | null => {
+      const imgW = img.naturalWidth;
+      const imgH = img.naturalHeight;
+      if (!imgW || !imgH || !canvas.width || !canvas.height) return null;
+      if (
+        cachedCoverRect &&
+        cachedCoverRect.imgW === imgW &&
+        cachedCoverRect.imgH === imgH &&
+        cachedCoverRect.canvasW === canvas.width &&
+        cachedCoverRect.canvasH === canvas.height
+      ) {
+        return cachedCoverRect;
+      }
+      cachedCoverRect = computeCoverRect(imgW, imgH, canvas.width, canvas.height);
+      return cachedCoverRect;
     };
 
     const findNearestLoadedFrame = (target: number): number | null => {
@@ -236,34 +274,101 @@ export default function Hero() {
       return null;
     };
 
-    const drawFrameIfNeeded = (frameNumber: number, force = false) => {
-      if (!force && lastDrawnFrame === frameNumber) return;
+    const drawExactFrameIfNeeded = (exactFrame: number, force = false) => {
+      if (!force && Math.abs(exactFrame - lastDrawnExactFrame) <= 0.005) return;
 
-      const candidate = loadedFlags[frameNumber]
-        ? frameNumber
-        : findNearestLoadedFrame(frameNumber);
+      const baseFrame = Math.floor(exactFrame);
+      const nextFrame = Math.min(TOTAL_FRAMES, Math.ceil(exactFrame));
+      const frac = exactFrame - baseFrame;
 
-      if (candidate === null) return;
-      if (!force && lastDrawnFrame === candidate && !loadedFlags[frameNumber]) return;
+      const baseCandidate = loadedFlags[baseFrame]
+        ? baseFrame
+        : findNearestLoadedFrame(baseFrame);
 
-      const img = frames[candidate];
-      if (!img || !img.complete || img.naturalWidth === 0) return;
+      if (baseCandidate === null) return;
 
-      drawImageCover(ctx, img, canvas.width, canvas.height);
-      lastDrawnFrame = candidate;
+      const canCrossfade =
+        baseFrame !== nextFrame &&
+        loadedFlags[baseFrame] &&
+        loadedFlags[nextFrame] &&
+        frac > 0.02 &&
+        frac < 0.98;
+
+      if (
+        !force &&
+        lastDrawnBaseCandidate === baseCandidate &&
+        lastDrawnNextCandidate === (canCrossfade ? nextFrame : -1) &&
+        !canCrossfade
+      ) {
+        return;
+      }
+
+      const baseImg = frames[baseCandidate];
+      if (!baseImg || !baseImg.complete || baseImg.naturalWidth === 0) return;
+
+      const baseRect = getCoverRectForImage(baseImg);
+      if (!baseRect) return;
+
+      ctx.globalAlpha = 1;
+      ctx.drawImage(
+        baseImg,
+        baseRect.offsetX,
+        baseRect.offsetY,
+        baseRect.drawWidth,
+        baseRect.drawHeight
+      );
+
+      if (canCrossfade) {
+        const nextImg = frames[nextFrame];
+        if (nextImg && nextImg.complete && nextImg.naturalWidth > 0) {
+          const nextRect = getCoverRectForImage(nextImg);
+          if (nextRect) {
+            ctx.globalAlpha = frac;
+            ctx.drawImage(
+              nextImg,
+              nextRect.offsetX,
+              nextRect.offsetY,
+              nextRect.drawWidth,
+              nextRect.drawHeight
+            );
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+
+      lastDrawnExactFrame = exactFrame;
+      lastDrawnBaseCandidate = baseCandidate;
+      lastDrawnNextCandidate = canCrossfade ? nextFrame : -1;
     };
 
     const preloadFrame = (frameNumber: number, onReady?: () => void) => {
-      if (isCancelled || frames[frameNumber]) return;
+      if (isCancelled || frames[frameNumber]) {
+        onReady?.();
+        return;
+      }
       const img = new window.Image();
       img.decoding = 'async';
       img.onload = () => {
         if (isCancelled) return;
-        loadedFlags[frameNumber] = true;
-        if (frameNumber === desiredFrame || lastDrawnFrame === -1) {
-          drawFrameIfNeeded(desiredFrame, true);
+        const finishReady = () => {
+          if (isCancelled) return;
+          loadedFlags[frameNumber] = true;
+          const base = Math.floor(desiredExactFrame);
+          const next = Math.min(TOTAL_FRAMES, Math.ceil(desiredExactFrame));
+          if (
+            frameNumber === base ||
+            frameNumber === next ||
+            lastDrawnExactFrame === -1
+          ) {
+            drawExactFrameIfNeeded(desiredExactFrame, true);
+          }
+          onReady?.();
+        };
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {}).finally(finishReady);
+        } else {
+          finishReady();
         }
-        onReady?.();
       };
       img.onerror = () => {
         if (isCancelled) return;
@@ -284,8 +389,34 @@ export default function Hero() {
     const startBackgroundPreload = () => {
       if (isCancelled || backgroundStarted) return;
       backgroundStarted = true;
+
+      // Stride-first queue: every 4th frame (16, 20, 24, ...) for fast scrollers,
+      // followed by the remaining in-between frames, processed with concurrency 6.
+      const queue: number[] = [];
+      const enqueued = new Set<number>();
+
+      for (let f = priorityMax + 1; f <= TOTAL_FRAMES; f += 4) {
+        queue.push(f);
+        enqueued.add(f);
+      }
       for (let f = priorityMax + 1; f <= TOTAL_FRAMES; f++) {
-        preloadFrame(f);
+        if (!enqueued.has(f)) {
+          queue.push(f);
+        }
+      }
+
+      const MAX_CONCURRENT_PRELOADS = 6;
+      let cursor = 0;
+
+      const pumpNext = () => {
+        if (isCancelled || cursor >= queue.length) return;
+        const nextFrameNumber = queue[cursor++];
+        preloadFrame(nextFrameNumber, pumpNext);
+      };
+
+      const workers = Math.min(MAX_CONCURRENT_PRELOADS, queue.length);
+      for (let w = 0; w < workers; w++) {
+        pumpNext();
       }
     };
 
@@ -320,7 +451,7 @@ export default function Hero() {
 
     const onResize = () => {
       resizeCanvas();
-      drawFrameIfNeeded(desiredFrame, true);
+      drawExactFrameIfNeeded(desiredExactFrame, true);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -343,12 +474,13 @@ export default function Hero() {
       const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
       lastTs = ts;
 
-      // Frame-rate-independent LERP to smooth discrete mouse-wheel ticks without adding delay
-      const smoothFactor = 1 - Math.exp(-10 * dt);
+      // Frame-rate-independent LERP: responsive intro (8.5) + weighty cinematic timeline glide (6.5)
+      const introSmoothFactor = 1 - Math.exp(-8.5 * dt);
+      const timelineSmoothFactor = 1 - Math.exp(-6.5 * dt);
       introCurrentRef.current +=
-        (introTargetRef.current - introCurrentRef.current) * smoothFactor;
+        (introTargetRef.current - introCurrentRef.current) * introSmoothFactor;
       currentTRef.current +=
-        (targetTRef.current - currentTRef.current) * smoothFactor;
+        (targetTRef.current - currentTRef.current) * timelineSmoothFactor;
 
       const easedIntro = clamp01(introCurrentRef.current);
       const progress = clamp01(currentTRef.current / DURATION);
@@ -392,12 +524,10 @@ export default function Hero() {
         }
       }
 
-      // Forward playback mapping: progress 0 -> frame_0001, progress 1 -> frame_0240
-      const frameNumber = clampFrame(
-        1 + Math.round(progress * (TOTAL_FRAMES - 1))
-      );
-      desiredFrame = frameNumber;
-      drawFrameIfNeeded(frameNumber);
+      // Forward sub-frame playback mapping: progress 0 -> frame_0001, progress 1 -> frame_0240
+      const exactFrame = clampExactFrame(1 + progress * (TOTAL_FRAMES - 1));
+      desiredExactFrame = exactFrame;
+      drawExactFrameIfNeeded(exactFrame);
 
       const pct = Math.round(progress * 100);
       if (pct !== lastProgressPct) {
@@ -485,11 +615,7 @@ export default function Hero() {
         className="fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden bg-[#d8e2ec]"
         aria-hidden="true"
       >
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 block h-full w-full"
-          style={{ filter: 'contrast(1.04) saturate(1.06)' }}
-        />
+        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
       </div>
 
       {/* 1. Opening Full-Bleed Architectural Hero */}
@@ -681,8 +807,8 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Responsive Scroll Track (balanced for smooth full-process build without scroll fatigue) */}
-      <section ref={scrollTrackRef} className="pointer-events-none relative z-[1] h-[260vh] w-full md:h-[380vh]" />
+      {/* Responsive Scroll Track (deepened runway for smoother per-pixel 240-frame resolution) */}
+      <section ref={scrollTrackRef} className="pointer-events-none relative z-[1] h-[300vh] w-full md:h-[440vh]" />
     </div>
   );
 }
