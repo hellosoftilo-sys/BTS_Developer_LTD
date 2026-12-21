@@ -156,7 +156,7 @@ export const getNavItemsByRole = (role: IUserRole): INavSection[] => {
   }
 
   // Core এবং Custom মেনু একসাথে করে বর্তমান ইউজারের রোল অনুযায়ী আইটেম ফিল্টার করা হচ্ছে
-  const combinedSections = [...commonNav, ...roleSpecificNav, ...customNavItems];
+  const combinedSections = [...commonNav, ...customNavItems, ...roleSpecificNav];
 
   return combinedSections
     .map((section) => ({
