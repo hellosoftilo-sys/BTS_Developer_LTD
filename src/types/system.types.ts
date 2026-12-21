@@ -51,3 +51,41 @@ export interface IBackupFile {
   type?: string;
   trigger?: "manual" | "scheduled";
 }
+
+export type CloudinaryConfigSource = "database" | "env" | "unconfigured";
+
+export interface ICloudinarySettings {
+  isEnabled: boolean;
+  cloudName: string;
+  apiKey: string;
+  hasApiSecret: boolean;
+  apiSecretMasked: string;
+  defaultFolder: string;
+  source: CloudinaryConfigSource;
+}
+
+export interface IUpdateCloudinarySettingsPayload {
+  cloudName: string;
+  apiKey: string;
+  apiSecret?: string;
+  defaultFolder?: string;
+  isEnabled?: boolean;
+}
+
+export interface ITestCloudinarySettingsPayload {
+  cloudName?: string;
+  apiKey?: string;
+  apiSecret?: string;
+  defaultFolder?: string;
+}
+
+export type ICloudinaryTestResult =
+  | {
+      ok: true;
+      status: string;
+      cloudName: string;
+    }
+  | {
+      ok: false;
+      message: string;
+    };

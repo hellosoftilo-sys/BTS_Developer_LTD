@@ -1,15 +1,25 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { ChangePasswordForm } from "../../../components/module/core/profile/ChangePasswordForm";
+import { DashboardPageSkeleton } from "../../../components/shared/DashboardPageSkeleton";
 import { SIGNIN_ROUTE, mustForcePasswordChange } from "../../../lib/auth-utils";
 import { getSessionUser } from "../../../services/core/auth.service";
 
-export default async function ChangePasswordPage() {
+async function ChangePasswordContent() {
   const user = await getSessionUser();
   if (!user) {
     redirect(SIGNIN_ROUTE);
   }
 
+  return (
+    <ChangePasswordForm
+      userRole={user.role}
+      isForcedChange={mustForcePasswordChange(user)}
+    />
+  );
+}
+
+export default function ChangePasswordPage() {
   return (
     <div className="space-y-6">
       <div>
@@ -21,10 +31,9 @@ export default async function ChangePasswordPage() {
         </p>
       </div>
 
-      <ChangePasswordForm
-        userRole={user.role}
-        isForcedChange={mustForcePasswordChange(user)}
-      />
+      <Suspense fallback={<DashboardPageSkeleton showHeader={false} />}>
+        <ChangePasswordContent />
+      </Suspense>
     </div>
   );
 }

@@ -66,6 +66,7 @@ export const adminNavItems: INavSection[] = [
           "/admin/dashboard/settings",
           "/admin/notifications",
           "/admin/system",
+          "/admin/media-storage",
           "/admin/activity-logs",
           "/admin/dashboard/audit-logs",
         ],

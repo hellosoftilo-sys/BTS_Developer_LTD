@@ -1,6 +1,7 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AdminTabsLayout } from "../../../../components/shared/AdminTabsLayout";
+import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { RolesManager } from "../../../../components/module/core/rbac/RolesManager";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
@@ -9,7 +10,7 @@ import {
   getRoles,
 } from "../../../../services/core/rbac.service";
 
-export default async function AdminRolesPage() {
+async function AdminRolesContent() {
   const user = await getSessionUser();
   if (!user) {
     redirect(SIGNIN_ROUTE);
@@ -28,6 +29,15 @@ export default async function AdminRolesPage() {
       : [];
 
   return (
+    <RolesManager
+      initialRoles={initialRoles}
+      initialPermissions={initialPermissions}
+    />
+  );
+}
+
+export default function AdminRolesPage() {
+  return (
     <AdminTabsLayout hub="users">
       <div className="space-y-6">
         <div>
@@ -39,10 +49,9 @@ export default async function AdminRolesPage() {
           </p>
         </div>
 
-        <RolesManager
-          initialRoles={initialRoles}
-          initialPermissions={initialPermissions}
-        />
+        <Suspense fallback={<DashboardPageSkeleton showHeader={false} />}>
+          <AdminRolesContent />
+        </Suspense>
       </div>
     </AdminTabsLayout>
   );

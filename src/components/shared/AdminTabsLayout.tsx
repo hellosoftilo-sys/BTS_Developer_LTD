@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  Cloud,
   HardDrive,
   Mail,
   Settings,
@@ -67,6 +68,12 @@ const ADMIN_HUB_TABS: Record<AdminHubType, IAdminTab[]> = {
       icon: HardDrive,
       matchPaths: ["/admin/system"],
       permission: "system.manage",
+    },
+    {
+      label: "Media & Storage",
+      href: "/admin/media-storage",
+      icon: Cloud,
+      matchPaths: ["/admin/media-storage", "/admin/settings/media-storage"],
     },
     {
       label: "Activity Logs",

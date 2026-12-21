@@ -1,6 +1,9 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
-import { OverviewStats } from "../../../../components/module/core/dashboard/OverviewStats";
+import {
+  OverviewStats,
+  OverviewStatsSkeleton,
+} from "../../../../components/module/core/dashboard/OverviewStats";
 import { siteConfig } from "../../../../config/site.config";
 import { getSessionUser } from "../../../../services/core/auth.service";
 import {
@@ -40,24 +43,41 @@ const FALLBACK_ADMIN_STATS: IDashboardStat[] = [
   },
 ];
 
-export default async function AdminDashboardPage() {
-  const [user, statsRes] = await Promise.all([
-    getSessionUser(),
-    getDashboardStats("admin"),
-  ]);
+async function WelcomeHeading() {
+  const user = await getSessionUser();
+
+  return (
+    <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
+      Welcome back{user?.name ? `, ${user.name}` : ""}
+    </h1>
+  );
+}
+
+async function AdminStatsSection() {
+  const statsRes = await getDashboardStats("admin");
 
   const stats =
     statsRes.success && Array.isArray(statsRes.data) && statsRes.data.length > 0
       ? statsRes.data
       : FALLBACK_ADMIN_STATS;
 
+  return <OverviewStats stats={stats} />;
+}
+
+export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
-            Welcome back{user?.name ? `, ${user.name}` : ""}
-          </h1>
+          <Suspense
+            fallback={
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
+                Welcome back
+              </h1>
+            }
+          >
+            <WelcomeHeading />
+          </Suspense>
           <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
             System overview for {siteConfig.appName}.
           </p>
@@ -72,7 +92,9 @@ export default async function AdminDashboardPage() {
         </Link>
       </div>
 
-      <OverviewStats stats={stats} />
+      <Suspense fallback={<OverviewStatsSkeleton count={4} />}>
+        <AdminStatsSection />
+      </Suspense>
     </div>
   );
 }

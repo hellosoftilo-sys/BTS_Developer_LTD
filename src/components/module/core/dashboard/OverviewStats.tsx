@@ -22,6 +22,31 @@ export interface OverviewStatsProps {
   stats: IDashboardStat[];
 }
 
+export function OverviewStatsSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+    >
+      {Array.from({ length: count }).map((_, index) => (
+        <div
+          key={index}
+          className="animate-pulse rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900"
+        >
+          <div className="flex items-center justify-between">
+            <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800/70" />
+          </div>
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <div className="h-7 w-16 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-3.5 w-20 rounded bg-slate-100 dark:bg-slate-800/70" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function OverviewStats({ stats }: OverviewStatsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

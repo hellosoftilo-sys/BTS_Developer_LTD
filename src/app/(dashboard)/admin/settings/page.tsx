@@ -1,11 +1,12 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AdminTabsLayout } from "../../../../components/shared/AdminTabsLayout";
+import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { siteConfig } from "../../../../config/site.config";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
 
-export default async function AdminSettingsPage() {
+async function AdminSettingsContent() {
   const user = await getSessionUser();
   if (!user) {
     redirect(SIGNIN_ROUTE);
@@ -35,19 +36,7 @@ export default async function AdminSettingsPage() {
   ];
 
   return (
-    <AdminTabsLayout hub="system">
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-            General Settings
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Workspace identity, branding, and feature configuration for{" "}
-            {siteConfig.appName}.
-          </p>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Application Identity
@@ -120,6 +109,26 @@ export default async function AdminSettingsPage() {
             </ul>
           </div>
         </div>
+  );
+}
+
+export default function AdminSettingsPage() {
+  return (
+    <AdminTabsLayout hub="system">
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            General Settings
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Workspace identity, branding, and feature configuration for{" "}
+            {siteConfig.appName}.
+          </p>
+        </div>
+
+        <Suspense fallback={<DashboardPageSkeleton showHeader={false} />}>
+          <AdminSettingsContent />
+        </Suspense>
       </div>
     </AdminTabsLayout>
   );

@@ -1,6 +1,7 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { LeadsManager } from "../../../../components/module/custom/leads/LeadsManager";
+import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
 import {
@@ -8,7 +9,7 @@ import {
   getSiteVisitsList,
 } from "../../../../services/custom/leads.service";
 
-export default async function AdminLeadsPage() {
+async function AdminLeadsContent() {
   const user = await getSessionUser();
   if (!user) {
     redirect(SIGNIN_ROUTE);
@@ -44,5 +45,13 @@ export default async function AdminLeadsPage() {
       initialVisitsTotal={initialVisitsTotal}
       initialError={initialError}
     />
+  );
+}
+
+export default function AdminLeadsPage() {
+  return (
+    <Suspense fallback={<DashboardPageSkeleton />}>
+      <AdminLeadsContent />
+    </Suspense>
   );
 }

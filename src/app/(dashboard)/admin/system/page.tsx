@@ -1,6 +1,7 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AdminTabsLayout } from "../../../../components/shared/AdminTabsLayout";
+import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { BackupManager } from "../../../../components/module/core/system/BackupManager";
 import { SystemHealthCards } from "../../../../components/module/core/system/SystemHealthCards";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
@@ -10,7 +11,7 @@ import {
   getSystemHealth,
 } from "../../../../services/core/system.service";
 
-export default async function AdminSystemPage() {
+async function AdminSystemContent() {
   const user = await getSessionUser();
   if (!user) {
     redirect(SIGNIN_ROUTE);
@@ -29,6 +30,15 @@ export default async function AdminSystemPage() {
       : [];
 
   return (
+    <>
+      <SystemHealthCards initialHealth={initialHealth} />
+      <BackupManager initialBackups={initialBackups} />
+    </>
+  );
+}
+
+export default function AdminSystemPage() {
+  return (
     <AdminTabsLayout hub="system">
       <div className="space-y-6">
         <div>
@@ -41,8 +51,9 @@ export default async function AdminSystemPage() {
           </p>
         </div>
 
-        <SystemHealthCards initialHealth={initialHealth} />
-        <BackupManager initialBackups={initialBackups} />
+        <Suspense fallback={<DashboardPageSkeleton showHeader={false} />}>
+          <AdminSystemContent />
+        </Suspense>
       </div>
     </AdminTabsLayout>
   );

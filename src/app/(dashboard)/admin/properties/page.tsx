@@ -1,11 +1,12 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { PropertiesManager } from "../../../../components/module/custom/properties/PropertiesManager";
+import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
 import { getPropertiesList } from "../../../../services/custom/property.service";
 
-export default async function AdminPropertiesPage() {
+async function AdminPropertiesContent() {
   const user = await getSessionUser();
   if (!user) {
     redirect(SIGNIN_ROUTE);
@@ -23,5 +24,13 @@ export default async function AdminPropertiesPage() {
       initialTotal={initialTotal}
       initialError={initialError}
     />
+  );
+}
+
+export default function AdminPropertiesPage() {
+  return (
+    <Suspense fallback={<DashboardPageSkeleton />}>
+      <AdminPropertiesContent />
+    </Suspense>
   );
 }

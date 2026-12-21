@@ -1,12 +1,13 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AdminTabsLayout } from "../../../../../components/shared/AdminTabsLayout";
+import { DashboardPageSkeleton } from "../../../../../components/shared/DashboardPageSkeleton";
 import { UserManagementTable } from "../../../../../components/module/core/users/UserManagementTable";
 import { SIGNIN_ROUTE } from "../../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../../services/core/auth.service";
 import { getUsersList } from "../../../../../services/core/user.service";
 
-export default async function AdminUsersPage() {
+async function AdminUsersContent() {
   const user = await getSessionUser();
   if (!user) {
     redirect(SIGNIN_ROUTE);
@@ -17,6 +18,17 @@ export default async function AdminUsersPage() {
     usersRes.success && Array.isArray(usersRes.data) ? usersRes.data : [];
   const initialTotal = usersRes.meta?.total ?? initialUsers.length;
 
+  return (
+    <UserManagementTable
+      currentUserId={user.id}
+      currentUserRole={user.role}
+      initialUsers={initialUsers}
+      initialTotal={initialTotal}
+    />
+  );
+}
+
+export default function AdminUsersPage() {
   return (
     <AdminTabsLayout hub="users">
       <div className="space-y-6">
@@ -30,12 +42,9 @@ export default async function AdminUsersPage() {
           </p>
         </div>
 
-        <UserManagementTable
-          currentUserId={user.id}
-          currentUserRole={user.role}
-          initialUsers={initialUsers}
-          initialTotal={initialTotal}
-        />
+        <Suspense fallback={<DashboardPageSkeleton showHeader={false} />}>
+          <AdminUsersContent />
+        </Suspense>
       </div>
     </AdminTabsLayout>
   );
