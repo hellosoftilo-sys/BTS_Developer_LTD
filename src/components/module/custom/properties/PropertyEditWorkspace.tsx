@@ -497,7 +497,7 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
   return (
     <div className="relative pb-20">
       {/* Sticky Top Action Bar + Horizontal Section Tabs */}
-      <header className="sticky -top-6 z-20 -mx-6 -mt-6 mb-6 border-b border-slate-200 bg-white">
+      <header className="sticky -top-10 z-20 -mx-5 -mt-5 mb-6 border-b border-slate-200 bg-white sm:-mx-6 sm:-mt-6 lg:-mx-7 lg:-mt-7">
         {/* Top Action Row */}
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">

@@ -8,7 +8,6 @@ import {
   Building2,
   Eye,
   Loader2,
-  MapPin,
   Pencil,
   Plus,
   Star,
@@ -318,14 +317,56 @@ export function PropertiesManager({
 
   const columns: IDataTableColumn<IProperty>[] = [
     {
+      header: "Order",
+      headerClassName: "w-[88px] text-center",
+      className: "w-[88px] px-2 text-center whitespace-nowrap",
+      cell: (row) => {
+        const idx = visibleProperties.findIndex((p) => p.id === row.id);
+        const isFirst = idx <= 0;
+        const isLast = idx === -1 || idx >= visibleProperties.length - 1;
+        const isBusy = reorderingId !== null;
+        return (
+          <div className="inline-flex items-center justify-center gap-1">
+            <span className="min-w-[16px] text-center font-mono text-[12px] font-medium tabular-nums text-slate-600">
+              {row.sortOrder ?? idx + 1}
+            </span>
+            <div className="inline-flex items-center gap-0.5">
+              <button
+                type="button"
+                disabled={isFirst || isBusy}
+                onClick={() => void handleMoveOrder(row, "up")}
+                title="Move up"
+                aria-label={`Move ${row.titleEn || "property"} up`}
+                className="inline-flex h-5 w-5 items-center justify-center rounded border border-slate-200/80 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#0B1648] disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ArrowUp className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                disabled={isLast || isBusy}
+                onClick={() => void handleMoveOrder(row, "down")}
+                title="Move down"
+                aria-label={`Move ${row.titleEn || "property"} down`}
+                className="inline-flex h-5 w-5 items-center justify-center rounded border border-slate-200/80 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#0B1648] disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ArrowDown className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
       header: "Property",
+      headerClassName: "w-[34%] text-left",
+      className: "w-[34%] text-left",
       cell: (row) => (
         <button
           type="button"
           onClick={() => handleOpenPreview(row)}
-          className="group flex w-full max-w-[260px] items-center gap-3 text-left xl:max-w-[320px]"
+          className="group flex w-full min-w-0 items-center gap-3 text-left"
         >
-          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
             {row.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -341,7 +382,7 @@ export function PropertiesManager({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <p className="truncate font-semibold text-[#0B1648] group-hover:underline">
+              <p className="truncate text-[13.5px] font-semibold leading-snug text-[#0B1648] group-hover:underline">
                 {row.titleEn || "Untitled Draft"}
               </p>
               {row.isFeatured && (
@@ -351,7 +392,7 @@ export function PropertiesManager({
                 />
               )}
             </div>
-            <p className="truncate text-xs text-slate-500">
+            <p className="mt-0.5 truncate text-xs leading-snug text-slate-500">
               {row.titleBn || "—"}
             </p>
           </div>
@@ -359,13 +400,42 @@ export function PropertiesManager({
       ),
     },
     {
+      header: "Category",
+      headerClassName: "w-[13%] text-left",
+      className: "w-[13%] text-left whitespace-nowrap",
+      cell: (row) => (
+        <span
+          className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset ${
+            CATEGORY_BADGE[row.category] ?? "bg-slate-100 text-slate-700 ring-slate-300"
+          }`}
+        >
+          {row.category || "—"}
+        </span>
+      ),
+    },
+    {
+      header: "Stage",
+      headerClassName: "w-[13%] text-left",
+      className: "w-[13%] text-left whitespace-nowrap",
+      cell: (row) => (
+        <span
+          className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset ${
+            STATUS_BADGE[row.status] ?? "bg-slate-100 text-slate-700 ring-slate-300"
+          }`}
+        >
+          {row.status || "—"}
+        </span>
+      ),
+    },
+    {
       header: "Status",
-      className: "whitespace-nowrap",
+      headerClassName: "w-[12%] text-left",
+      className: "w-[12%] text-left whitespace-nowrap",
       cell: (row) => {
         const pubStatus = resolvePublicationStatus(row);
         return (
           <span
-            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${PUBLICATION_BADGE[pubStatus]}`}
+            className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${PUBLICATION_BADGE[pubStatus]}`}
           >
             {pubStatus === "PUBLISHED" ? "Published" : "Draft"}
           </span>
@@ -373,108 +443,35 @@ export function PropertiesManager({
       },
     },
     {
-      header: "Category & Stage",
-      className: "whitespace-nowrap",
-      cell: (row) => (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span
-            className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11.5px] font-medium capitalize ring-1 ring-inset ${
-              CATEGORY_BADGE[row.category] ?? "bg-slate-100 text-slate-700"
-            }`}
-          >
-            {row.category || "—"}
-          </span>
-          <span
-            className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11.5px] font-medium capitalize ring-1 ring-inset ${
-              STATUS_BADGE[row.status] ?? "bg-slate-100 text-slate-700"
-            }`}
-          >
-            {row.status || "—"}
-          </span>
-        </div>
-      ),
-    },
-    {
-      header: "Location",
-      cell: (row) => (
-        <p
-          title={row.locationEn || undefined}
-          className="flex max-w-[170px] items-center gap-1.5 text-xs font-medium text-slate-700 xl:max-w-[210px]"
-        >
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]" />
-          <span className="truncate">{row.locationEn || "—"}</span>
-        </p>
-      ),
-    },
-    {
-      header: "Order",
-      className: "whitespace-nowrap",
-      cell: (row) => {
-        const idx = visibleProperties.findIndex((p) => p.id === row.id);
-        const isFirst = idx <= 0;
-        const isLast = idx === -1 || idx >= visibleProperties.length - 1;
-        const isBusy = reorderingId !== null;
-        return (
-          <div className="inline-flex items-center gap-1">
-            <span className="w-6 font-mono text-[12px] font-medium tabular-nums text-slate-600">
-              {row.sortOrder ?? idx + 1}
-            </span>
-            <button
-              type="button"
-              disabled={isFirst || isBusy}
-              onClick={() => void handleMoveOrder(row, "up")}
-              title="Move up"
-              aria-label={`Move ${row.titleEn || "property"} up`}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#0B1648] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ArrowUp className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              disabled={isLast || isBusy}
-              onClick={() => void handleMoveOrder(row, "down")}
-              title="Move down"
-              aria-label={`Move ${row.titleEn || "property"} down`}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#0B1648] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ArrowDown className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        );
-      },
-    },
-    {
       header: "Actions",
-      headerClassName: "text-right",
-      className: "whitespace-nowrap text-right",
+      headerClassName: "w-[160px] text-right",
+      className: "w-[160px] text-right whitespace-nowrap",
       cell: (row) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="inline-flex items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={() => handleOpenPreview(row)}
             title="Preview Property"
             aria-label={`Preview ${row.titleEn || "property"}`}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B1648] transition-colors hover:bg-slate-50"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0B1648] transition-colors hover:bg-slate-50"
           >
             <Eye className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">Preview</span>
           </button>
           <button
             type="button"
             onClick={() => handleOpenEdit(row)}
             title="Edit Property"
             aria-label={`Edit ${row.titleEn || "property"}`}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B1648] transition-colors hover:bg-slate-50"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0B1648] transition-colors hover:bg-slate-50"
           >
             <Pencil className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">Edit</span>
           </button>
           <button
             type="button"
             onClick={() => setDeleteTarget(row)}
             title="Delete Property"
             aria-label={`Delete ${row.titleEn || "property"}`}
-            className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white p-1.5 text-[#C81E2B] transition-colors hover:bg-red-50"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-white text-[#C81E2B] transition-colors hover:bg-red-50"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -597,6 +594,12 @@ export function PropertiesManager({
         columns={columns}
         getRowKey={(row) => row.id || row.slug}
         isLoading={isLoading}
+        tableClassName="table-fixed"
+        theadRowClassName="border-y border-slate-200 bg-slate-50/90 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500"
+        thClassName="py-3 px-4"
+        tbodyClassName="divide-y divide-slate-200/70"
+        rowClassName="transition-colors hover:bg-slate-50/70"
+        tdClassName="py-3 px-4"
         searchValue={searchTerm}
         onSearchChange={(val) => {
           setSearchTerm(val);

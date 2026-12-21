@@ -33,6 +33,13 @@ export interface DataTableProps<T> {
   // Empty state
   emptyTitle?: string;
   emptyDescription?: string;
+  // Optional table layout & styling overrides
+  tableClassName?: string;
+  theadRowClassName?: string;
+  thClassName?: string;
+  tbodyClassName?: string;
+  rowClassName?: string;
+  tdClassName?: string;
 }
 
 const buildPageNumbers = (current: number, totalPages: number): (number | "...")[] => {
@@ -67,6 +74,12 @@ export function DataTable<T>({
   onPageChange,
   emptyTitle = "No data found",
   emptyDescription = "Try adjusting your search or filter criteria.",
+  tableClassName,
+  theadRowClassName,
+  thClassName,
+  tbodyClassName,
+  rowClassName,
+  tdClassName,
 }: DataTableProps<T>) {
   const [localSearch, setLocalSearch] = useState(searchValue);
   const debounceTimerRef = useRef<number | null>(null);
@@ -122,14 +135,19 @@ export function DataTable<T>({
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[13.5px]">
+        <table className={`w-full border-collapse text-left text-[13.5px] ${tableClassName ?? ""}`}>
           <thead>
-            <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+            <tr
+              className={
+                theadRowClassName ??
+                "border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400"
+              }
+            >
               {columns.map((col, idx) => (
                 <th
                   key={`${col.header}-${idx}`}
                   scope="col"
-                  className={`px-4 py-3 ${col.headerClassName ?? ""}`}
+                  className={`${thClassName ?? "px-4 py-3"} align-middle ${col.headerClassName ?? ""}`}
                 >
                   {col.header}
                 </th>
@@ -137,14 +155,14 @@ export function DataTable<T>({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+          <tbody className={tbodyClassName ?? "divide-y divide-slate-200/70 dark:divide-slate-800"}>
             {isLoading ? (
               Array.from({ length: skeletonRows }).map((_, rowIdx) => (
                 <tr key={`skeleton-${rowIdx}`} className="animate-pulse">
                   {columns.map((col, colIdx) => (
                     <td
                       key={`skeleton-${rowIdx}-${colIdx}`}
-                      className={`px-4 py-3.5 ${col.className ?? ""}`}
+                      className={`${tdClassName ?? "px-4 py-3.5"} align-middle ${col.className ?? ""}`}
                     >
                       <div className="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
                     </td>
@@ -171,7 +189,10 @@ export function DataTable<T>({
               data.map((row, rowIdx) => (
                 <tr
                   key={getRowKey(row, rowIdx)}
-                  className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                  className={
+                    rowClassName ??
+                    "transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                  }
                 >
                   {columns.map((col, colIdx) => {
                     const value = col.cell
@@ -183,7 +204,9 @@ export function DataTable<T>({
                     return (
                       <td
                         key={`cell-${rowIdx}-${colIdx}`}
-                        className={`px-4 py-3.5 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300 ${
+                        className={`${
+                          tdClassName ?? "px-4 py-3.5"
+                        } align-middle text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300 ${
                           col.className ?? ""
                         }`}
                       >
