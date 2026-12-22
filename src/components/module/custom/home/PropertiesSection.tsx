@@ -142,18 +142,18 @@ export default function PropertiesSection({
               return (
                 <Link key={item.id} href={href} className="group block">
                   {/* Image Frame */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100">
+                  <div className="relative aspect-[5/4] w-full overflow-hidden rounded-xl bg-slate-100">
                     <FallbackImage
                       src={item.image}
                       alt={title}
                       fill
                       sizes="(min-width: 768px) 50vw, 100vw"
                       priority={idx < 2}
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
 
                     {/* Single Minimal Floating Status Pill */}
-                    <div className="absolute top-4 left-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-[#0F2442] backdrop-blur-md">
+                    <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-[#0F2442] backdrop-blur-md">
                       <span
                         className={`h-2 w-2 rounded-full ${STATUS_DOT_STYLES[statusKey]}`}
                       />

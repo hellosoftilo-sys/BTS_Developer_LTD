@@ -390,17 +390,17 @@ export default function PropertiesPageView({
                 <Reveal key={item.id} delayMs={idx * 50} className="h-full">
                   <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F2442]/30 hover:shadow-xl">
                     {/* Image Container */}
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0F2442]">
+                    <div className="relative aspect-square w-full overflow-hidden bg-[#0F2442]">
                       <FallbackImage
                         src={item.image}
                         alt={title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#081426]/65 via-transparent to-transparent"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081426]/55 via-transparent to-transparent"
                       />
 
                       {/* Status Badge */}

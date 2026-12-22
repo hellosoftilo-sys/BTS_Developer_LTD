@@ -389,8 +389,18 @@ export default function PropertyDetailsView({
           </div>
         </div>
 
-        {/* Crisp Full-Container Hero Image (Zero Text Overlay, Zero Gradients) */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-slate-100 md:aspect-[21/9]">
+        {/* Crisp Full-Container Hero Image (Click to view full uncropped image in lightbox) */}
+        <button
+          type="button"
+          onClick={() =>
+            setLightboxState({
+              images: [{ url: normalized.image, caption: title }],
+              index: 0,
+            })
+          }
+          aria-label={isBn ? "ছবি বড় করে দেখুন" : "View full image"}
+          className="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100 sm:aspect-[16/10] md:aspect-[16/9] md:max-h-[580px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]"
+        >
           <FallbackImage
             src={normalized.image}
             alt={title}
@@ -398,9 +408,13 @@ export default function PropertyDetailsView({
             priority
             quality={95}
             sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover"
+            className="object-cover object-[50%_25%] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
           />
-        </div>
+          <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0F2442]/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
+            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isBn ? "পূর্ণ ছবি দেখুন" : "Full View"}</span>
+          </span>
+        </button>
 
         {/* Seamless Key Specs Strip */}
         <div className="mt-8 grid grid-cols-2 border-y border-slate-200 py-5 md:grid-cols-4 md:divide-x md:divide-slate-200">
@@ -559,7 +573,7 @@ export default function PropertyDetailsView({
                             ? "(max-width: 1024px) 100vw, 800px"
                             : "(max-width: 640px) 100vw, 400px"
                         }
-                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="object-cover object-[50%_25%] transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#0F2442] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                         <ZoomIn className="h-4 w-4" aria-hidden="true" />
@@ -635,9 +649,9 @@ export default function PropertyDetailsView({
                         }
                         fill
                         sizes="(max-width: 768px) 100vw, 500px"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="bg-white object-contain p-2 transition-transform duration-500 group-hover:scale-105"
                       />
-                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-[#0F2442] px-3 py-1.5 text-xs font-semibold text-white transition-colors group-hover:bg-[#C81E2B]">
+                      <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-lg bg-[#0F2442] px-3 py-1.5 text-xs font-semibold text-white transition-colors group-hover:bg-[#C81E2B]">
                         <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{isBn ? "বড় করে দেখুন" : "Click to Zoom"}</span>
                       </span>
@@ -937,13 +951,13 @@ export default function PropertyDetailsView({
                     )}`}
                     className="group block"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100">
                       <FallbackImage
                         src={item.image}
                         alt={itemTitle}
                         fill
                         sizes="(max-width: 768px) 100vw, 400px"
-                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="object-cover object-[50%_20%] transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                     </div>
 
