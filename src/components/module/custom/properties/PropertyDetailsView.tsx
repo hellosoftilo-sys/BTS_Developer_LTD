@@ -309,10 +309,40 @@ export default function PropertyDetailsView({
     },
   ].filter((meta) => Boolean(meta.value));
 
+  const keySpecs = isBn
+    ? normalized.specsBn.length > 0
+      ? normalized.specsBn
+      : normalized.specsEn
+    : normalized.specsEn.length > 0
+      ? normalized.specsEn
+      : normalized.specsBn;
+
+  const pricePerSqft = pick(
+    normalized.pricePerSqftEn,
+    normalized.pricePerSqftBn
+  );
+  const bedsText = pick(normalized.bedroomsEn, normalized.bedroomsBn);
+  const bathsText = pick(normalized.bathroomsEn, normalized.bathroomsBn);
+
+  const heroInfoCards = [
+    ...quickSpecs,
+    ...(pricePerSqft
+      ? [{ label: isBn ? "মূল্য / বর্গফুট" : "Price / Sq. Ft.", value: pricePerSqft }]
+      : []),
+    ...(bedsText || bathsText
+      ? [
+          {
+            label: isBn ? "বেড ও বাথ" : "Beds & Baths",
+            value: [bedsText, bathsText].filter(Boolean).join(" · "),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div className="bg-white text-[#0F2442]">
-      {/* 1. Editorial Header & Crisp Hero Visual */}
-      <section className="mx-auto max-w-7xl px-5 pt-8 md:px-10 md:pt-12">
+      {/* 1. Editorial Header & 1/3 Image + 2/3 Key Info Hero */}
+      <section className="mx-auto max-w-7xl px-5 pt-8 pb-6 md:px-10 md:pt-12">
         {/* Minimal Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -334,101 +364,143 @@ export default function PropertyDetailsView({
           </span>
         </nav>
 
-        {/* Top Title Block */}
-        <div className="mt-4 mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-3xl">
-            <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#0F2442]">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    STATUS_DOT_COLORS[statusKey]
-                  }`}
-                />
-                <span>{t.properties.status[statusKey]}</span>
+        {/* 1/3 Image (Left) + 2/3 Most Important Info (Right) */}
+        <div className="mt-6 grid grid-cols-1 items-start gap-8 border-b border-slate-200 pb-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left: 1/3 Width Portrait Architectural Image */}
+          <div className="lg:col-span-4">
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxState({
+                  images: [{ url: normalized.image, caption: title }],
+                  index: 0,
+                })
+              }
+              aria-label={isBn ? "ছবি বড় করে দেখুন" : "View full image"}
+              className="group relative block aspect-[3/4] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]"
+            >
+              <FallbackImage
+                src={normalized.image}
+                alt={title}
+                fill
+                priority
+                quality={95}
+                sizes="(max-width: 1024px) 100vw, 33vw"
+                className="object-cover object-[50%_20%] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+              <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg bg-[#0F2442]/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
+                <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isBn ? "পূর্ণ ছবি দেখুন" : "Full View"}</span>
               </span>
+            </button>
+          </div>
 
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <MapPin
-                  className="h-3.5 w-3.5 text-[#C81E2B]"
-                  aria-hidden="true"
-                />
-                <span>{location}</span>
-              </span>
+          {/* Right: 2/3 Width Most Important Project Information */}
+          <div className="flex flex-col justify-between lg:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#0F2442]">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      STATUS_DOT_COLORS[statusKey]
+                    }`}
+                  />
+                  <span>{t.properties.status[statusKey]}</span>
+                </span>
+
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-[#0F2442]">
+                  {t.properties.filters[normalized.category]}
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <MapPin
+                    className="h-3.5 w-3.5 text-[#C81E2B]"
+                    aria-hidden="true"
+                  />
+                  <span>{location}</span>
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F2442] transition-colors hover:text-[#C81E2B]"
+              >
+                {copiedShare ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    <span>{isBn ? "লিংক কপি হয়েছে" : "Link Copied"}</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{isBn ? "প্রকল্প শেয়ার করুন" : "Share Project"}</span>
+                  </>
+                )}
+              </button>
             </div>
 
             <h1
-              className={`text-3xl font-bold text-[#0F2442] sm:text-5xl ${
+              className={`mt-4 text-3xl font-bold text-[#0F2442] sm:text-4xl lg:text-5xl ${
                 isBn ? "" : "tracking-tight"
               }`}
             >
               {title}
             </h1>
-          </div>
 
-          <div className="flex flex-col items-start gap-3 md:max-w-sm md:items-end md:text-right">
-            <p className="text-sm leading-relaxed text-slate-500">
-              {summary}
-            </p>
-            <button
-              type="button"
-              onClick={handleShare}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F2442] transition-colors hover:text-[#C81E2B]"
-            >
-              {copiedShare ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                  <span>{isBn ? "লিংক কপি হয়েছে" : "Link Copied"}</span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{isBn ? "প্রকল্প শেয়ার করুন" : "Share Project"}</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Crisp Full-Container Hero Image (Click to view full uncropped image in lightbox) */}
-        <button
-          type="button"
-          onClick={() =>
-            setLightboxState({
-              images: [{ url: normalized.image, caption: title }],
-              index: 0,
-            })
-          }
-          aria-label={isBn ? "ছবি বড় করে দেখুন" : "View full image"}
-          className="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100 sm:aspect-[16/10] md:aspect-[16/9] md:max-h-[580px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]"
-        >
-          <FallbackImage
-            src={normalized.image}
-            alt={title}
-            fill
-            priority
-            quality={95}
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover object-[50%_25%] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-          />
-          <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0F2442]/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
-            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isBn ? "পূর্ণ ছবি দেখুন" : "Full View"}</span>
-          </span>
-        </button>
-
-        {/* Seamless Key Specs Strip */}
-        <div className="mt-8 grid grid-cols-2 border-y border-slate-200 py-5 md:grid-cols-4 md:divide-x md:divide-slate-200">
-          {quickSpecs.map((spec) => (
-            <div
-              key={spec.label}
-              className="py-2 pr-4 md:px-6 md:py-0 first:md:pl-0 last:md:pr-0"
-            >
-              <p className="text-xs font-medium text-slate-500">{spec.label}</p>
-              <p className="mt-1 text-sm font-bold text-[#0F2442] sm:text-base">
-                {spec.value}
+            {summary && (
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+                {summary}
               </p>
+            )}
+
+            {/* Key Specs Grid */}
+            <div className="mt-7 grid grid-cols-2 gap-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 sm:grid-cols-3">
+              {heroInfoCards.map((spec) => (
+                <div key={spec.label} className="space-y-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    {spec.label}
+                  </p>
+                  <p className="text-sm font-bold text-[#0F2442] sm:text-base">
+                    {spec.value}
+                  </p>
+                </div>
+              ))}
             </div>
-          ))}
+
+            {/* Key Highlights */}
+            {keySpecs.length > 0 && (
+              <div className="mt-6">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  {isBn ? "প্রধান বৈশিষ্ট্য" : "Key Highlights"}
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {keySpecs.slice(0, 6).map((item) => (
+                    <span
+                      key={item}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#0F2442]"
+                    >
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {siteAddress && (
+              <p className="mt-6 flex items-start gap-2 text-xs font-medium text-slate-600 sm:text-sm">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#C81E2B]"
+                  aria-hidden="true"
+                />
+                <span>{siteAddress}</span>
+              </p>
+            )}
+          </div>
         </div>
       </section>
 
