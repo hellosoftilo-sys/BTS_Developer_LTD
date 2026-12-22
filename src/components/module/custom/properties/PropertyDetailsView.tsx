@@ -17,8 +17,17 @@ import ImageLightboxModal, {
 } from "@/src/components/module/custom/properties/ImageLightboxModal";
 import SiteVisitSidebar from "@/src/components/module/custom/properties/SiteVisitSidebar";
 import { useLanguage } from "@/src/context/LanguageContext";
-import { propertiesExtendedDetails } from "@/src/data/propertiesDetails";
 import type { PropertyStatusKey } from "@/src/data/translations";
+import type {
+  IProperty,
+  IPropertySpecificationGroup,
+  SpecificationCategoryKey,
+} from "@/src/types/property.types";
+import {
+  buildInitialPropertyFormState,
+  resolvePublicationStatus,
+  SPEC_CATEGORY_META,
+} from "@/src/components/module/custom/properties/propertyFormUtils";
 
 const STATUS_DOT_COLORS: Record<PropertyStatusKey, string> = {
   ongoing: "bg-[#1D4ED8]",
@@ -34,16 +43,24 @@ function formatSectionIndex(index: number, isBn: boolean): string {
 }
 
 interface PropertyDetailsViewProps {
-  id: string;
+  property: IProperty | null;
+  otherProperties?: IProperty[];
 }
 
-export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
+export default function PropertyDetailsView({
+  property,
+  otherProperties = [],
+}: PropertyDetailsViewProps) {
   const { lang, t } = useLanguage();
   const isBn = lang === "bn";
 
-  const items = t.properties.items;
-  const property = items.find((item) => item.id === id);
-  const extended = propertiesExtendedDetails[id];
+  const isPublished =
+    Boolean(property) && resolvePublicationStatus(property) === "PUBLISHED";
+
+  const normalized = useMemo(
+    () => (property && isPublished ? buildInitialPropertyFormState(property) : null),
+    [property, isPublished]
+  );
 
   const [galleryTab, setGalleryTab] = useState<"exterior" | "interior">(
     "exterior"
@@ -56,18 +73,61 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
   } | null>(null);
 
   const activeGalleryImages = useMemo(() => {
-    if (!extended) return [];
+    if (!normalized) return [];
     const list =
       galleryTab === "exterior"
-        ? extended.gallery.exterior
-        : extended.gallery.interior;
-    return list.map((img) => ({
-      url: img.url,
-      caption: isBn ? img.captionBn : img.captionEn,
-    }));
-  }, [extended, galleryTab, isBn]);
+        ? normalized.exteriorGallery
+        : normalized.interiorGallery;
+    return list
+      .filter((img) => Boolean(img.url))
+      .map((img) => ({
+        url: img.url,
+        caption: isBn
+          ? img.captionBn || img.captionEn
+          : img.captionEn || img.captionBn,
+      }));
+  }, [normalized, galleryTab, isBn]);
 
-  if (!property) {
+  const groupedSpecifications = useMemo(() => {
+    if (!normalized) return [];
+    const groupsMap = new Map<
+      SpecificationCategoryKey,
+      IPropertySpecificationGroup
+    >();
+    for (const spec of normalized.specifications) {
+      const key = spec.categoryKey;
+      const existing = groupsMap.get(key);
+      if (existing) {
+        existing.items.push({
+          id: spec.id,
+          labelEn: spec.labelEn,
+          labelBn: spec.labelBn,
+          detailEn: spec.detailEn,
+          detailBn: spec.detailBn,
+        });
+      } else {
+        groupsMap.set(key, {
+          key,
+          titleEn:
+            spec.categoryTitleEn || SPEC_CATEGORY_META[key]?.titleEn || key,
+          titleBn:
+            spec.categoryTitleBn || SPEC_CATEGORY_META[key]?.titleBn || key,
+          items: [
+            {
+              id: spec.id,
+              labelEn: spec.labelEn,
+              labelBn: spec.labelBn,
+              detailEn: spec.detailEn,
+              detailBn: spec.detailBn,
+            },
+          ],
+        });
+      }
+    }
+    return Array.from(groupsMap.values());
+  }, [normalized]);
+
+  if (!property || !normalized || !isPublished) {
     return (
       <section className="mx-auto flex min-h-[60vh] max-w-4xl flex-col items-center justify-center bg-white px-6 py-24 text-center">
         <p
@@ -91,13 +151,69 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
     );
   }
 
-  const otherProjects = items
-    .filter((item) => item.id !== property.id)
+  const pick = (en?: string, bn?: string) =>
+    (isBn ? bn || en : en || bn) ?? "";
+
+  const title = pick(normalized.titleEn, normalized.titleBn);
+  const location = pick(normalized.locationEn, normalized.locationBn);
+  const summary = pick(normalized.summaryEn, normalized.summaryBn);
+  const description = pick(normalized.descriptionEn, normalized.descriptionBn);
+  const seismicStandard = pick(
+    normalized.seismicStandardEn,
+    normalized.seismicStandardBn
+  );
+  const amenities = isBn
+    ? normalized.amenitiesBn.length > 0
+      ? normalized.amenitiesBn
+      : normalized.amenitiesEn
+    : normalized.amenitiesEn.length > 0
+      ? normalized.amenitiesEn
+      : normalized.amenitiesBn;
+
+  const statusKey: PropertyStatusKey =
+    normalized.status === "ongoing" ||
+    normalized.status === "ready" ||
+    normalized.status === "upcoming"
+      ? normalized.status
+      : "ongoing";
+
+  const otherProjects = otherProperties
+    .filter(
+      (item) =>
+        resolvePublicationStatus(item) === "PUBLISHED" &&
+        item.id !== property.id &&
+        item.slug !== property.slug
+    )
     .slice(0, 3);
 
-  const floorPlans = extended?.floorPlans ?? [];
+  const floorPlans = normalized.floorPlans;
   const activeFloorPlan =
     floorPlans[activeFloorPlanIdx] ?? floorPlans[0] ?? null;
+
+  const hasGallery =
+    normalized.exteriorGallery.length > 0 ||
+    normalized.interiorGallery.length > 0;
+
+  const hasCoordinates = Boolean(normalized.lat && normalized.lng);
+  const mapsEmbedUrl =
+    normalized.googleMapsEmbedUrl ||
+    (hasCoordinates
+      ? `https://maps.google.com/maps?q=${encodeURIComponent(
+          normalized.lat
+        )},${encodeURIComponent(normalized.lng)}&z=15&output=embed`
+      : "");
+  const mapsDirectUrl =
+    normalized.googleMapsDirectUrl ||
+    (hasCoordinates
+      ? `https://maps.google.com/?q=${encodeURIComponent(
+          normalized.lat
+        )},${encodeURIComponent(normalized.lng)}`
+      : "");
+  const siteAddress = pick(normalized.addressEn, normalized.addressBn);
+  const hasLocationSection =
+    Boolean(mapsEmbedUrl) ||
+    Boolean(siteAddress) ||
+    normalized.nearbyLandmarks.length > 0;
 
   const openGalleryLightbox = (index: number) => {
     setLightboxState({ images: activeGalleryImages, index });
@@ -109,7 +225,7 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
       images: [
         {
           url: activeFloorPlan.image,
-          caption: isBn ? activeFloorPlan.labelBn : activeFloorPlan.labelEn,
+          caption: pick(activeFloorPlan.labelEn, activeFloorPlan.labelBn),
         },
       ],
       index: 0,
@@ -122,8 +238,8 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: property.title,
-          text: property.summary,
+          title,
+          text: summary,
           url,
         });
         return;
@@ -139,78 +255,59 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
   const quickSpecs = [
     {
       label: isBn ? "জমির আয়তন" : "Land Area",
-      value: extended
-        ? isBn
-          ? extended.overview.landAreaBn
-          : extended.overview.landAreaEn
-        : property.unitSize,
+      value:
+        pick(normalized.landAreaEn, normalized.landAreaBn) ||
+        pick(normalized.unitSizeEn, normalized.unitSizeBn) ||
+        "—",
     },
     {
       label: isBn ? "ভবনের উচ্চতা" : "Stories",
-      value: extended
-        ? isBn
-          ? extended.overview.buildingHeightBn
-          : extended.overview.buildingHeightEn
-        : property.stories,
+      value:
+        pick(normalized.buildingHeightEn, normalized.buildingHeightBn) ||
+        pick(normalized.storiesEn, normalized.storiesBn) ||
+        "—",
     },
     {
       label: isBn ? "ইউনিটের আয়তন" : "Unit Size",
-      value: extended
-        ? isBn
-          ? extended.overview.apartmentSizeBn
-          : extended.overview.apartmentSizeEn
-        : property.unitSize,
+      value:
+        pick(normalized.apartmentSizeEn, normalized.apartmentSizeBn) ||
+        pick(normalized.unitSizeEn, normalized.unitSizeBn) ||
+        "—",
     },
     {
       label: isBn ? "হস্তান্তর" : "Handover",
-      value: extended
-        ? isBn
-          ? extended.overview.handoverDateBn
-          : extended.overview.handoverDateEn
-        : t.properties.status[property.status],
+      value:
+        pick(normalized.handoverDateEn, normalized.handoverDateBn) ||
+        t.properties.status[statusKey],
     },
   ];
 
-  const overviewMeta = extended
-    ? [
-        {
-          label: isBn ? "জমির আয়তন" : "Land Area",
-          value: isBn
-            ? extended.overview.landAreaBn
-            : extended.overview.landAreaEn,
-        },
-        {
-          label: isBn ? "ভবনের উচ্চতা" : "Building Height",
-          value: isBn
-            ? extended.overview.buildingHeightBn
-            : extended.overview.buildingHeightEn,
-        },
-        {
-          label: isBn ? "মোট ইউনিট" : "Total Units",
-          value: isBn
-            ? extended.overview.totalUnitsBn
-            : extended.overview.totalUnitsEn,
-        },
-        {
-          label: isBn ? "ইউনিটের আয়তন" : "Apartment / Plot Size",
-          value: isBn
-            ? extended.overview.apartmentSizeBn
-            : extended.overview.apartmentSizeEn,
-        },
-        {
-          label: isBn ? "হস্তান্তরের সময়" : "Handover Date",
-          value: isBn
-            ? extended.overview.handoverDateBn
-            : extended.overview.handoverDateEn,
-        },
-        {
-          label: isBn ? "ভবনের মুখ" : "Facing",
-          value: isBn
-            ? extended.overview.facingBn
-            : extended.overview.facingEn,
-        },
-      ]
-    : [];
+  const overviewMeta = [
+    {
+      label: isBn ? "জমির আয়তন" : "Land Area",
+      value: pick(normalized.landAreaEn, normalized.landAreaBn),
+    },
+    {
+      label: isBn ? "ভবনের উচ্চতা" : "Building Height",
+      value: pick(normalized.buildingHeightEn, normalized.buildingHeightBn),
+    },
+    {
+      label: isBn ? "মোট ইউনিট" : "Total Units",
+      value: pick(normalized.totalUnitsEn, normalized.totalUnitsBn),
+    },
+    {
+      label: isBn ? "ইউনিটের আয়তন" : "Apartment / Plot Size",
+      value: pick(normalized.apartmentSizeEn, normalized.apartmentSizeBn),
+    },
+    {
+      label: isBn ? "হস্তান্তরের সময়" : "Handover Date",
+      value: pick(normalized.handoverDateEn, normalized.handoverDateBn),
+    },
+    {
+      label: isBn ? "ভবনের মুখ" : "Facing",
+      value: pick(normalized.facingEn, normalized.facingBn),
+    },
+  ].filter((meta) => Boolean(meta.value));
 
   return (
     <div className="bg-white text-[#0F2442]">
@@ -233,7 +330,7 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
           </Link>
           <span aria-hidden="true">/</span>
           <span className="truncate font-medium text-slate-600">
-            {property.title}
+            {title}
           </span>
         </nav>
 
@@ -244,10 +341,10 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
               <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#0F2442]">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    STATUS_DOT_COLORS[property.status]
+                    STATUS_DOT_COLORS[statusKey]
                   }`}
                 />
-                <span>{t.properties.status[property.status]}</span>
+                <span>{t.properties.status[statusKey]}</span>
               </span>
 
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
@@ -255,7 +352,7 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
                   className="h-3.5 w-3.5 text-[#C81E2B]"
                   aria-hidden="true"
                 />
-                <span>{property.location}</span>
+                <span>{location}</span>
               </span>
             </div>
 
@@ -264,13 +361,13 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
                 isBn ? "" : "tracking-tight"
               }`}
             >
-              {property.title}
+              {title}
             </h1>
           </div>
 
           <div className="flex flex-col items-start gap-3 md:max-w-sm md:items-end md:text-right">
             <p className="text-sm leading-relaxed text-slate-500">
-              {property.summary}
+              {summary}
             </p>
             <button
               type="button"
@@ -295,8 +392,8 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
         {/* Crisp Full-Container Hero Image (Zero Text Overlay, Zero Gradients) */}
         <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-slate-100 md:aspect-[21/9]">
           <FallbackImage
-            src={property.image}
-            alt={property.title}
+            src={normalized.image}
+            alt={title}
             fill
             priority
             quality={95}
@@ -346,11 +443,7 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
               </h2>
 
               <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-                {extended
-                  ? isBn
-                    ? extended.overview.descriptionBn
-                    : extended.overview.descriptionEn
-                  : property.summary}
+                {description || summary}
               </p>
 
               {/* 2-Column Hairline Key-Value Table */}
@@ -373,18 +466,20 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
               )}
 
               {/* Clean Left-Accented BNBC Seismic Compliance Callout */}
-              <div className="mt-8 border-l-2 border-[#C81E2B] pl-4 text-sm text-[#0F2442]">
-                <p className="text-xs font-semibold uppercase text-[#C81E2B]">
-                  {t.properties.labels.seismicStandard}
-                </p>
-                <p className="mt-1 font-medium leading-relaxed text-[#0F2442]">
-                  {property.seismicStandard}
-                </p>
-              </div>
+              {seismicStandard && (
+                <div className="mt-8 border-l-2 border-[#C81E2B] pl-4 text-sm text-[#0F2442]">
+                  <p className="text-xs font-semibold uppercase text-[#C81E2B]">
+                    {t.properties.labels.seismicStandard}
+                  </p>
+                  <p className="mt-1 font-medium leading-relaxed text-[#0F2442]">
+                    {seismicStandard}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* B. Exterior & Interior Gallery */}
-            {extended && (
+            {hasGallery && (
               <div className="border-t border-slate-200 pt-12">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                   <div>
@@ -638,9 +733,9 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
                   : "Specifications & Amenities"}
               </h2>
 
-              {extended && (
+              {groupedSpecifications.length > 0 && (
                 <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
-                  {extended.specifications.map((category, idx) => (
+                  {groupedSpecifications.map((category, idx) => (
                     <div
                       key={category.key}
                       className="border-t border-slate-200 pt-4"
@@ -659,13 +754,13 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
                       </div>
 
                       <dl className="mt-4 space-y-3">
-                        {category.items.map((spec) => (
-                          <div key={spec.labelEn}>
+                        {category.items.map((spec, sIdx) => (
+                          <div key={spec.id ?? `${spec.labelEn}-${sIdx}`}>
                             <dt className="text-xs font-medium text-slate-500">
-                              {isBn ? spec.labelBn : spec.labelEn}
+                              {pick(spec.labelEn, spec.labelBn)}
                             </dt>
                             <dd className="mt-0.5 text-sm font-semibold text-[#0F2442]">
-                              {isBn ? spec.detailBn : spec.detailEn}
+                              {pick(spec.detailEn, spec.detailBn)}
                             </dd>
                           </div>
                         ))}
@@ -676,26 +771,28 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
               )}
 
               {/* Signature Amenities */}
-              <div className="mt-10 border-t border-slate-200 pt-8">
-                <h3 className="text-xs font-semibold uppercase text-slate-500">
-                  {t.properties.labels.amenities}
-                </h3>
-                <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {property.amenities.map((amenity) => (
-                    <li
-                      key={amenity}
-                      className="flex items-center gap-3 text-sm font-medium text-[#0F2442]"
-                    >
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]" />
-                      <span>{amenity}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {amenities.length > 0 && (
+                <div className="mt-10 border-t border-slate-200 pt-8">
+                  <h3 className="text-xs font-semibold uppercase text-slate-500">
+                    {t.properties.labels.amenities}
+                  </h3>
+                  <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {amenities.map((amenity) => (
+                      <li
+                        key={amenity}
+                        className="flex items-center gap-3 text-sm font-medium text-[#0F2442]"
+                      >
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]" />
+                        <span>{amenity}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
             {/* E. Live Location & Nearby Landmarks */}
-            {extended && (
+            {hasLocationSection && (
               <div className="border-t border-slate-200 pt-12">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                   <div>
@@ -717,64 +814,70 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
                     </h2>
                   </div>
 
-                  <a
-                    href={extended.location.googleMapsDirectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#0F2442] transition-colors hover:text-[#C81E2B] sm:self-auto"
-                  >
-                    <span>
-                      {isBn ? "গুগল ম্যাপে দেখুন" : "Open in Google Maps"}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                  {mapsDirectUrl && (
+                    <a
+                      href={mapsDirectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#0F2442] transition-colors hover:text-[#C81E2B] sm:self-auto"
+                    >
+                      <span>
+                        {isBn ? "গুগল ম্যাপে দেখুন" : "Open in Google Maps"}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
 
                 {/* Clean Framed Google Maps Iframe */}
-                <div className="mt-6 h-[340px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                  <iframe
-                    title={`${property.title} Google Map`}
-                    src={extended.location.googleMapsEmbedUrl}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="h-full w-full border-0"
-                    allowFullScreen
-                  />
-                </div>
+                {mapsEmbedUrl && (
+                  <div className="mt-6 h-[340px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                    <iframe
+                      title={`${title} Google Map`}
+                      src={mapsEmbedUrl}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      className="h-full w-full border-0"
+                      allowFullScreen
+                    />
+                  </div>
+                )}
 
                 {/* Site Address & Compact Hairline Landmarks List */}
                 <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12">
-                  <div className="md:col-span-5">
-                    <p className="text-xs font-semibold uppercase text-slate-500">
-                      {isBn ? "প্রকল্পের ঠিকানা" : "Site Address"}
-                    </p>
-                    <p className="mt-2 text-sm font-medium leading-relaxed text-[#0F2442]">
-                      {isBn
-                        ? extended.location.addressBn
-                        : extended.location.addressEn}
-                    </p>
-                  </div>
+                  {siteAddress && (
+                    <div className="md:col-span-5">
+                      <p className="text-xs font-semibold uppercase text-slate-500">
+                        {isBn ? "প্রকল্পের ঠিকানা" : "Site Address"}
+                      </p>
+                      <p className="mt-2 text-sm font-medium leading-relaxed text-[#0F2442]">
+                        {siteAddress}
+                      </p>
+                    </div>
+                  )}
 
-                  <div className="md:col-span-7">
-                    <p className="text-xs font-semibold uppercase text-slate-500">
-                      {isBn ? "নিকটবর্তী স্থাপনাসমূহ" : "Nearby Landmarks"}
-                    </p>
-                    <ul className="mt-3 border-t border-slate-200">
-                      {extended.location.nearbyLandmarks.map((landmark) => (
-                        <li
-                          key={landmark.nameEn}
-                          className="flex items-center justify-between gap-4 border-b border-slate-200 py-3 text-sm"
-                        >
-                          <span className="font-medium text-[#0F2442]">
-                            {isBn ? landmark.nameBn : landmark.nameEn}
-                          </span>
-                          <span className="shrink-0 text-xs text-slate-500">
-                            {isBn ? landmark.distanceBn : landmark.distanceEn}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  {normalized.nearbyLandmarks.length > 0 && (
+                    <div className={siteAddress ? "md:col-span-7" : "md:col-span-12"}>
+                      <p className="text-xs font-semibold uppercase text-slate-500">
+                        {isBn ? "নিকটবর্তী স্থাপনাসমূহ" : "Nearby Landmarks"}
+                      </p>
+                      <ul className="mt-3 border-t border-slate-200">
+                        {normalized.nearbyLandmarks.map((landmark, lIdx) => (
+                          <li
+                            key={landmark.id ?? `${landmark.nameEn}-${lIdx}`}
+                            className="flex items-center justify-between gap-4 border-b border-slate-200 py-3 text-sm"
+                          >
+                            <span className="font-medium text-[#0F2442]">
+                              {pick(landmark.nameEn, landmark.nameBn)}
+                            </span>
+                            <span className="shrink-0 text-xs text-slate-500">
+                              {pick(landmark.distanceEn, landmark.distanceBn)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -783,7 +886,7 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
           {/* Right Sticky Sidebar (4 cols) */}
           <div className="lg:col-span-4">
             <SiteVisitSidebar
-              propertyTitle={property.title}
+              propertyTitle={title}
               lang={lang}
               phoneNumber={t.contact.phones[0] ?? "+880 1711-000000"}
             />
@@ -792,71 +895,79 @@ export default function PropertyDetailsView({ id }: PropertyDetailsViewProps) {
       </section>
 
       {/* 3. Bottom Related / Landmark Properties Section */}
-      <section className="border-t border-slate-200 bg-white py-16">
-        <div className="mx-auto max-w-7xl px-5 md:px-10">
-          <div className="mb-10 flex items-end justify-between gap-4">
-            <div>
-              <p
-                className={`text-xs font-semibold uppercase text-[#C81E2B] ${
-                  isBn ? "" : "font-mono tracking-[0.18em]"
-                }`}
+      {otherProjects.length > 0 && (
+        <section className="border-t border-slate-200 bg-white py-16">
+          <div className="mx-auto max-w-7xl px-5 md:px-10">
+            <div className="mb-10 flex items-end justify-between gap-4">
+              <div>
+                <p
+                  className={`text-xs font-semibold uppercase text-[#C81E2B] ${
+                    isBn ? "" : "font-mono tracking-[0.18em]"
+                  }`}
+                >
+                  {isBn ? "আরও প্রকল্প" : "Explore More"}
+                </p>
+                <h2
+                  className={`mt-2 text-2xl font-bold text-[#0F2442] sm:text-3xl ${
+                    isBn ? "" : "tracking-tight"
+                  }`}
+                >
+                  {t.properties.heading}
+                </h2>
+              </div>
+
+              <Link
+                href="/properties"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F2442] transition-colors hover:text-[#C81E2B]"
               >
-                {isBn ? "আরও প্রকল্প" : "Explore More"}
-              </p>
-              <h2
-                className={`mt-2 text-2xl font-bold text-[#0F2442] sm:text-3xl ${
-                  isBn ? "" : "tracking-tight"
-                }`}
-              >
-                {t.properties.heading}
-              </h2>
+                <span>{t.properties.filters.all}</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
 
-            <Link
-              href="/properties"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F2442] transition-colors hover:text-[#C81E2B]"
-            >
-              <span>{t.properties.filters.all}</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+              {otherProjects.map((item) => {
+                const itemTitle = pick(item.titleEn, item.titleBn);
+                const itemLocation = pick(item.locationEn, item.locationBn);
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/properties/${encodeURIComponent(
+                      item.slug || item.id
+                    )}`}
+                    className="group block"
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100">
+                      <FallbackImage
+                        src={item.image}
+                        alt={itemTitle}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 400px"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    </div>
+
+                    <div className="mt-4 flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-slate-500">
+                          {itemLocation}
+                        </p>
+                        <h3 className="mt-1 truncate text-lg font-bold text-[#0F2442] transition-colors group-hover:text-[#C81E2B]">
+                          {itemTitle}
+                        </h3>
+                      </div>
+
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-[#0F2442] transition-colors group-hover:border-[#C81E2B] group-hover:bg-[#C81E2B] group-hover:text-white">
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {otherProjects.map((item) => (
-              <Link
-                key={item.id}
-                href={`/properties/${item.id}`}
-                className="group block"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100">
-                  <FallbackImage
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 400px"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
-
-                <div className="mt-4 flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-slate-500">
-                      {item.location}
-                    </p>
-                    <h3 className="mt-1 truncate text-lg font-bold text-[#0F2442] transition-colors group-hover:text-[#C81E2B]">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-[#0F2442] transition-colors group-hover:border-[#C81E2B] group-hover:bg-[#C81E2B] group-hover:text-white">
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Fullscreen Lightbox Modal */}
       <ImageLightboxModal

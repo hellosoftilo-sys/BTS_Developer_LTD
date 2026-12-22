@@ -9,6 +9,8 @@ import type {
   PropertyStatusKey,
 } from "@/src/data/translations";
 import FallbackImage from "@/src/components/module/custom/common/FallbackImage";
+import type { IProperty } from "@/src/types/property.types";
+import { resolvePublicationStatus } from "@/src/components/module/custom/properties/propertyFormUtils";
 
 type FilterTab = "all" | PropertyCategory;
 
@@ -18,16 +20,24 @@ const STATUS_DOT_STYLES: Record<PropertyStatusKey, string> = {
   upcoming: "bg-amber-500",
 };
 
-export default function PropertiesSection() {
+interface PropertiesSectionProps {
+  properties: IProperty[];
+}
+
+export default function PropertiesSection({
+  properties,
+}: PropertiesSectionProps) {
   const { lang, t } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
   const isBn = lang === "bn";
 
-  const items = t.properties.items;
+  const publishedItems = properties.filter(
+    (item) => resolvePublicationStatus(item) === "PUBLISHED"
+  );
   const filteredItems =
     activeFilter === "all"
-      ? items
-      : items.filter((item) => item.category === activeFilter);
+      ? publishedItems
+      : publishedItems.filter((item) => item.category === activeFilter);
 
   const filterTabs: { key: FilterTab; label: string }[] = [
     { key: "all", label: t.properties.filters.all },
@@ -104,67 +114,95 @@ export default function PropertiesSection() {
         </div>
 
         {/* Spacious 2-Column Editorial Grid */}
-        <div className="grid grid-cols-1 gap-x-10 gap-y-14 md:grid-cols-2 lg:gap-x-14 lg:gap-y-20">
-          {filteredItems.map((item, idx) => (
-            <Link
-              key={item.id}
-              href={`/properties/${item.id}`}
-              className="group block"
-            >
-              {/* Image Frame */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100">
-                <FallbackImage
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  priority={idx < 2}
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
+        {filteredItems.length > 0 ? (
+          <div className="grid grid-cols-1 gap-x-10 gap-y-14 md:grid-cols-2 lg:gap-x-14 lg:gap-y-20">
+            {filteredItems.map((item, idx) => {
+              const title = isBn
+                ? item.titleBn || item.titleEn
+                : item.titleEn || item.titleBn;
+              const location = isBn
+                ? item.locationBn || item.locationEn
+                : item.locationEn || item.locationBn;
+              const stories = isBn
+                ? item.storiesBn || item.storiesEn
+                : item.storiesEn || item.storiesBn;
+              const unitSize = isBn
+                ? item.unitSizeBn || item.unitSizeEn
+                : item.unitSizeEn || item.unitSizeBn;
+              const statusKey: PropertyStatusKey =
+                item.status === "ongoing" ||
+                item.status === "ready" ||
+                item.status === "upcoming"
+                  ? item.status
+                  : "ongoing";
+              const href = `/properties/${encodeURIComponent(
+                item.slug || item.id
+              )}`;
 
-                {/* Single Minimal Floating Status Pill */}
-                <div className="absolute top-4 left-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-[#0F2442] backdrop-blur-md">
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      STATUS_DOT_STYLES[item.status]
-                    }`}
-                  />
-                  <span>{t.properties.status[item.status]}</span>
-                </div>
-              </div>
+              return (
+                <Link key={item.id} href={href} className="group block">
+                  {/* Image Frame */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100">
+                    <FallbackImage
+                      src={item.image}
+                      alt={title}
+                      fill
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      priority={idx < 2}
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
 
-              {/* Borderless Editorial Info Below Image */}
-              <div className="border-b border-slate-200 pt-5 pb-6">
-                {/* Meta Row */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`text-xs uppercase text-slate-500 ${
-                      isBn ? "tracking-normal" : "tracking-wider"
-                    }`}
-                  >
-                    {item.location}
-                  </span>
-                  <span className="text-xs font-medium text-[#0F2442]/75">
-                    {item.stories} • {item.unitSize}
-                  </span>
-                </div>
+                    {/* Single Minimal Floating Status Pill */}
+                    <div className="absolute top-4 left-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-[#0F2442] backdrop-blur-md">
+                      <span
+                        className={`h-2 w-2 rounded-full ${STATUS_DOT_STYLES[statusKey]}`}
+                      />
+                      <span>{t.properties.status[statusKey]}</span>
+                    </div>
+                  </div>
 
-                {/* Title & Action Row */}
-                <div className="mt-2.5 flex items-center justify-between gap-4">
-                  <h3 className="text-xl font-semibold text-[#0F2442] transition-colors duration-300 group-hover:text-[#C81E2B] sm:text-2xl lg:text-[26px]">
-                    {item.title}
-                  </h3>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[#0F2442] transition-all duration-300 group-hover:border-[#C81E2B] group-hover:bg-[#C81E2B] group-hover:text-white"
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+                  {/* Borderless Editorial Info Below Image */}
+                  <div className="border-b border-slate-200 pt-5 pb-6">
+                    {/* Meta Row */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`text-xs uppercase text-slate-500 ${
+                          isBn ? "tracking-normal" : "tracking-wider"
+                        }`}
+                      >
+                        {location}
+                      </span>
+                      <span className="text-xs font-medium text-[#0F2442]/75">
+                        {[stories, unitSize].filter(Boolean).join(" • ")}
+                      </span>
+                    </div>
+
+                    {/* Title & Action Row */}
+                    <div className="mt-2.5 flex items-center justify-between gap-4">
+                      <h3 className="text-xl font-semibold text-[#0F2442] transition-colors duration-300 group-hover:text-[#C81E2B] sm:text-2xl lg:text-[26px]">
+                        {title}
+                      </h3>
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[#0F2442] transition-all duration-300 group-hover:border-[#C81E2B] group-hover:bg-[#C81E2B] group-hover:text-white"
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-6 py-14 text-center">
+            <p className="text-sm font-medium text-slate-600">
+              {isBn
+                ? "এই ক্যাটাগরিতে বর্তমানে কোনো প্রকাশিত প্রপার্টি নেই।"
+                : "No published properties available in this category right now."}
+            </p>
+          </div>
+        )}
 
         {/* Section Footer CTA */}
         <div className="mt-14 flex justify-center md:mt-16">

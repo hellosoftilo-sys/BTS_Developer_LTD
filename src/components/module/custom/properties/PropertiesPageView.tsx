@@ -12,16 +12,22 @@ import {
   Search,
 } from "lucide-react";
 import { useLanguage } from "@/src/context/LanguageContext";
-import {
-  translations,
-  type PropertyCategory,
-  type PropertyStatusKey,
+import type {
+  PropertyCategory,
+  PropertyStatusKey,
 } from "@/src/data/translations";
 import FallbackImage from "@/src/components/module/custom/common/FallbackImage";
 import Reveal from "@/src/components/module/custom/common/Reveal";
+import type { IProperty } from "@/src/types/property.types";
+import { resolvePublicationStatus } from "@/src/components/module/custom/properties/propertyFormUtils";
 
 type StatusFilter = "all" | PropertyStatusKey;
 type CategoryFilter = "all" | PropertyCategory;
+
+interface PropertiesPageViewProps {
+  initialProperties: IProperty[];
+  initialError?: string | null;
+}
 
 const STATUS_BADGE_STYLES: Record<PropertyStatusKey, string> = {
   ongoing: "bg-[#1D4ED8] text-white",
@@ -34,13 +40,24 @@ function toBanglaDigits(value: number | string): string {
   return String(value).replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
 }
 
-export default function PropertiesPageView() {
+export default function PropertiesPageView({
+  initialProperties,
+  initialError,
+}: PropertiesPageViewProps) {
   const { lang, t } = useLanguage();
   const isBn = lang === "bn";
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+
+  const publishedProperties = useMemo(
+    () =>
+      initialProperties.filter(
+        (item) => resolvePublicationStatus(item) === "PUBLISHED"
+      ),
+    [initialProperties]
+  );
 
   const statusTabs: { key: StatusFilter; label: string }[] = [
     { key: "all", label: isBn ? "সবগুলো" : "All" },
@@ -57,10 +74,13 @@ export default function PropertiesPageView() {
   ];
 
   const portfolioStats = useMemo(() => {
-    const items = t.properties.items;
-    const total = items.length;
-    const ongoing = items.filter((item) => item.status === "ongoing").length;
-    const ready = items.filter((item) => item.status === "ready").length;
+    const total = publishedProperties.length;
+    const ongoing = publishedProperties.filter(
+      (item) => item.status === "ongoing"
+    ).length;
+    const ready = publishedProperties.filter(
+      (item) => item.status === "ready"
+    ).length;
     const formatCount = (n: number) => {
       const padded = String(n).padStart(2, "0");
       return isBn ? toBanglaDigits(padded) : padded;
@@ -71,14 +91,12 @@ export default function PropertiesPageView() {
       ongoing: formatCount(ongoing),
       ready: formatCount(ready),
     };
-  }, [t.properties.items, isBn]);
+  }, [publishedProperties, isBn]);
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const enItems = translations.en.properties.items;
-    const bnItems = translations.bn.properties.items;
 
-    return t.properties.items.filter((item) => {
+    return publishedProperties.filter((item) => {
       if (statusFilter !== "all" && item.status !== statusFilter) {
         return false;
       }
@@ -87,22 +105,21 @@ export default function PropertiesPageView() {
       }
       if (!query) return true;
 
-      const enMatch = enItems.find((x) => x.id === item.id);
-      const bnMatch = bnItems.find((x) => x.id === item.id);
       const searchableText = [
-        item.title,
-        item.location,
-        enMatch?.title ?? "",
-        enMatch?.location ?? "",
-        bnMatch?.title ?? "",
-        bnMatch?.location ?? "",
+        item.titleEn,
+        item.titleBn,
+        item.locationEn,
+        item.locationBn,
+        item.summaryEn,
+        item.summaryBn,
       ]
+        .filter(Boolean)
         .join(" ")
         .toLowerCase();
 
       return searchableText.includes(query);
     });
-  }, [t.properties.items, statusFilter, categoryFilter, searchQuery]);
+  }, [publishedProperties, statusFilter, categoryFilter, searchQuery]);
 
   const handleReset = () => {
     setStatusFilter("all");
@@ -321,106 +338,151 @@ export default function PropertiesPageView() {
         </div>
 
         {/* 3. Responsive Property Grid or Empty State */}
-        {filteredItems.length > 0 ? (
+        {initialError && publishedProperties.length === 0 ? (
+          <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-red-200 bg-white px-6 py-16 text-center">
+            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-[#C81E2B]">
+              <Building2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h2 className="text-lg font-bold text-[#0F2442]">
+              {isBn
+                ? "প্রপার্টি তালিকা লোড করা যায়নি"
+                : "Unable to Load Properties"}
+            </h2>
+            <p className="mt-1.5 max-w-md text-sm text-slate-600">
+              {initialError}
+            </p>
+          </div>
+        ) : filteredItems.length > 0 ? (
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {filteredItems.map((item, idx) => (
-              <Reveal key={item.id} delayMs={idx * 50} className="h-full">
-                <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F2442]/30 hover:shadow-xl">
-                  {/* Image Container */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0F2442]">
-                    <FallbackImage
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#081426]/65 via-transparent to-transparent"
-                    />
+            {filteredItems.map((item, idx) => {
+              const title = isBn
+                ? item.titleBn || item.titleEn
+                : item.titleEn || item.titleBn;
+              const location = isBn
+                ? item.locationBn || item.locationEn
+                : item.locationEn || item.locationBn;
+              const summary = isBn
+                ? item.summaryBn || item.summaryEn
+                : item.summaryEn || item.summaryBn;
+              const stories = isBn
+                ? item.storiesBn || item.storiesEn
+                : item.storiesEn || item.storiesBn;
+              const unitSize = isBn
+                ? item.unitSizeBn || item.unitSizeEn
+                : item.unitSizeEn || item.unitSizeBn;
+              const statusKey: PropertyStatusKey =
+                item.status === "ongoing" ||
+                item.status === "ready" ||
+                item.status === "upcoming"
+                  ? item.status
+                  : "ongoing";
+              const categoryKey: PropertyCategory =
+                item.category === "residential" ||
+                item.category === "commercial" ||
+                item.category === "land"
+                  ? item.category
+                  : "residential";
+              const href = `/properties/${encodeURIComponent(
+                item.slug || item.id
+              )}`;
 
-                    {/* Status Badge */}
-                    <span
-                      className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm ${
-                        STATUS_BADGE_STYLES[item.status]
-                      }`}
-                    >
-                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                      {t.properties.status[item.status]}
-                    </span>
-
-                    {/* Category Tag */}
-                    <span className="absolute top-4 right-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#0F2442] shadow-sm backdrop-blur-xs">
-                      {t.properties.filters[item.category]}
-                    </span>
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                      <MapPin
-                        className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]"
-                        aria-hidden="true"
+              return (
+                <Reveal key={item.id} delayMs={idx * 50} className="h-full">
+                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F2442]/30 hover:shadow-xl">
+                    {/* Image Container */}
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0F2442]">
+                      <FallbackImage
+                        src={item.image}
+                        alt={title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
-                      <span className="truncate">{item.location}</span>
-                    </div>
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#081426]/65 via-transparent to-transparent"
+                      />
 
-                    <h2 className="text-xl font-bold tracking-tight text-[#0F2442] transition-colors group-hover:text-[#C81E2B]">
-                      {item.title}
-                    </h2>
-
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
-                      {item.summary}
-                    </p>
-
-                    {/* Key Specs */}
-                    <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
-                      <div>
-                        <p className="flex items-center gap-1 text-[10px] font-semibold uppercase text-slate-500">
-                          <Layers
-                            className="h-3 w-3 text-[#0F2442]"
-                            aria-hidden="true"
-                          />
-                          <span>{t.properties.labels.stories}</span>
-                        </p>
-                        <p className="mt-1 truncate text-xs font-semibold text-[#0F2442]">
-                          {item.stories}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="flex items-center gap-1 text-[10px] font-semibold uppercase text-slate-500">
-                          <Maximize2
-                            className="h-3 w-3 text-[#C81E2B]"
-                            aria-hidden="true"
-                          />
-                          <span>{t.properties.labels.unitSize}</span>
-                        </p>
-                        <p className="mt-1 truncate text-xs font-semibold text-[#0F2442]">
-                          {item.unitSize}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* View Details Link */}
-                    <div className="mt-auto pt-5">
-                      <Link
-                        href={`/properties/${item.id}`}
-                        className="group/link inline-flex items-center gap-2 text-sm font-semibold text-[#C81E2B] transition-colors hover:text-[#9F1220]"
+                      {/* Status Badge */}
+                      <span
+                        className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm ${STATUS_BADGE_STYLES[statusKey]}`}
                       >
-                        <span>
-                          {isBn ? "বিস্তারিত দেখুন" : "View Details"}
-                        </span>
-                        <ArrowRight
-                          className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        {t.properties.status[statusKey]}
+                      </span>
+
+                      {/* Category Tag */}
+                      <span className="absolute top-4 right-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#0F2442] shadow-sm backdrop-blur-xs">
+                        {t.properties.filters[categoryKey]}
+                      </span>
+                    </div>
+
+                    {/* Card Body */}
+                    <div className="flex flex-1 flex-col p-6">
+                      <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                        <MapPin
+                          className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]"
                           aria-hidden="true"
                         />
-                      </Link>
+                        <span className="truncate">{location}</span>
+                      </div>
+
+                      <h2 className="text-xl font-bold tracking-tight text-[#0F2442] transition-colors group-hover:text-[#C81E2B]">
+                        {title}
+                      </h2>
+
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                        {summary}
+                      </p>
+
+                      {/* Key Specs */}
+                      <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
+                        <div>
+                          <p className="flex items-center gap-1 text-[10px] font-semibold uppercase text-slate-500">
+                            <Layers
+                              className="h-3 w-3 text-[#0F2442]"
+                              aria-hidden="true"
+                            />
+                            <span>{t.properties.labels.stories}</span>
+                          </p>
+                          <p className="mt-1 truncate text-xs font-semibold text-[#0F2442]">
+                            {stories || "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="flex items-center gap-1 text-[10px] font-semibold uppercase text-slate-500">
+                            <Maximize2
+                              className="h-3 w-3 text-[#C81E2B]"
+                              aria-hidden="true"
+                            />
+                            <span>{t.properties.labels.unitSize}</span>
+                          </p>
+                          <p className="mt-1 truncate text-xs font-semibold text-[#0F2442]">
+                            {unitSize || "—"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* View Details Link */}
+                      <div className="mt-auto pt-5">
+                        <Link
+                          href={href}
+                          className="group/link inline-flex items-center gap-2 text-sm font-semibold text-[#C81E2B] transition-colors hover:text-[#9F1220]"
+                        >
+                          <span>
+                            {isBn ? "বিস্তারিত দেখুন" : "View Details"}
+                          </span>
+                          <ArrowRight
+                            className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
         ) : (
           <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">

@@ -12,6 +12,14 @@ import { parseApiResponse, type IApiResponse } from "../core/api.types";
 
 const PROPERTIES_ADMIN_PATH = "/admin/properties";
 
+const revalidatePublicPropertyPaths = (slugOrId?: string) => {
+  revalidatePath("/");
+  revalidatePath("/properties");
+  if (slugOrId) {
+    revalidatePath(`/properties/${encodeURIComponent(slugOrId)}`);
+  }
+};
+
 export const getPropertiesList = async (
   params: IGetPropertiesParams = {}
 ): Promise<IApiResponse<IProperty[]>> => {
@@ -132,6 +140,7 @@ export const createPropertyAction = async (
   const parsed = await parseApiResponse<IProperty>(res);
   if (parsed.success) {
     revalidatePath(PROPERTIES_ADMIN_PATH);
+    revalidatePublicPropertyPaths(parsed.data?.slug || parsed.data?.id);
   }
   return parsed;
 };
@@ -147,6 +156,7 @@ export const updatePropertyAction = async (
   const parsed = await parseApiResponse<IProperty>(res);
   if (parsed.success) {
     revalidatePath(PROPERTIES_ADMIN_PATH);
+    revalidatePublicPropertyPaths(parsed.data?.slug || id);
   }
   return parsed;
 };
@@ -172,6 +182,7 @@ export const publishPropertyAction = async (
   if (parsed.success) {
     revalidatePath(PROPERTIES_ADMIN_PATH);
     revalidatePath(`/dashboard/properties/${encodeURIComponent(id)}/edit`);
+    revalidatePublicPropertyPaths(parsed.data?.slug || id);
   }
   return parsed;
 };
@@ -185,6 +196,7 @@ export const deletePropertyAction = async (
   const parsed = await parseApiResponse<null>(res);
   if (parsed.success) {
     revalidatePath(PROPERTIES_ADMIN_PATH);
+    revalidatePublicPropertyPaths(id);
   }
   return parsed;
 };
