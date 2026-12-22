@@ -214,12 +214,25 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-xs text-slate-500 sm:flex-row">
-          <p>
-            &copy; {currentYear} {t.footer.group}. {t.footer.rights}
-          </p>
-          <p className="font-mono uppercase tracking-wider text-slate-500">
-            {t.footer.bottomTag}
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-8 text-center text-xs text-slate-500 sm:flex-row sm:items-center sm:text-left">
+          <div className="flex flex-col items-center gap-1.5 sm:items-start">
+            <p>
+              &copy; {currentYear} {t.footer.group}. {t.footer.rights}
+            </p>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              {t.footer.bottomTag}
+            </p>
+          </div>
+          <p className="sm:ml-auto sm:text-right">
+            Developed by{" "}
+            <a
+              href="https://softilo.io"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#0F2442] transition-colors hover:text-[#C81E2B]"
+            >
+              softilo.io
+            </a>
           </p>
         </div>
       </div>

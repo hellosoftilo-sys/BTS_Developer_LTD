@@ -87,8 +87,8 @@ function SignInForm() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1 text-center">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+      <div className="space-y-1.5 text-left sm:text-center">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl">
           Sign in to your account
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
