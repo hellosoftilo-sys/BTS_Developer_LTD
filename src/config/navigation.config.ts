@@ -43,19 +43,19 @@ export const adminNavItems: INavSection[] = [
     collapsible: true,
     defaultOpen: false,
     items: [
-      {
-        title: "Users & Access",
-        href: "/admin/users",
-        icon: "Users",
-        role: [IUserRole.ADMIN, IUserRole.SUPER_ADMIN],
-        matchPaths: [
-          "/admin/users",
-          "/admin/dashboard/users",
-          "/admin/admins",
-          "/admin/dashboard/admins",
-          "/admin/roles",
-        ],
-      },
+      // {
+      //   title: "Users & Access",
+      //   href: "/admin/users",
+      //   icon: "Users",
+      //   role: [IUserRole.ADMIN, IUserRole.SUPER_ADMIN],
+      //   matchPaths: [
+      //     "/admin/users",
+      //     "/admin/dashboard/users",
+      //     "/admin/admins",
+      //     "/admin/dashboard/admins",
+      //     "/admin/roles",
+      //   ],
+      // },
       {
         title: "System & Settings",
         href: "/admin/settings",
