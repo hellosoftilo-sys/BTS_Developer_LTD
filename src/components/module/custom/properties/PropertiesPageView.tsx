@@ -4,11 +4,17 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   Building2,
+  Calendar,
+  CheckCircle2,
+  Compass,
+  LayoutGrid,
   Layers,
   MapPin,
   Maximize2,
   RotateCcw,
+  Rows3,
   Search,
 } from "lucide-react";
 import { useLanguage } from "@/src/context/LanguageContext";
@@ -50,6 +56,7 @@ export default function PropertiesPageView({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"editorial" | "grid">("editorial");
 
   const publishedProperties = useMemo(
     () =>
@@ -315,29 +322,62 @@ export default function PropertiesPageView({
             </div>
           </div>
 
-          {/* Live Count */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs font-medium text-slate-500">
-            <span>
-              {isBn
-                ? `${toBanglaDigits(filteredItems.length)}টি প্রপার্টি দেখাচ্ছে`
-                : `Showing ${filteredItems.length} ${
-                    filteredItems.length === 1 ? "Property" : "Properties"
-                  }`}
-            </span>
-            {hasActiveFilters && (
+          {/* Live Count + View Mode Switcher */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs font-medium text-slate-500">
+            <div className="flex items-center gap-4">
+              <span>
+                {isBn
+                  ? `${toBanglaDigits(filteredItems.length)}টি প্রপার্টি দেখাচ্ছে`
+                  : `Showing ${filteredItems.length} ${
+                      filteredItems.length === 1 ? "Property" : "Properties"
+                    }`}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#C81E2B] transition-colors hover:text-[#9F1220]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isBn ? "ফিল্টার রিসেট করুন" : "Reset Filters"}</span>
+                </button>
+              )}
+            </div>
+
+            <div
+              role="group"
+              aria-label={isBn ? "ভিউ মোড" : "View mode"}
+              className="inline-flex items-center rounded-lg border border-slate-200 bg-[#F8FAFC] p-0.5"
+            >
               <button
                 type="button"
-                onClick={handleReset}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#C81E2B] transition-colors hover:text-[#9F1220]"
+                onClick={() => setViewMode("editorial")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  viewMode === "editorial"
+                    ? "bg-[#0F2442] text-white shadow-xs"
+                    : "text-slate-600 hover:text-[#0F2442]"
+                }`}
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isBn ? "ফিল্টার রিসেট করুন" : "Reset Filters"}</span>
+                <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isBn ? "শোকেস" : "Showcase"}</span>
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  viewMode === "grid"
+                    ? "bg-[#0F2442] text-white shadow-xs"
+                    : "text-slate-600 hover:text-[#0F2442]"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isBn ? "গ্রিড" : "Grid"}</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* 3. Responsive Property Grid or Empty State */}
+        {/* 3. Architectural Showcase or Compact Grid or Empty State */}
         {initialError && publishedProperties.length === 0 ? (
           <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-red-200 bg-white px-6 py-16 text-center">
             <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-[#C81E2B]">
@@ -353,137 +393,415 @@ export default function PropertiesPageView({
             </p>
           </div>
         ) : filteredItems.length > 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {filteredItems.map((item, idx) => {
-              const title = isBn
-                ? item.titleBn || item.titleEn
-                : item.titleEn || item.titleBn;
-              const location = isBn
-                ? item.locationBn || item.locationEn
-                : item.locationEn || item.locationBn;
-              const summary = isBn
-                ? item.summaryBn || item.summaryEn
-                : item.summaryEn || item.summaryBn;
-              const stories = isBn
-                ? item.storiesBn || item.storiesEn
-                : item.storiesEn || item.storiesBn;
-              const unitSize = isBn
-                ? item.unitSizeBn || item.unitSizeEn
-                : item.unitSizeEn || item.unitSizeBn;
-              const statusKey: PropertyStatusKey =
-                item.status === "ongoing" ||
-                item.status === "ready" ||
-                item.status === "upcoming"
-                  ? item.status
-                  : "ongoing";
-              const categoryKey: PropertyCategory =
-                item.category === "residential" ||
-                item.category === "commercial" ||
-                item.category === "land"
-                  ? item.category
-                  : "residential";
-              const href = `/properties/${encodeURIComponent(
-                item.slug || item.id
-              )}`;
+          viewMode === "editorial" ? (
+            <div className="mt-10 space-y-10 md:space-y-14">
+              {filteredItems.map((item, idx) => {
+                const title = isBn
+                  ? item.titleBn || item.titleEn
+                  : item.titleEn || item.titleBn;
+                const location = isBn
+                  ? item.locationBn || item.locationEn
+                  : item.locationEn || item.locationBn;
+                const summary = isBn
+                  ? item.summaryBn || item.summaryEn
+                  : item.summaryEn || item.summaryBn;
+                const stories = isBn
+                  ? item.storiesBn || item.storiesEn
+                  : item.storiesEn || item.storiesBn;
+                const unitSize = isBn
+                  ? item.unitSizeBn || item.unitSizeEn
+                  : item.unitSizeEn || item.unitSizeBn;
+                const handover = isBn
+                  ? item.overview?.handoverDateBn ||
+                    item.handoverDateBn ||
+                    item.overview?.handoverDateEn ||
+                    item.handoverDateEn
+                  : item.overview?.handoverDateEn ||
+                    item.handoverDateEn ||
+                    item.overview?.handoverDateBn ||
+                    item.handoverDateBn;
+                const facing = isBn
+                  ? item.overview?.facingBn ||
+                    item.facingBn ||
+                    item.overview?.facingEn ||
+                    item.facingEn
+                  : item.overview?.facingEn ||
+                    item.facingEn ||
+                    item.overview?.facingBn ||
+                    item.facingBn;
+                const highlights = (
+                  isBn
+                    ? item.specsBn?.length
+                      ? item.specsBn
+                      : item.specsEn
+                    : item.specsEn?.length
+                      ? item.specsEn
+                      : item.specsBn
+                )?.slice(0, 3) ?? [];
 
-              return (
-                <Reveal key={item.id} delayMs={idx * 50} className="h-full">
-                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F2442]/30 hover:shadow-xl">
-                    {/* Image Container */}
-                    <div className="relative aspect-square w-full overflow-hidden bg-[#0F2442]">
-                      <FallbackImage
-                        src={item.image}
-                        alt={title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081426]/55 via-transparent to-transparent"
-                      />
+                const statusKey: PropertyStatusKey =
+                  item.status === "ongoing" ||
+                  item.status === "ready" ||
+                  item.status === "upcoming"
+                    ? item.status
+                    : "ongoing";
+                const categoryKey: PropertyCategory =
+                  item.category === "residential" ||
+                  item.category === "commercial" ||
+                  item.category === "land"
+                    ? item.category
+                    : "residential";
+                const href = `/properties/${encodeURIComponent(
+                  item.slug || item.id
+                )}`;
+                const indexLabel = isBn
+                  ? toBanglaDigits(String(idx + 1).padStart(2, "0"))
+                  : String(idx + 1).padStart(2, "0");
+                const isReversed = idx % 2 === 1;
 
-                      {/* Status Badge */}
-                      <span
-                        className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm ${STATUS_BADGE_STYLES[statusKey]}`}
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                        {t.properties.status[statusKey]}
-                      </span>
-
-                      {/* Category Tag */}
-                      <span className="absolute top-4 right-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#0F2442] shadow-sm backdrop-blur-xs">
-                        {t.properties.filters[categoryKey]}
-                      </span>
-                    </div>
-
-                    {/* Card Body */}
-                    <div className="flex flex-1 flex-col p-6">
-                      <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                        <MapPin
-                          className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{location}</span>
-                      </div>
-
-                      <h2 className="text-xl font-bold tracking-tight text-[#0F2442] transition-colors group-hover:text-[#C81E2B]">
-                        {title}
-                      </h2>
-
-                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
-                        {summary}
-                      </p>
-
-                      {/* Key Specs */}
-                      <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
-                        <div>
-                          <p className="flex items-center gap-1 text-[10px] font-semibold uppercase text-slate-500">
-                            <Layers
-                              className="h-3 w-3 text-[#0F2442]"
-                              aria-hidden="true"
-                            />
-                            <span>{t.properties.labels.stories}</span>
-                          </p>
-                          <p className="mt-1 truncate text-xs font-semibold text-[#0F2442]">
-                            {stories || "—"}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="flex items-center gap-1 text-[10px] font-semibold uppercase text-slate-500">
-                            <Maximize2
-                              className="h-3 w-3 text-[#C81E2B]"
-                              aria-hidden="true"
-                            />
-                            <span>{t.properties.labels.unitSize}</span>
-                          </p>
-                          <p className="mt-1 truncate text-xs font-semibold text-[#0F2442]">
-                            {unitSize || "—"}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* View Details Link */}
-                      <div className="mt-auto pt-5">
+                return (
+                  <Reveal key={item.id} delayMs={idx * 60}>
+                    <article className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs transition-all duration-500 hover:border-[#0F2442]/30 hover:shadow-xl">
+                      <div className="grid grid-cols-1 lg:grid-cols-12">
+                        {/* Architectural Visual Column */}
                         <Link
                           href={href}
-                          className="group/link inline-flex items-center gap-2 text-sm font-semibold text-[#C81E2B] transition-colors hover:text-[#9F1220]"
+                          className={`relative block aspect-[4/3] overflow-hidden bg-[#0F2442] lg:col-span-5 lg:aspect-auto lg:min-h-[440px] ${
+                            isReversed ? "lg:order-2" : "lg:order-1"
+                          }`}
                         >
-                          <span>
-                            {isBn ? "বিস্তারিত দেখুন" : "View Details"}
-                          </span>
-                          <ArrowRight
-                            className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                          <FallbackImage
+                            src={item.image}
+                            alt={title}
+                            fill
+                            priority={idx === 0}
+                            sizes="(max-width: 1024px) 100vw, 42vw"
+                            className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081426]/65 via-transparent to-black/15"
+                          />
+
+                          {/* Top Status + Category */}
+                          <div className="absolute inset-x-5 top-5 flex items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm ${STATUS_BADGE_STYLES[statusKey]}`}
+                            >
+                              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                              {t.properties.status[statusKey]}
+                            </span>
+                            <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#0F2442] shadow-sm backdrop-blur-xs">
+                              {t.properties.filters[categoryKey]}
+                            </span>
+                          </div>
+
+                          {/* Bottom Floating Index & Location */}
+                          <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 text-white">
+                            <div className="flex items-center gap-2 rounded-full bg-[#0F2442]/80 px-3.5 py-1.5 text-xs font-medium backdrop-blur-md">
+                              <MapPin
+                                className="h-3.5 w-3.5 text-[#F87171]"
+                                aria-hidden="true"
+                              />
+                              <span>{location}</span>
+                            </div>
+                            <span
+                              className={`text-3xl font-bold text-white/90 sm:text-4xl ${
+                                isBn ? "" : "font-mono tracking-tight"
+                              }`}
+                            >
+                              {indexLabel}
+                            </span>
+                          </div>
+                        </Link>
+
+                        {/* Editorial Dossier Column */}
+                        <div
+                          className={`flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10 ${
+                            isReversed ? "lg:order-1" : "lg:order-2"
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-4">
+                              <span
+                                className={`inline-flex items-center gap-2 text-xs font-semibold uppercase text-[#C81E2B] ${
+                                  isBn ? "" : "font-mono tracking-[0.2em]"
+                                }`}
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#C81E2B]" />
+                                {idx === 0
+                                  ? isBn
+                                    ? "ফ্ল্যাগশিপ প্রকল্প"
+                                    : "FLAGSHIP DEVELOPMENT"
+                                  : isBn
+                                    ? `প্রকল্প ${indexLabel}`
+                                    : `PROJECT ${indexLabel}`}
+                              </span>
+                              <span className="hidden text-xs font-medium text-slate-400 sm:inline">
+                                {location}
+                              </span>
+                            </div>
+
+                            <h2
+                              className={`mt-3 text-2xl font-bold text-[#0F2442] transition-colors group-hover:text-[#C81E2B] sm:text-3xl lg:text-4xl ${
+                                isBn ? "" : "tracking-tight"
+                              }`}
+                            >
+                              <Link href={href}>{title}</Link>
+                            </h2>
+
+                            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                              {summary}
+                            </p>
+
+                            {/* Architectural Spec Matrix */}
+                            <div className="mt-6 grid grid-cols-2 gap-4 border-y border-slate-200 py-5 sm:grid-cols-4">
+                              <div>
+                                <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                  <Layers
+                                    className="h-3 w-3 text-[#0F2442]"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{t.properties.labels.stories}</span>
+                                </p>
+                                <p className="mt-1 text-sm font-bold text-[#0F2442]">
+                                  {stories || "—"}
+                                </p>
+                              </div>
+
+                              <div>
+                                <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                  <Maximize2
+                                    className="h-3 w-3 text-[#C81E2B]"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{t.properties.labels.unitSize}</span>
+                                </p>
+                                <p className="mt-1 text-sm font-bold text-[#0F2442]">
+                                  {unitSize || "—"}
+                                </p>
+                              </div>
+
+                              <div>
+                                <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                  <Calendar
+                                    className="h-3 w-3 text-[#0F2442]"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    {isBn ? "হস্তান্তর" : "Handover"}
+                                  </span>
+                                </p>
+                                <p className="mt-1 text-sm font-bold text-[#0F2442]">
+                                  {handover || t.properties.status[statusKey]}
+                                </p>
+                              </div>
+
+                              <div>
+                                <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                  <Compass
+                                    className="h-3 w-3 text-[#C81E2B]"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{isBn ? "অবস্থান" : "Facing"}</span>
+                                </p>
+                                <p className="mt-1 truncate text-sm font-bold text-[#0F2442]">
+                                  {facing || location}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Key Architectural Highlights */}
+                            {highlights.length > 0 && (
+                              <div className="mt-5 flex flex-wrap gap-2">
+                                {highlights.map((spec) => (
+                                  <span
+                                    key={spec}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-xs font-medium text-[#0F2442]"
+                                  >
+                                    <CheckCircle2
+                                      className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{spec}</span>
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Footer Action Row */}
+                          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 pt-2">
+                            <Link
+                              href={href}
+                              className="inline-flex items-center gap-2.5 rounded-full bg-[#0F2442] px-6 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#C81E2B]"
+                            >
+                              <span>
+                                {isBn
+                                  ? "প্রকল্পের বিস্তারিত দেখুন"
+                                  : "Explore Residence"}
+                              </span>
+                              <ArrowUpRight
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              />
+                            </Link>
+
+                            <Link
+                              href="/contact"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-[#C81E2B]"
+                            >
+                              <span>
+                                {isBn
+                                  ? "সাইট ভিজিট বুক করুন"
+                                  : "Schedule Site Visit"}
+                              </span>
+                              <ArrowRight
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  </Reveal>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {filteredItems.map((item, idx) => {
+                const title = isBn
+                  ? item.titleBn || item.titleEn
+                  : item.titleEn || item.titleBn;
+                const location = isBn
+                  ? item.locationBn || item.locationEn
+                  : item.locationEn || item.locationBn;
+                const summary = isBn
+                  ? item.summaryBn || item.summaryEn
+                  : item.summaryEn || item.summaryBn;
+                const stories = isBn
+                  ? item.storiesBn || item.storiesEn
+                  : item.storiesEn || item.storiesBn;
+                const unitSize = isBn
+                  ? item.unitSizeBn || item.unitSizeEn
+                  : item.unitSizeEn || item.unitSizeBn;
+                const statusKey: PropertyStatusKey =
+                  item.status === "ongoing" ||
+                  item.status === "ready" ||
+                  item.status === "upcoming"
+                    ? item.status
+                    : "ongoing";
+                const categoryKey: PropertyCategory =
+                  item.category === "residential" ||
+                  item.category === "commercial" ||
+                  item.category === "land"
+                    ? item.category
+                    : "residential";
+                const href = `/properties/${encodeURIComponent(
+                  item.slug || item.id
+                )}`;
+
+                return (
+                  <Reveal key={item.id} delayMs={idx * 50} className="h-full">
+                    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F2442]/30 hover:shadow-xl">
+                      {/* Image Container */}
+                      <div className="relative aspect-square w-full overflow-hidden bg-[#0F2442]">
+                        <FallbackImage
+                          src={item.image}
+                          alt={title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081426]/55 via-transparent to-transparent"
+                        />
+
+                        {/* Status Badge */}
+                        <span
+                          className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm ${STATUS_BADGE_STYLES[statusKey]}`}
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                          {t.properties.status[statusKey]}
+                        </span>
+
+                        {/* Category Tag */}
+                        <span className="absolute top-4 right-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#0F2442] shadow-sm backdrop-blur-xs">
+                          {t.properties.filters[categoryKey]}
+                        </span>
+                      </div>
+
+                      {/* Card Body */}
+                      <div className="flex flex-1 flex-col p-6">
+                        <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                          <MapPin
+                            className="h-3.5 w-3.5 shrink-0 text-[#C81E2B]"
                             aria-hidden="true"
                           />
-                        </Link>
+                          <span className="truncate">{location}</span>
+                        </div>
+
+                        <h2 className="text-xl font-bold tracking-tight text-[#0F2442] transition-colors group-hover:text-[#C81E2B]">
+                          {title}
+                        </h2>
+
+                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                          {summary}
+                        </p>
+
+                        {/* Key Specs */}
+                        <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
+                          <div>
+                            <p className="flex items-center gap-1 text-[10px] font-semibold uppercase text-slate-500">
+                              <Layers
+                                className="h-3 w-3 text-[#0F2442]"
+                                aria-hidden="true"
+                              />
+                              <span>{t.properties.labels.stories}</span>
+                            </p>
+                            <p className="mt-1 truncate text-xs font-semibold text-[#0F2442]">
+                              {stories || "—"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="flex items-center gap-1 text-[10px] font-semibold uppercase text-slate-500">
+                              <Maximize2
+                                className="h-3 w-3 text-[#C81E2B]"
+                                aria-hidden="true"
+                              />
+                              <span>{t.properties.labels.unitSize}</span>
+                            </p>
+                            <p className="mt-1 truncate text-xs font-semibold text-[#0F2442]">
+                              {unitSize || "—"}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* View Details Link */}
+                        <div className="mt-auto pt-5">
+                          <Link
+                            href={href}
+                            className="group/link inline-flex items-center gap-2 text-sm font-semibold text-[#C81E2B] transition-colors hover:text-[#9F1220]"
+                          >
+                            <span>
+                              {isBn ? "বিস্তারিত দেখুন" : "View Details"}
+                            </span>
+                            <ArrowRight
+                              className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
+                    </article>
+                  </Reveal>
+                );
+              })}
+            </div>
+          )
         ) : (
           <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
             <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-[#0F2442]">
