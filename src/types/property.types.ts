@@ -210,6 +210,7 @@ export interface IUpsertPropertyPayload {
   bathroomsEn?: string;
   bathroomsBn?: string;
   publicationStatus?: PropertyPublicationStatus;
+  publishStatus?: PropertyPublicationStatus;
   addressEn: string;
   addressBn: string;
   lat: number;

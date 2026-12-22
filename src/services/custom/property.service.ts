@@ -19,7 +19,6 @@ export const getPropertiesList = async (
     page: params.page !== undefined ? String(params.page) : undefined,
     limit: params.limit !== undefined ? String(params.limit) : undefined,
     status: params.status || undefined,
-    publicationStatus: params.publicationStatus || undefined,
     category: params.category || undefined,
     searchTerm: params.searchTerm?.trim() || undefined,
     isFeatured:
@@ -29,6 +28,50 @@ export const getPropertiesList = async (
   });
 
   const endpoint = qs ? `/properties?${qs}` : "/properties";
+  const res = await serverFetch.get(endpoint);
+  const parsed = await parseApiResponse<
+    IProperty[] | { items?: IProperty[]; counts?: Record<string, number> }
+  >(res);
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: parsed.message,
+      meta: parsed.meta,
+    };
+  }
+
+  const items = Array.isArray(parsed.data)
+    ? parsed.data
+    : Array.isArray(parsed.data?.items)
+      ? parsed.data.items
+      : [];
+
+  return {
+    success: true,
+    message: parsed.message,
+    data: items,
+    meta: parsed.meta,
+  };
+};
+
+export const getAdminPropertiesList = async (
+  params: IGetPropertiesParams = {}
+): Promise<IApiResponse<IProperty[]>> => {
+  const qs = queryStringFormatter({
+    page: params.page !== undefined ? String(params.page) : undefined,
+    limit: params.limit !== undefined ? String(params.limit) : undefined,
+    status: params.status || undefined,
+    publishStatus: params.publicationStatus || undefined,
+    category: params.category || undefined,
+    searchTerm: params.searchTerm?.trim() || undefined,
+    isFeatured:
+      params.isFeatured !== undefined && params.isFeatured !== ""
+        ? String(params.isFeatured)
+        : undefined,
+  });
+
+  const endpoint = qs ? `/admin/properties?${qs}` : "/admin/properties";
   const res = await serverFetch.get(endpoint);
   const parsed = await parseApiResponse<
     IProperty[] | { items?: IProperty[]; counts?: Record<string, number> }
@@ -112,14 +155,19 @@ export const publishPropertyAction = async (
   id: string,
   payload: IUpsertPropertyPayload
 ): Promise<IApiResponse<IProperty>> => {
-  const res = await serverFetch.patch(`/properties/${encodeURIComponent(id)}`, {
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ...payload,
-      publicationStatus: "PUBLISHED",
-      isPublished: true,
-    }),
-  });
+  const { publicationStatus: _ignored, ...rest } = payload as IUpsertPropertyPayload & {
+    publicationStatus?: unknown;
+  };
+  const res = await serverFetch.patch(
+    `/properties/${encodeURIComponent(id)}/publish`,
+    {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...rest,
+        publishStatus: "PUBLISHED",
+      }),
+    }
+  );
   const parsed = await parseApiResponse<IProperty>(res);
   if (parsed.success) {
     revalidatePath(PROPERTIES_ADMIN_PATH);

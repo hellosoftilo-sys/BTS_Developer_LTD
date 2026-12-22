@@ -1,20 +1,6 @@
 import { NextResponse } from "next/server";
 import { serverFetch } from "../../../../lib/serverFetch";
 import { getSessionUser } from "../../../../services/core/auth.service";
-import type { IProperty } from "../../../../types/property.types";
-
-const extractItems = (data: unknown): IProperty[] => {
-  if (Array.isArray(data)) return data as IProperty[];
-  if (
-    data &&
-    typeof data === "object" &&
-    "items" in data &&
-    Array.isArray((data as { items?: unknown }).items)
-  ) {
-    return (data as { items: IProperty[] }).items;
-  }
-  return [];
-};
 
 export async function GET(
   _request: Request,
@@ -37,7 +23,7 @@ export async function GET(
   }
 
   const encodedId = encodeURIComponent(id);
-  const backendResponse = await serverFetch.get(`/properties/${encodedId}`);
+  const backendResponse = await serverFetch.get(`/admin/properties/${encodedId}`);
   const bodyText = await backendResponse.text();
 
   if (backendResponse.ok) {
@@ -50,48 +36,18 @@ export async function GET(
     });
   }
 
-  // Fallback for backends where public GET /properties/:slugOrId filters out drafts
+  // Fallback to public endpoint if admin endpoint is unavailable
   if (backendResponse.status === 404) {
-    const withDraftParam = await serverFetch.get(
-      `/properties/${encodedId}?includeDrafts=true`
-    );
-    if (withDraftParam.ok) {
-      const draftText = await withDraftParam.text();
-      return new NextResponse(draftText, {
-        status: withDraftParam.status,
+    const publicRes = await serverFetch.get(`/properties/${encodedId}`);
+    if (publicRes.ok) {
+      const publicText = await publicRes.text();
+      return new NextResponse(publicText, {
+        status: publicRes.status,
         headers: {
           "Content-Type":
-            withDraftParam.headers.get("content-type") ?? "application/json",
+            publicRes.headers.get("content-type") ?? "application/json",
         },
       });
-    }
-
-    for (const listPath of [
-      "/properties?limit=100&publicationStatus=DRAFT",
-      "/properties?limit=100",
-    ]) {
-      const listRes = await serverFetch.get(listPath);
-      if (!listRes.ok) continue;
-      try {
-        const listJson = (await listRes.json()) as {
-          success?: boolean;
-          data?: unknown;
-        };
-        const items = extractItems(listJson.data);
-        const matched = items.find((item) => item.id === id || item.slug === id);
-        if (matched) {
-          return NextResponse.json(
-            {
-              success: true,
-              message: "Property fetched successfully",
-              data: matched,
-            },
-            { status: 200 }
-          );
-        }
-      } catch {
-        // Ignore parse failure and try next fallback
-      }
     }
   }
 

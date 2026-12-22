@@ -17,7 +17,7 @@ import {
 import {
   createPropertyDraftAction,
   deletePropertyAction,
-  getPropertiesList,
+  getAdminPropertiesList,
   updatePropertyAction,
 } from "../../../../services/custom/property.service";
 import type {
@@ -128,7 +128,7 @@ export function PropertiesManager({
 
       setIsLoading(true);
       try {
-        const res = await getPropertiesList({
+        const res = await getAdminPropertiesList({
           page: nextPage,
           limit,
           searchTerm: nextSearch,

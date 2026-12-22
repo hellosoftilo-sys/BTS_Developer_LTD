@@ -4,7 +4,7 @@ import { PropertiesManager } from "../../../../components/module/custom/properti
 import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
-import { getPropertiesList } from "../../../../services/custom/property.service";
+import { getAdminPropertiesList } from "../../../../services/custom/property.service";
 
 async function AdminPropertiesContent() {
   const user = await getSessionUser();
@@ -12,7 +12,7 @@ async function AdminPropertiesContent() {
     redirect(SIGNIN_ROUTE);
   }
 
-  const res = await getPropertiesList({ page: 1, limit: 10 });
+  const res = await getAdminPropertiesList({ page: 1, limit: 10 });
   const initialProperties =
     res.success && Array.isArray(res.data) ? res.data : [];
   const initialTotal = res.meta?.total ?? initialProperties.length;
