@@ -832,7 +832,7 @@ export default function CareersPageView({
             <button
               type="button"
               onClick={() => openApplicationModal(GENERAL_APPLICATION_VALUE)}
-              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0F2442] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1648]/40 sm:w-auto"
+              className="arch-btn arch-btn-crimson inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-6 py-3 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1648]/40 sm:w-auto"
             >
               <span>{pick("Send General CV", "সাধারণ সিভি পাঠান")}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

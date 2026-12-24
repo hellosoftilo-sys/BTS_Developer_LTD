@@ -880,7 +880,7 @@ export default function PropertiesPageView({
 
               <Link
                 href="/contact"
-                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#C81E2B] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9F1220]"
+                className="arch-btn inline-flex shrink-0 items-center gap-2 rounded-full bg-[#C81E2B] px-7 py-3.5 text-sm font-semibold text-white shadow-sm"
               >
                 <span>{isBn ? "যোগাযোগ করুন" : "Contact Us"}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -150,7 +150,7 @@ export default function Navbar() {
                   className={`relative rounded px-1 py-1 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/20 ${
                     isActive
                       ? "font-semibold text-[#0F2442]"
-                      : "font-medium text-[#0F2442]/80 hover:text-[#C81E2B]"
+                      : "arch-link font-medium text-[#0F2442]/80 hover:text-[#0F2442]"
                   }`}
                 >
                   {item.label}

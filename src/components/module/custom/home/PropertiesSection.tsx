@@ -156,8 +156,8 @@ export default function PropertiesSection({
                     idx % 2 === 0 ? "living-parallax-left" : "living-parallax-right"
                   }`}
                 >
-                  {/* Image Frame with living scroll-scrubbed depth */}
-                  <div className="relative aspect-[5/4] w-full overflow-hidden rounded-xl bg-slate-100">
+                  {/* Image Frame with living scroll-scrubbed depth + architectural corner brackets */}
+                  <div className="arch-card-frame relative aspect-[5/4] w-full overflow-hidden rounded-xl bg-slate-100">
                     <div className="living-img-breathe absolute inset-0">
                       <FallbackImage
                         src={item.image}
@@ -179,7 +179,7 @@ export default function PropertiesSection({
                   </div>
 
                   {/* Borderless Editorial Info Below Image */}
-                  <div className="border-b border-slate-200 pt-5 pb-6">
+                  <div className="arch-card-trace border-b border-slate-200 pt-5 pb-6">
                     {/* Meta Row */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
@@ -201,7 +201,7 @@ export default function PropertiesSection({
                       </h3>
                       <span
                         aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[#0F2442] transition-all duration-300 group-hover:border-[#C81E2B] group-hover:bg-[#C81E2B] group-hover:text-white"
+                        className="arch-arrow-badge flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[#0F2442] group-hover:border-[#C81E2B] group-hover:bg-[#C81E2B] group-hover:text-white"
                       >
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
@@ -225,7 +225,7 @@ export default function PropertiesSection({
         <div className="mt-14 flex justify-center md:mt-16">
           <Link
             href="/properties"
-            className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#0F2442] px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#C81E2B] sm:w-auto"
+            className="arch-btn arch-btn-crimson group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#0F2442] px-7 py-3.5 text-sm font-semibold text-white sm:w-auto"
           >
             <span>
               {isBn ? "সকল প্রপার্টি দেখুন" : "View All Properties"}

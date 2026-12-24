@@ -243,7 +243,7 @@ export default function ClientClaritySection() {
             {steps.map((step) => (
               <div
                 key={`${activeTrack}-${step.index}`}
-                className="flex flex-col justify-between py-8 sm:px-5 lg:px-7 first:lg:pl-0 last:lg:pr-0"
+                className="arch-step flex flex-col justify-between py-8 sm:px-5 lg:px-7 first:lg:pl-0 last:lg:pr-0"
               >
                 <div>
                   <span

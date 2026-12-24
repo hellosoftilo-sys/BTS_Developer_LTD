@@ -86,19 +86,19 @@ function CredentialItem({
 
   return (
     <div
-      className={`px-4 py-5 transition-all duration-[800ms] ease-out md:px-8 md:py-1 ${mobileBorderClasses} ${
+      className={`arch-stat px-4 py-5 transition-all duration-[800ms] ease-out md:px-8 md:py-1 ${mobileBorderClasses} ${
         active ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
       }`}
     >
       {/* Tiny Crimson Red Top Accent Dash */}
       <span
         aria-hidden="true"
-        className="mb-3 block h-[2px] w-6 bg-[#C81E2B]"
+        className="arch-stat-bar mb-3 block h-[2px] w-6 bg-[#C81E2B]"
       />
 
       {/* Metric Number */}
       <div
-        className={`flex items-baseline text-3xl font-semibold text-[#0F2442] tabular-nums sm:text-4xl lg:text-5xl ${
+        className={`arch-stat-num flex items-baseline text-3xl font-semibold text-[#0F2442] tabular-nums sm:text-4xl lg:text-5xl ${
           isBn ? "tracking-normal" : "tracking-tight"
         }`}
       >

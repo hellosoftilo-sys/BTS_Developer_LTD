@@ -105,7 +105,7 @@ export default function LandownerJvSection() {
               <div className="mt-8">
                 <Link
                   href="/contact?type=jv"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E2B] px-7 py-3.5 font-medium text-white transition-colors hover:bg-[#A61722] sm:w-auto"
+                  className="arch-btn inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E2B] px-7 py-3.5 font-medium text-white sm:w-auto"
                 >
                   <span>
                     {pick("Submit Land Details →", "জমির তথ্য জমা দিন →")}
@@ -137,7 +137,7 @@ export default function LandownerJvSection() {
                 {JV_GUARANTEES.map((item) => (
                   <div
                     key={item.index}
-                    className="flex items-start gap-5 py-6 sm:gap-7 sm:py-7"
+                    className="arch-row flex items-start gap-5 py-6 sm:gap-7 sm:py-7"
                   >
                     <span
                       className={`shrink-0 pt-1 text-sm font-semibold text-[#C81E2B] ${

@@ -13,6 +13,7 @@ interface DynamicRailItem {
 }
 
 interface SectionTrackState {
+  key: string;
   el: HTMLElement;
   p: number;
   e: number;
@@ -72,6 +73,24 @@ export default function LivingScrollEngine() {
     let currentRailProgress = 0;
     let targetRailProgress = 0;
 
+    // Dedicated stylesheet in <head> so we never mutate inline `style` on
+    // React-managed <section> elements (eliminates streaming Suspense hydration mismatches).
+    const styleEl = document.createElement("style");
+    styleEl.setAttribute("data-living-scroll-vars", "true");
+    document.head.appendChild(styleEl);
+
+    const flushCssVars = () => {
+      let css = "";
+      states.forEach((st) => {
+        if (!st.key) return;
+        const safeKey = st.key.replace(/"/g, "");
+        css += `[data-living-section="${safeKey}"]{--lp:${st.p.toFixed(4)};--le:${st.e.toFixed(4)};--ls:${st.s.toFixed(4)};}`;
+      });
+      if (styleEl.textContent !== css) {
+        styleEl.textContent = css;
+      }
+    };
+
     const collectSections = () => {
       const mainEl = document.querySelector("main") ?? document.body;
       const allNodes = Array.from(
@@ -92,15 +111,14 @@ export default function LivingScrollEngine() {
       const seenKeys = new Set<string>();
 
       visibleNodes.forEach((el) => {
+        const key = el.dataset.livingSection || "";
         if (!states.has(el)) {
           const rect = el.getBoundingClientRect();
           const vh = window.innerHeight || 1;
           const alreadyVisible = prefersReduced || rect.top < vh * 0.85;
           const initVal = alreadyVisible ? 1 : 0;
-          el.style.setProperty("--lp", String(initVal));
-          el.style.setProperty("--le", String(initVal));
-          el.style.setProperty("--ls", "0");
           states.set(el, {
+            key,
             el,
             p: initVal,
             e: initVal,
@@ -111,7 +129,6 @@ export default function LivingScrollEngine() {
           });
         }
 
-        const key = el.dataset.livingSection || "";
         const labelEn = el.dataset.livingLabelEn;
         if (labelEn && !seenKeys.has(key)) {
           seenKeys.add(key);
@@ -243,9 +260,9 @@ export default function LivingScrollEngine() {
 
       states.forEach((st) => {
         if (prefersReduced) {
-          st.el.style.setProperty("--lp", "1");
-          st.el.style.setProperty("--le", "1");
-          st.el.style.setProperty("--ls", "0");
+          st.p = 1;
+          st.e = 1;
+          st.s = 0;
           return;
         }
         const dp = st.tp - st.p;
@@ -262,11 +279,9 @@ export default function LivingScrollEngine() {
           st.e = st.te;
           st.s = st.ts;
         }
-
-        st.el.style.setProperty("--lp", st.p.toFixed(4));
-        st.el.style.setProperty("--le", st.e.toFixed(4));
-        st.el.style.setProperty("--ls", st.s.toFixed(4));
       });
+
+      flushCssVars();
 
       const dr = targetRailProgress - currentRailProgress;
       if (Math.abs(dr) > 0.0008 && !prefersReduced) {
@@ -319,6 +334,7 @@ export default function LivingScrollEngine() {
       mutationObserver.disconnect();
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", kick);
+      styleEl.remove();
     };
   }, [pathname]);
 

@@ -495,7 +495,7 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
               return (
                 <div
                   key={item.titleEn}
-                  className="group -mx-4 flex items-start gap-6 px-4 py-7 transition-colors hover:bg-[#F8FAFC]"
+                  className="arch-row group -mx-4 flex items-start gap-6 px-4 py-7"
                 >
                   <span
                     className={`shrink-0 pt-1 text-sm font-medium text-[#C81E2B] ${
@@ -569,8 +569,8 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {aboutData.engineers.map((engineer, idx) => (
                 <Reveal key={engineer.nameEn} delayMs={idx * 60}>
-                  <div className="border-t border-slate-200 pt-6">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100">
+                  <div className="group border-t border-slate-200 pt-6">
+                    <div className="arch-card-frame relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100">
                       <FallbackImage
                         src={engineer.image}
                         alt={pick(engineer.nameEn, engineer.nameBn)}
@@ -632,7 +632,7 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <Link
                 href="/properties"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C81E2B] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:w-auto"
+                className="arch-btn inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C81E2B] px-7 py-3.5 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:w-auto"
               >
                 <span>
                   {pick(aboutData.cta.primaryBtnEn, aboutData.cta.primaryBtnBn)}
@@ -641,7 +641,7 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex w-full items-center justify-center rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:w-auto"
+                className="arch-btn arch-btn-crimson inline-flex w-full items-center justify-center rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:w-auto"
               >
                 {pick(
                   aboutData.cta.secondaryBtnEn,

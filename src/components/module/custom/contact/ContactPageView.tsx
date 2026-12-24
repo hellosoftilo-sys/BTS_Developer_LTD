@@ -491,7 +491,7 @@ export default function ContactPageView() {
 
                   <button
                     type="submit"
-                    className="w-full rounded-lg bg-[#C81E2B] px-8 py-3.5 font-medium text-white transition-colors hover:bg-[#A61722] sm:w-auto"
+                    className="arch-btn w-full rounded-lg bg-[#C81E2B] px-8 py-3.5 font-medium text-white sm:w-auto"
                   >
                     {pick("Send via WhatsApp →", "হোয়াটসঅ্যাপে পাঠান →")}
                   </button>
