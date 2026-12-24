@@ -49,7 +49,7 @@ export default function SiteVisitSidebar({
     }
 
     const lines = [
-      `Hello BTS Developers Ltd., I would like to book a site visit for ${propertyTitle}.`,
+      `Hello BTS Developer's Ltd., I would like to book a site visit for ${propertyTitle}.`,
       `Name: ${name.trim()}`,
       `Phone: ${phone.trim()}`,
       visitDate ? `Preferred Date: ${visitDate}` : null,

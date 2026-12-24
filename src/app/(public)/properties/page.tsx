@@ -6,7 +6,7 @@ import { getPropertiesList } from "@/src/services/custom/property.service";
 export const metadata: Metadata = {
   title: "Our Properties",
   description:
-    "Explore our residential and housing projects in Feni by BTS Developers Ltd. — Home Garden, Shopno Bilash, and BTS Tower.",
+    "Explore our residential and housing projects in Feni by BTS Developer's Ltd. — Home Garden, Shopno Bilash, and BTS Tower.",
 };
 
 async function PropertiesPageContent() {

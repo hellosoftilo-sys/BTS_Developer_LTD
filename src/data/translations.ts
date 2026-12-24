@@ -35,9 +35,9 @@ export const translations = {
   en: {
     brand: {
       bts: "BTS",
-      ltd: "Developers Ltd.",
+      ltd: "Developer's Ltd.",
       tagline: "Real Estate & Housing",
-      groupSub: "BTS Developers Ltd.",
+      groupSub: "BTS Developer's Ltd.",
     },
     nav: {
       residences: "Properties",
@@ -311,9 +311,9 @@ export const translations = {
       ] as GlobalInspirationItem[],
     },
     about: {
-      eyebrow: "BTS DEVELOPERS LTD. · SINCE 2007 IN FENI",
+      eyebrow: "BTS DEVELOPER'S LTD. · SINCE 2007 IN FENI",
       heading: "19 Years of Trust & Quality Housing.",
-      desc: "Starting its journey from Feni in 2007, BTS Developers Ltd. has been working with trust and reliability in Feni's housing sector with 19 years of experience. We combine modern architecture, superior materials, and planned management to turn every family's dream address into reality.",
+      desc: "Starting its journey from Feni in 2007, BTS Developer's Ltd. has been working with trust and reliability in Feni's housing sector with 19 years of experience. We combine modern architecture, superior materials, and planned management to turn every family's dream address into reality.",
       visionTitle: "Our Vision",
       visionText:
         "To establish ourselves as the most trusted and reliable developer company across Bangladesh.",
@@ -333,7 +333,7 @@ export const translations = {
         { value: "100% Clear", label: "Transparent Documents" },
         { value: "On-Time", label: "Handover Commitment" },
       ],
-      pillarsHeading: "Why BTS Developers?",
+      pillarsHeading: "Why BTS Developer's?",
       pillars: [
         {
           title: "Experience",
@@ -416,7 +416,7 @@ export const translations = {
     },
     footer: {
       rights: "All rights reserved.",
-      group: "BTS Developers Ltd.",
+      group: "BTS Developer's Ltd.",
       exploreTitle: "Explore",
       developmentsTitle: "What We Do",
       contactTitle: "Contact",
@@ -432,9 +432,9 @@ export const translations = {
   bn: {
     brand: {
       bts: "BTS",
-      ltd: "Developers Ltd.",
+      ltd: "Developer's Ltd.",
       tagline: "আধুনিক আবাসন ও নির্মাণ",
-      groupSub: "BTS Developers Ltd.",
+      groupSub: "BTS Developer's Ltd.",
     },
     nav: {
    
@@ -709,9 +709,9 @@ export const translations = {
       ] as GlobalInspirationItem[],
     },
     about: {
-      eyebrow: "BTS Developers Ltd. · ২০০৭ সাল থেকে ফেনীতে",
+      eyebrow: "BTS Developer's Ltd. · ২০০৭ সাল থেকে ফেনীতে",
       heading: "আস্থা ও নির্ভরযোগ্যতার ১৯ বছরের পথচলা।",
-      desc: "২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে BTS Developers Ltd. দীর্ঘ ১৯ বছরের অভিজ্ঞতায় ফেনীর আবাসন খাতে আস্থা ও নির্ভরযোগ্যতার সঙ্গে কাজ করে যাচ্ছে। আমরা আধুনিক স্থাপত্য, উন্নত নির্মাণসামগ্রী এবং পরিকল্পিত ব্যবস্থাপনার সমন্বয়ে নির্মাণ করছি নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন। আমাদের লক্ষ্য শুধু ভবন নির্মাণ নয়, বরং প্রতিটি পরিবারের স্বপ্নের ঠিকানাকে বাস্তবে রূপ দেওয়া।",
+      desc: "২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে BTS Developer's Ltd. দীর্ঘ ১৯ বছরের অভিজ্ঞতায় ফেনীর আবাসন খাতে আস্থা ও নির্ভরযোগ্যতার সঙ্গে কাজ করে যাচ্ছে। আমরা আধুনিক স্থাপত্য, উন্নত নির্মাণসামগ্রী এবং পরিকল্পিত ব্যবস্থাপনার সমন্বয়ে নির্মাণ করছি নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন। আমাদের লক্ষ্য শুধু ভবন নির্মাণ নয়, বরং প্রতিটি পরিবারের স্বপ্নের ঠিকানাকে বাস্তবে রূপ দেওয়া।",
       visionTitle: "আমাদের ভিশন",
       visionText:
         "সমগ্র বাংলাদেশে সবচেয়ে বিশ্বস্ত ও আস্থাভাজন ডেভেলপার কোম্পানি হিসেবে নিজেদের প্রতিষ্ঠিত করা।",
@@ -731,7 +731,7 @@ export const translations = {
         { value: "স্বচ্ছ কাগজপত্র", label: "জমি ও ফ্ল্যাটের স্বচ্ছতা" },
         { value: "সময়নিষ্ঠ", label: "নির্ধারিত সময়ে হস্তান্তর" },
       ],
-      pillarsHeading: "কেন BTS Developers?",
+      pillarsHeading: "কেন BTS Developer's?",
       pillars: [
         {
           title: "অভিজ্ঞতা",
@@ -814,7 +814,7 @@ export const translations = {
     },
     footer: {
       rights: "সর্বস্বত্ব সংরক্ষিত।",
-      group: "BTS Developers Ltd.",
+      group: "BTS Developer's Ltd.",
       exploreTitle: "নেভিগেশন",
       developmentsTitle: "আমরা যা করি",
       contactTitle: "যোগাযোগ",

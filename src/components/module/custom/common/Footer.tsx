@@ -29,7 +29,7 @@ export default function Footer() {
                 unoptimized
                 className="h-11 w-11 rounded-lg bg-white object-contain p-0.5 shadow-xs ring-1 ring-slate-200"
               />
-              <div className="flex flex-col leading-none">
+              <div className="brand-wordmark flex flex-col leading-none">
                 <span className="text-lg font-extrabold tracking-tight">
                   <span className="text-[#C81E2B]">{t.brand.bts} </span>
                   <span className="text-[#0F2442]">{t.brand.ltd}</span>

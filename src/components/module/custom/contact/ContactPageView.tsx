@@ -91,7 +91,7 @@ export default function ContactPageView() {
     }
 
     const lines = [
-      `Hello BTS Developers Ltd.,`,
+      `Hello BTS Developer's Ltd.,`,
       `Inquiry Type: ${selectedInquiryLabel}`,
       `Name: ${trimmedName}`,
       `Phone: ${trimmedPhone}`,

@@ -95,9 +95,9 @@ export const propertiesExtendedDetails: Record<
   "bts-home-garden": {
     overview: {
       descriptionEn:
-        "Home Garden is a thoughtfully planned residential development located at Feni Sadar Hospital Mor, beside Roushan Party Center, Feni. Built by BTS Developers Ltd. with modern architecture, superior construction materials, and planned management, it offers safe, comfortable, and quality housing with transparent documentation and on-time handover.",
+        "Home Garden is a thoughtfully planned residential development located at Feni Sadar Hospital Mor, beside Roushan Party Center, Feni. Built by BTS Developer's Ltd. with modern architecture, superior construction materials, and planned management, it offers safe, comfortable, and quality housing with transparent documentation and on-time handover.",
       descriptionBn:
-        "ফেনী সদর হসপিটাল মোড়, রৌশ্বান পার্টি সেন্টারের পাশে অবস্থিত 'হোম গার্ডেন' BTS Developers Ltd.-এর একটি সুপরিকল্পিত আবাসিক প্রকল্প। আধুনিক স্থাপত্য, উন্নত নির্মাণসামগ্রী এবং পরিকল্পিত ব্যবস্থাপনার সমন্বয়ে নির্মিত এই প্রকল্পে রয়েছে স্বচ্ছ কাগজপত্র, মানসম্মত নির্মাণকাজ এবং সময়নিষ্ঠ হস্তান্তরের নিশ্চয়তা।",
+        "ফেনী সদর হসপিটাল মোড়, রৌশ্বান পার্টি সেন্টারের পাশে অবস্থিত 'হোম গার্ডেন' BTS Developer's Ltd.-এর একটি সুপরিকল্পিত আবাসিক প্রকল্প। আধুনিক স্থাপত্য, উন্নত নির্মাণসামগ্রী এবং পরিকল্পিত ব্যবস্থাপনার সমন্বয়ে নির্মিত এই প্রকল্পে রয়েছে স্বচ্ছ কাগজপত্র, মানসম্মত নির্মাণকাজ এবং সময়নিষ্ঠ হস্তান্তরের নিশ্চয়তা।",
       status: "Ongoing",
       landAreaEn: "Prime Residential Plot",
       landAreaBn: "প্রাইম আবাসিক প্লট",
@@ -443,7 +443,7 @@ export const propertiesExtendedDetails: Record<
       descriptionEn:
         "BTS Tower is located at Mohipal, Chowdhury Bari Road, adjacent to Maksudur Rahman Road, Feni. Engineered with contemporary architectural design, superior materials, and essential civic amenities, it stands as a symbol of reliability in one of Feni's most connected hubs.",
       descriptionBn:
-        "মহিপাল, চৌধুরী বাড়ি সড়ক, মকছেদুর রহমান সড়ক সংলগ্ন, ফেনীতে অবস্থিত 'বিটিএস টাওয়ার' BTS Developers Ltd.-এর একটি অন্যতম আধুনিক প্রকল্প। সময়োপযোগী ডিজাইন, উন্নত নির্মাণসামগ্রী ও প্রয়োজনীয় নাগরিক সুবিধার সমন্বয়ে নির্মিত এই প্রকল্পটি যাতায়াত ও বসবাসের জন্য অত্যন্ত উপযোগী।",
+        "মহিপাল, চৌধুরী বাড়ি সড়ক, মকছেদুর রহমান সড়ক সংলগ্ন, ফেনীতে অবস্থিত 'বিটিএস টাওয়ার' BTS Developer's Ltd.-এর একটি অন্যতম আধুনিক প্রকল্প। সময়োপযোগী ডিজাইন, উন্নত নির্মাণসামগ্রী ও প্রয়োজনীয় নাগরিক সুবিধার সমন্বয়ে নির্মিত এই প্রকল্পটি যাতায়াত ও বসবাসের জন্য অত্যন্ত উপযোগী।",
       status: "Ongoing",
       landAreaEn: "Prime Mohipal Site",
       landAreaBn: "মহিপাল প্রাইম লোকেশন",

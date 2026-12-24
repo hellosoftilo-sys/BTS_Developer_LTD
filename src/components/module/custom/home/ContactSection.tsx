@@ -52,7 +52,7 @@ export default function ContactSection() {
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
             {isBn
               ? "ফেনীতে আমাদের প্রকল্পসমূহ, আধুনিক ফ্ল্যাট বুকিং অথবা জমি উন্নয়ন বিষয়ে সরাসরি পরামর্শের জন্য যোগাযোগ করুন।"
-              : "Connect with BTS Developers Ltd. in Feni for flat bookings, project details, or planned housing inquiries."}
+              : "Connect with BTS Developer's Ltd. in Feni for flat bookings, project details, or planned housing inquiries."}
           </p>
 
           <div className="mt-8 flex justify-center">

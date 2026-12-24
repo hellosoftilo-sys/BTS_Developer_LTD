@@ -7,7 +7,7 @@ import { getAboutContent } from "@/src/services/custom/content.service";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about BTS Developers Ltd. — started in Feni in 2007 with 19 years of experience in safe, comfortable, and quality housing.",
+    "Learn about BTS Developer's Ltd. — started in Feni in 2007 with 19 years of experience in safe, comfortable, and quality housing.",
 };
 
 async function AboutPageContent() {

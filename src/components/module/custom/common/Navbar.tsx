@@ -116,7 +116,7 @@ export default function Navbar() {
               />
             </div>
 
-            <div className="flex flex-col justify-center leading-none">
+            <div className="brand-wordmark flex flex-col justify-center leading-none">
               <span className="text-[15px] font-extrabold tracking-tight sm:text-[17px]">
                 <span className="text-[#C81E2B]">{t.brand.bts} </span>
                 <span className="text-[#0F2442]">{t.brand.ltd}</span>

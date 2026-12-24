@@ -69,15 +69,22 @@ html[lang="bn"] body {
   -webkit-font-smoothing: antialiased;
 }
 
-html[lang="bn"] h1,
-html[lang="bn"] h2,
-html[lang="bn"] h3,
-html[lang="bn"] h4,
-html[lang="bn"] button,
-html[lang="bn"] a,
-html[lang="bn"] span,
-html[lang="bn"] p {
+html[lang="bn"] h1:not(.brand-wordmark):not(.brand-wordmark *),
+html[lang="bn"] h2:not(.brand-wordmark):not(.brand-wordmark *),
+html[lang="bn"] h3:not(.brand-wordmark):not(.brand-wordmark *),
+html[lang="bn"] h4:not(.brand-wordmark):not(.brand-wordmark *),
+html[lang="bn"] button:not(.brand-wordmark):not(.brand-wordmark *),
+html[lang="bn"] a:not(.brand-wordmark):not(.brand-wordmark *),
+html[lang="bn"] span:not(.brand-wordmark):not(.brand-wordmark *),
+html[lang="bn"] p:not(.brand-wordmark):not(.brand-wordmark *) {
   letter-spacing: 0 !important;
+}
+
+/* Lock brand logo wordmark font & tracking regardless of active language (EN / BN) */
+.brand-wordmark,
+.brand-wordmark * {
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif !important;
+  word-spacing: normal !important;
 }
 
 html[lang="bn"] h1,

@@ -15,8 +15,8 @@ export default function FloatingWhatsAppButton() {
   const isBn = lang === "bn";
 
   const greeting = isBn
-    ? "আসসালামু আলাইকুম, আমি BTS Developers Ltd.-এর প্রপার্টি সম্পর্কে জানতে চাই।"
-    : "Hello, I would like to inquire about BTS Developers Ltd. properties.";
+    ? "আসসালামু আলাইকুম, আমি BTS Developer's Ltd.-এর প্রপার্টি সম্পর্কে জানতে চাই।"
+    : "Hello, I would like to inquire about BTS Developer's Ltd. properties.";
 
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(greeting)}`;
   const label = isBn ? "হোয়াটসঅ্যাপে কথা বলুন" : "Chat on WhatsApp";

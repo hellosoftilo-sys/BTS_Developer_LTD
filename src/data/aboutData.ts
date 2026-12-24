@@ -131,14 +131,14 @@ export const aboutData: AboutData = {
     homeLabelBn: "হোম",
     currentLabelEn: "About Us",
     currentLabelBn: "আমাদের সম্পর্কে",
-    eyebrowEn: "BTS DEVELOPERS LTD. · SINCE 2007 IN FENI",
-    eyebrowBn: "BTS Developers Ltd. · ২০০৭ সাল থেকে ফেনীতে",
+    eyebrowEn: "BTS DEVELOPER'S LTD. · SINCE 2007 IN FENI",
+    eyebrowBn: "BTS Developer's Ltd. · ২০০৭ সাল থেকে ফেনীতে",
     titleEn: "19 Years of Trust & Quality Housing.",
     titleBn: "আস্থা ও নির্ভরযোগ্যতার ১৯ বছরের পথচলা।",
     subtitleEn:
-      "Starting from Feni in 2007, BTS Developers Ltd. has been building safe, comfortable, and quality housing by combining modern architecture, superior materials, and planned management.",
+      "Starting from Feni in 2007, BTS Developer's Ltd. has been building safe, comfortable, and quality housing by combining modern architecture, superior materials, and planned management.",
     subtitleBn:
-      "২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে BTS Developers Ltd. দীর্ঘ ১৯ বছরের অভিজ্ঞতায় ফেনীর আবাসন খাতে আস্থা ও নির্ভরযোগ্যতার সঙ্গে কাজ করে যাচ্ছে।",
+      "২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে BTS Developer's Ltd. দীর্ঘ ১৯ বছরের অভিজ্ঞতায় ফেনীর আবাসন খাতে আস্থা ও নির্ভরযোগ্যতার সঙ্গে কাজ করে যাচ্ছে।",
   },
   story: {
     eyebrowEn: "ABOUT US",
@@ -146,18 +146,18 @@ export const aboutData: AboutData = {
     headingEn: "Turning Every Family's Dream Address Into Reality.",
     headingBn: "প্রতিটি পরিবারের স্বপ্নের ঠিকানাকে বাস্তবে রূপ দেওয়া।",
     paragraphsEn: [
-      "Starting its journey from Feni in 2007, BTS Developers Ltd. has been working with trust and reliability in Feni's housing sector with 19 years of experience.",
+      "Starting its journey from Feni in 2007, BTS Developer's Ltd. has been working with trust and reliability in Feni's housing sector with 19 years of experience.",
       "We combine modern architecture, superior construction materials, and planned management to build safe, comfortable, and quality housing. Our goal is not just to construct buildings, but to turn every family's dream address into reality.",
     ],
     paragraphsBn: [
-      "২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে BTS Developers Ltd. দীর্ঘ ১৯ বছরের অভিজ্ঞতায় ফেনীর আবাসন খাতে আস্থা ও নির্ভরযোগ্যতার সঙ্গে কাজ করে যাচ্ছে।",
+      "২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে BTS Developer's Ltd. দীর্ঘ ১৯ বছরের অভিজ্ঞতায় ফেনীর আবাসন খাতে আস্থা ও নির্ভরযোগ্যতার সঙ্গে কাজ করে যাচ্ছে।",
       "আমরা আধুনিক স্থাপত্য, উন্নত নির্মাণসামগ্রী এবং পরিকল্পিত ব্যবস্থাপনার সমন্বয়ে নির্মাণ করছি নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন। আমাদের লক্ষ্য শুধু ভবন নির্মাণ নয়, বরং প্রতিটি পরিবারের স্বপ্নের ঠিকানাকে বাস্তবে রূপ দেওয়া।",
     ],
     image: "/flagship-tower.jpg",
-    imageAltEn: "BTS Developers Ltd. Architectural Project in Feni",
-    imageAltBn: "BTS Developers Ltd. এর আধুনিক আবাসন প্রকল্প",
-    captionEn: "BTS Developers Ltd. · Safe, Comfortable & Quality Housing",
-    captionBn: "BTS Developers Ltd. · নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন",
+    imageAltEn: "BTS Developer's Ltd. Architectural Project in Feni",
+    imageAltBn: "BTS Developer's Ltd. এর আধুনিক আবাসন প্রকল্প",
+    captionEn: "BTS Developer's Ltd. · Safe, Comfortable & Quality Housing",
+    captionBn: "BTS Developer's Ltd. · নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন",
   },
   stats: [
     {
@@ -194,8 +194,8 @@ export const aboutData: AboutData = {
   owner: {
     nameEn: "Md. Tariqul Islam",
     nameBn: "মো. তরিকুল ইসলাম",
-    roleEn: "Managing Director, BTS Developers Ltd.",
-    roleBn: "ব্যবস্থাপনা পরিচালক, BTS Developers Ltd.",
+    roleEn: "Managing Director, BTS Developer's Ltd.",
+    roleBn: "ব্যবস্থাপনা পরিচালক, BTS Developer's Ltd.",
     image:
       "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=900&q=85",
     quoteEn:
@@ -203,9 +203,9 @@ export const aboutData: AboutData = {
     quoteBn:
       "আমাদের লক্ষ্য শুধু ভবন নির্মাণ নয়, বরং স্বচ্ছ কাগজপত্র ও নির্ধারিত সময়ে প্রকল্প হস্তান্তরের মাধ্যমে প্রতিটি পরিবারের স্বপ্নের ঠিকানাকে বাস্তবে রূপ দেওয়া।",
     bioEn:
-      "Since starting our journey in Feni in 2007, BTS Developers Ltd. has never compromised on construction quality, material grade, or legal transparency. Whether you are buying a modern flat or partnering with us for planned land development, our team is committed to delivering safe and worry-free housing.",
+      "Since starting our journey in Feni in 2007, BTS Developer's Ltd. has never compromised on construction quality, material grade, or legal transparency. Whether you are buying a modern flat or partnering with us for planned land development, our team is committed to delivering safe and worry-free housing.",
     bioBn:
-      "২০০৭ সালে ফেনী থেকে যাত্রা শুরুর পর থেকে BTS Developers Ltd. কখনো নির্মাণসামগ্রীর মান, কাজের গুণগত মান কিংবা কাগজপত্রের স্বচ্ছতার ক্ষেত্রে আপস করেনি। আধুনিক ফ্ল্যাট ক্রয় কিংবা জমি উন্নয়ন ও পরিকল্পিত আবাসন প্রকল্পে আমরা প্রতিটি পরিবারের জন্য নিরাপদ ও নিশ্চিন্ত আবাসন নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ।",
+      "২০০৭ সালে ফেনী থেকে যাত্রা শুরুর পর থেকে BTS Developer's Ltd. কখনো নির্মাণসামগ্রীর মান, কাজের গুণগত মান কিংবা কাগজপত্রের স্বচ্ছতার ক্ষেত্রে আপস করেনি। আধুনিক ফ্ল্যাট ক্রয় কিংবা জমি উন্নয়ন ও পরিকল্পিত আবাসন প্রকল্পে আমরা প্রতিটি পরিবারের জন্য নিরাপদ ও নিশ্চিন্ত আবাসন নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ।",
   },
   mission: {
     eyebrowEn: "OUR MISSION",
@@ -272,10 +272,10 @@ export const aboutData: AboutData = {
     },
   ],
   qualitySection: {
-    eyebrowEn: "WHY BTS DEVELOPERS?",
-    eyebrowBn: "কেন BTS Developers?",
-    headingEn: "Why Families Trust BTS Developers Ltd.",
-    headingBn: "কেন BTS Developers?",
+    eyebrowEn: "WHY BTS DEVELOPER'S?",
+    eyebrowBn: "কেন BTS Developer's?",
+    headingEn: "Why Families Trust BTS Developer's Ltd.",
+    headingBn: "কেন BTS Developer's?",
     subEn:
       "Five core commitments that define our 19-year legacy in Feni's real estate sector.",
     subBn:
