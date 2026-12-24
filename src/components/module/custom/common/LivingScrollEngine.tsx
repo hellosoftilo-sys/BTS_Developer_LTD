@@ -55,6 +55,7 @@ export default function LivingScrollEngine() {
   const [isOverDark, setIsOverDark] = useState(false);
 
   const railFillRef = useRef<HTMLSpanElement | null>(null);
+  const mobileBarFillRef = useRef<HTMLSpanElement | null>(null);
   const sectionElementsRef = useRef<HTMLElement[]>([]);
 
   useEffect(() => {
@@ -294,6 +295,9 @@ export default function LivingScrollEngine() {
       if (railFillRef.current) {
         railFillRef.current.style.transform = `scaleY(${currentRailProgress.toFixed(4)})`;
       }
+      if (mobileBarFillRef.current) {
+        mobileBarFillRef.current.style.transform = `scaleX(${currentRailProgress.toFixed(4)})`;
+      }
 
       if (needsAnotherFrame) {
         rafId = window.requestAnimationFrame(tick);
@@ -366,6 +370,7 @@ export default function LivingScrollEngine() {
     };
 
     window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("touchmove", kick, { passive: true });
     window.addEventListener("resize", kick, { passive: true });
     if (isFinePointer) {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -377,6 +382,7 @@ export default function LivingScrollEngine() {
       window.cancelAnimationFrame(rafId);
       mutationObserver.disconnect();
       window.removeEventListener("scroll", kick);
+      window.removeEventListener("touchmove", kick);
       window.removeEventListener("resize", kick);
       if (isFinePointer) {
         window.removeEventListener("pointermove", onPointerMove);
@@ -398,15 +404,52 @@ export default function LivingScrollEngine() {
     return null;
   }
 
+  const activeItem = railItems[activeIndex] ?? railItems[0];
+
   return (
-    <aside
-      aria-label={isBn ? "সেকশন নেভিগেশন" : "Section navigation"}
-      className={`fixed right-4 top-1/2 z-35 hidden -translate-y-1/2 flex-col items-end transition-all duration-500 xl:flex ${
-        railVisible
-          ? "translate-x-0 opacity-100"
-          : "pointer-events-none translate-x-4 opacity-0"
-      }`}
-    >
+    <>
+      {/* Mobile / Tablet Live Section Connector Pill */}
+      <div
+        aria-hidden={!railVisible}
+        className={`pointer-events-none fixed top-[72px] right-3 z-35 transition-all duration-300 xl:hidden ${
+          railVisible
+            ? "translate-y-0 opacity-100"
+            : "-translate-y-2 opacity-0"
+        }`}
+      >
+        <div
+          className={`relative overflow-hidden rounded-full px-3 py-1 text-[10px] font-semibold uppercase shadow-sm backdrop-blur-md transition-colors duration-300 ${
+            isBn ? "tracking-normal" : "font-mono tracking-[0.14em]"
+          } ${
+            isOverDark
+              ? "bg-[#081426]/85 text-white ring-1 ring-white/20"
+              : "bg-white/95 text-[#0F2442] ring-1 ring-slate-200/90"
+          }`}
+        >
+          <span className="mr-1.5 text-[#C81E2B]">{activeItem.num}</span>
+          <span>{isBn ? activeItem.labelBn : activeItem.labelEn}</span>
+          <span
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#0F2442]/10"
+          />
+          <span
+            ref={mobileBarFillRef}
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 left-0 h-[2px] origin-left bg-[#C81E2B] will-change-transform"
+            style={{ transform: "scaleX(0)" }}
+          />
+        </div>
+      </div>
+
+      {/* Desktop Right-Side Continuous Architectural Rail */}
+      <aside
+        aria-label={isBn ? "সেকশন নেভিগেশন" : "Section navigation"}
+        className={`fixed right-4 top-1/2 z-35 hidden -translate-y-1/2 flex-col items-end transition-all duration-500 xl:flex ${
+          railVisible
+            ? "translate-x-0 opacity-100"
+            : "pointer-events-none translate-x-4 opacity-0"
+        }`}
+      >
       <div className="relative flex flex-col items-end gap-2.5">
         {/* Continuous vertical connector track — starts at center of first dot, ends at center of last dot */}
         <span
@@ -467,5 +510,6 @@ export default function LivingScrollEngine() {
         })}
       </div>
     </aside>
+    </>
   );
 }

@@ -219,18 +219,15 @@ export default function Hero() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    // Avoid desynchronized: true — causes blank/stuck compositing on mobile touch scroll
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     let isCancelled = false;
     const isMobileViewport = () => window.innerWidth < 768;
-    // On mobile, step by 2 frames (120 frames total) to halve RAM/bandwidth and eliminate GC stutter
-    const frameStep = isMobileViewport() ? 2 : 1;
-    const snapToActiveFrame = (f: number) => {
-      const clamped = Math.max(1, Math.min(TOTAL_FRAMES, Math.round(f)));
-      if (frameStep === 1) return clamped;
-      return Math.min(TOTAL_FRAMES, Math.max(1, Math.floor((clamped - 1) / frameStep) * frameStep + 1));
-    };
+    const frameStep = 1;
+    const snapToActiveFrame = (f: number) =>
+      Math.max(1, Math.min(TOTAL_FRAMES, Math.round(f)));
 
     type DecodedFrame = ImageBitmap | HTMLImageElement;
     const frames: (DecodedFrame | null)[] = new Array(TOTAL_FRAMES + 1).fill(null);
@@ -243,7 +240,6 @@ export default function Hero() {
     let lastDrawnHighQuality = false;
     let cachedCoverRect: CoverRect | null = null;
     let bgPreloadTimer: number | null = null;
-    let cachedMaxScroll = 1;
     let rafId = 0;
     let isInView = true;
     let isLoopRunning = false;
@@ -262,11 +258,6 @@ export default function Hero() {
       cachedCoverRect = null;
       lastDrawnFrame = -1;
       lastDrawnHighQuality = false;
-
-      const track = scrollTrackRef.current;
-      if (track) {
-        cachedMaxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-      }
     };
 
     const getFrameDimensions = (frame: DecodedFrame): [number, number] => {
@@ -365,36 +356,39 @@ export default function Hero() {
       loadingFlags[frameNumber] = true;
       const src = getFrameSrc(frameNumber);
 
+      const loadViaImageElement = () => {
+        const img = new window.Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (isCancelled) return;
+          const finish = () => markFrameReady(frameNumber, img, onReady);
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {}).finally(finish);
+          } else {
+            finish();
+          }
+        };
+        img.onerror = () => {
+          if (isCancelled) return;
+          loadingFlags[frameNumber] = false;
+          onReady?.();
+        };
+        img.src = src;
+      };
+
       if (supportsImageBitmap) {
-        fetch(src, { cache: 'force-cache' })
+        fetch(src)
           .then((res) => (res.ok ? res.blob() : Promise.reject(new Error('HTTP'))))
           .then((blob) => createImageBitmap(blob))
           .then((bitmap) => markFrameReady(frameNumber, bitmap, onReady))
           .catch(() => {
             if (isCancelled) return;
-            loadingFlags[frameNumber] = false;
-            onReady?.();
+            loadViaImageElement();
           });
         return;
       }
 
-      const img = new window.Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        if (isCancelled) return;
-        const finish = () => markFrameReady(frameNumber, img, onReady);
-        if (typeof img.decode === 'function') {
-          img.decode().catch(() => {}).finally(finish);
-        } else {
-          finish();
-        }
-      };
-      img.onerror = () => {
-        if (isCancelled) return;
-        loadingFlags[frameNumber] = false;
-        onReady?.();
-      };
-      img.src = src;
+      loadViaImageElement();
     };
 
     resizeCanvas();
@@ -585,14 +579,15 @@ export default function Hero() {
       const track = scrollTrackRef.current;
       if (!track) return;
       const rect = track.getBoundingClientRect();
-      const rawProgress = clamp01(-rect.top / cachedMaxScroll);
+      const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+      const rawProgress = clamp01(-rect.top / maxScroll);
       const animProgress = clamp01(rawProgress / 0.88);
 
       // Snap intro cleanly past half-faded ghosting: crisp transition window
       const rawIntro = clamp01(animProgress / 0.14);
       introTargetRef.current = rawIntro < 0.12 ? 0 : rawIntro > 0.72 ? 1 : rawIntro;
       targetTRef.current = clamp01((animProgress - 0.1) / 0.9) * DURATION;
-      hudVisibleRef.current = -rect.top <= cachedMaxScroll + 80;
+      hudVisibleRef.current = -rect.top <= maxScroll + 80;
 
       // On fast scroll jumps, immediately prioritize loading the target frame
       const targetF = snapToActiveFrame(1 + (targetTRef.current / DURATION) * (TOTAL_FRAMES - 1));

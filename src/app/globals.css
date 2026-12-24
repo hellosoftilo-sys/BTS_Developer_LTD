@@ -211,14 +211,14 @@ html {
 }
 
 .living-rise {
-  transform: translate3d(0, calc((1 - var(--le, 1)) * 20px), 0);
-  opacity: calc(0.35 + var(--le, 1) * 0.65);
+  transform: translate3d(0, calc((1 - var(--le, 1)) * 28px), 0);
+  opacity: calc(0.2 + var(--le, 1) * 0.8);
   will-change: transform, opacity;
 }
 
 .living-heading-reveal {
-  transform: translate3d(0, calc((1 - var(--le, 1)) * 16px), 0);
-  opacity: calc(0.4 + var(--le, 1) * 0.6);
+  transform: translate3d(0, calc((1 - var(--le, 1)) * 22px), 0);
+  opacity: calc(0.25 + var(--le, 1) * 0.75);
   will-change: transform, opacity;
 }
 
@@ -250,8 +250,7 @@ html {
 
 @media (max-width: 767px) {
   .living-parallax-left,
-  .living-parallax-right,
-  .living-img-breathe {
+  .living-parallax-right {
     transform: none;
   }
 }
