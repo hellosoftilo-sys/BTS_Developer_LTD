@@ -123,7 +123,16 @@ export default function ContactPageView() {
       style={isBn ? { letterSpacing: 0 } : undefined}
     >
       {/* 1. White-Mode Architectural Split Header */}
-      <section className="border-b border-slate-200 bg-white pt-10 pb-12 md:pt-16 md:pb-16">
+      <section
+        data-living-section="contact-hero"
+        data-living-label-en="Overview"
+        data-living-label-bn="যোগাযোগ"
+        className="relative overflow-hidden border-b border-slate-200 bg-white pt-10 pb-12 md:pt-16 md:pb-16"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-full bg-gradient-to-r from-[#C81E2B]/70 via-[#0F2442]/15 to-transparent"
+        />
         <div className="mx-auto max-w-7xl px-5 md:px-10">
           {/* Breadcrumb */}
           <nav
@@ -188,8 +197,13 @@ export default function ContactPageView() {
       </section>
 
       {/* 2. Main 12-Column Split Contact Area */}
-      <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
+      <section
+        data-living-section="contact-inquiry"
+        data-living-label-en="Inquiry"
+        data-living-label-bn="বার্তা"
+        className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24"
+      >
+        <div className="living-rise grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Direct Architectural Contact Ledger */}
           <div className="lg:col-span-5">
             <div className="border-t border-slate-200">
@@ -489,8 +503,17 @@ export default function ContactPageView() {
       </section>
 
       {/* 3. Framed Corporate Office Map Band */}
-      <section className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24">
-        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <section
+        data-living-section="contact-location"
+        data-living-label-en="Location"
+        data-living-label-bn="অবস্থান"
+        className="relative mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute top-0 right-5 left-5 h-[1.5px] bg-gradient-to-r from-transparent via-[#C81E2B]/65 to-transparent md:right-10 md:left-10"
+        />
+        <div className="living-heading-reveal mb-5 flex flex-col justify-between gap-3 pt-8 sm:flex-row sm:items-end">
           <h2
             className={`text-2xl font-bold text-[#0F2442] sm:text-3xl ${
               isBn ? "tracking-normal" : "tracking-tight"

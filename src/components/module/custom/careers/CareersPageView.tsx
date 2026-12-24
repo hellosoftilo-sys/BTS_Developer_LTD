@@ -345,7 +345,16 @@ export default function CareersPageView({
       }`}
     >
       {/* 1. Minimal Hero Header */}
-      <section className="border-b border-slate-200 bg-white pt-10 pb-14 md:pt-16 md:pb-20">
+      <section
+        data-living-section="careers-hero"
+        data-living-label-en="Overview"
+        data-living-label-bn="ক্যারিয়ার"
+        className="relative overflow-hidden border-b border-slate-200 bg-white pt-10 pb-14 md:pt-16 md:pb-20"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-full bg-gradient-to-r from-[#C81E2B]/70 via-[#0F2442]/15 to-transparent"
+        />
         <div className="mx-auto max-w-7xl px-5 md:px-10">
           {/* Breadcrumb */}
           <nav
@@ -430,8 +439,13 @@ export default function CareersPageView({
       </section>
 
       {/* 2. Why Work With Us (4-Card Culture Grid) */}
-      <section className="border-b border-slate-200 bg-slate-50 py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-5 md:px-10">
+      <section
+        data-living-section="careers-culture"
+        data-living-label-en="Culture"
+        data-living-label-bn="কর্মপরিবেশ"
+        className="relative overflow-hidden border-b border-slate-200 bg-slate-50 py-16 md:py-20"
+      >
+        <div className="living-rise mx-auto max-w-7xl px-5 md:px-10">
           <div className="mb-10 max-w-2xl">
             <div className="mb-3 flex items-center gap-2.5">
               <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
@@ -477,7 +491,17 @@ export default function CareersPageView({
       </section>
 
       {/* 3. Open Positions (Filterable by Department) */}
-      <section id="open-positions" className="bg-white py-16 md:py-24">
+      <section
+        id="open-positions"
+        data-living-section="careers-positions"
+        data-living-label-en="Openings"
+        data-living-label-bn="পদসমূহ"
+        className="relative bg-white py-16 md:py-24"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C81E2B] via-[#0F2442]/20 to-transparent"
+        />
         <div className="mx-auto max-w-7xl px-5 md:px-10">
           <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
@@ -717,8 +741,17 @@ export default function CareersPageView({
       </section>
 
       {/* 4. Simple 4-Step Hiring Process Strip */}
-      <section className="border-t border-b border-slate-200 bg-slate-50 py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-5 md:px-10">
+      <section
+        data-living-section="careers-process"
+        data-living-label-en="Process"
+        data-living-label-bn="নিয়োগ প্রক্রিয়া"
+        className="relative overflow-hidden border-t border-b border-slate-200 bg-slate-50 py-16 md:py-20"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C81E2B]/80 via-[#0F2442]/20 to-transparent"
+        />
+        <div className="living-rise mx-auto max-w-7xl px-5 md:px-10">
           <div className="mb-10 max-w-2xl">
             <div className="mb-3 flex items-center gap-2.5">
               <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
@@ -774,8 +807,13 @@ export default function CareersPageView({
       </section>
 
       {/* Bottom General CV Callout */}
-      <section className="bg-white py-14 md:py-16">
-        <div className="mx-auto max-w-7xl px-5 md:px-10">
+      <section
+        data-living-section="careers-apply"
+        data-living-label-en="Connect"
+        data-living-label-bn="আবেদন"
+        className="relative overflow-hidden bg-white py-14 md:py-16"
+      >
+        <div className="living-rise mx-auto max-w-7xl px-5 md:px-10">
           <div className="flex flex-col justify-between gap-6 rounded-xl border border-slate-200 bg-slate-50 p-6 sm:p-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <h2 className="text-xl font-bold text-[#0B1648] sm:text-2xl">

@@ -342,7 +342,12 @@ export default function PropertyDetailsView({
   return (
     <div className="bg-white text-[#0F2442]">
       {/* 1. Editorial Header & 1/3 Image + 2/3 Key Info Hero */}
-      <section className="mx-auto max-w-7xl px-5 pt-8 pb-6 md:px-10 md:pt-12">
+      <section
+        data-living-section="property-showcase"
+        data-living-label-en="Showcase"
+        data-living-label-bn="পরিচিতি"
+        className="mx-auto max-w-7xl px-5 pt-8 pb-6 md:px-10 md:pt-12"
+      >
         {/* Minimal Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -505,7 +510,16 @@ export default function PropertyDetailsView({
       </section>
 
       {/* 2. Main 12-Column Split Layout */}
-      <section className="mx-auto max-w-7xl px-5 md:px-10">
+      <section
+        data-living-section="property-details"
+        data-living-label-en="Details"
+        data-living-label-bn="বিস্তারিত"
+        className="relative mx-auto max-w-7xl px-5 md:px-10"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute top-0 right-5 left-5 h-[1.5px] bg-gradient-to-r from-[#C81E2B]/65 via-[#0F2442]/15 to-transparent md:right-10 md:left-10"
+        />
         <div className="grid grid-cols-1 gap-12 py-12 md:py-16 lg:grid-cols-12 lg:gap-16">
           {/* Left Content Column (8 cols) */}
           <div className="space-y-14 lg:col-span-8">
@@ -982,8 +996,17 @@ export default function PropertyDetailsView({
 
       {/* 3. Bottom Related / Landmark Properties Section */}
       {otherProjects.length > 0 && (
-        <section className="border-t border-slate-200 bg-white py-16">
-          <div className="mx-auto max-w-7xl px-5 md:px-10">
+        <section
+          data-living-section="property-related"
+          data-living-label-en="Related"
+          data-living-label-bn="আরও প্রকল্প"
+          className="relative overflow-hidden border-t border-slate-200 bg-white py-16"
+        >
+          <span
+            aria-hidden="true"
+            className="living-rule-x pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C81E2B] via-[#0F2442]/20 to-transparent"
+          />
+          <div className="living-rise mx-auto max-w-7xl px-5 md:px-10">
             <div className="mb-10 flex items-end justify-between gap-4">
               <div>
                 <p

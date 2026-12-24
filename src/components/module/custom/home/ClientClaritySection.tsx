@@ -160,6 +160,8 @@ export default function ClientClaritySection() {
     <section
       id="clarity-guide"
       data-living-section="clarity"
+      data-living-label-en="Process"
+      data-living-label-bn="প্রক্রিয়া"
       className="relative z-25 w-full overflow-hidden bg-white py-16 text-[#0F2442] md:py-24"
       style={isBn ? { letterSpacing: 0 } : undefined}
     >

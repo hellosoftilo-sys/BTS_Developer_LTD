@@ -22,6 +22,9 @@ export default function ArchitecturalStatementBand() {
   return (
     <section
       data-living-section="statement"
+      data-living-label-en="Philosophy"
+      data-living-label-bn="দর্শন"
+      data-living-dark="true"
       aria-label={isBn ? "স্থাপত্যিক দর্শন" : "Architectural Statement"}
       className="relative z-25 w-full overflow-hidden bg-white py-12 md:py-16"
     >

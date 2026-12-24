@@ -27,7 +27,12 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
   return (
     <div className="min-h-screen bg-white text-[#0F2442]">
       {/* 1. Hero Section (White-Mode Architectural Split Header) */}
-      <section className="bg-white pt-10 pb-12 md:pt-16 md:pb-16">
+      <section
+        data-living-section="about-hero"
+        data-living-label-en="Overview"
+        data-living-label-bn="পরিচিতি"
+        className="relative bg-white pt-10 pb-12 md:pt-16 md:pb-16"
+      >
         <div className="mx-auto max-w-7xl px-5 md:px-10">
           {/* Breadcrumb */}
           <nav
@@ -111,8 +116,17 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
       </section>
 
       {/* 2. Who We Are + Seamless Hairline Stats Ledger */}
-      <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
+      <section
+        data-living-section="about-story"
+        data-living-label-en="Story"
+        data-living-label-bn="আমাদের গল্প"
+        className="relative mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute top-0 right-5 left-5 h-[1.5px] bg-gradient-to-r from-[#C81E2B]/65 via-[#0F2442]/15 to-transparent md:right-10 md:left-10"
+        />
+        <div className="living-rise grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-5">
             <div className="mb-3 flex items-center gap-2.5">
               <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
@@ -180,8 +194,17 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
       </section>
 
       {/* 3. Message from the Managing Director (Editorial Spread) */}
-      <section className="border-y border-slate-200 bg-[#F8FAFC] py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-5 md:px-10">
+      <section
+        data-living-section="about-md"
+        data-living-label-en="Leadership"
+        data-living-label-bn="নেতৃত্ব"
+        className="relative overflow-hidden border-y border-slate-200 bg-[#F8FAFC] py-16 md:py-24"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C81E2B] via-[#0F2442]/20 to-transparent"
+        />
+        <div className="living-rise mx-auto max-w-7xl px-5 md:px-10">
           <Reveal>
             <div className="mb-12 max-w-2xl">
               <div className="mb-2.5 flex items-center gap-2.5">
@@ -293,8 +316,13 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
       </section>
 
       {/* 4. Mission & Vision (Borderless Hairline Split) */}
-      <section className="mx-auto max-w-7xl px-5 md:px-10">
-        <div className="my-16 grid grid-cols-1 border-y border-slate-200 md:my-24 md:grid-cols-2 md:divide-x md:divide-slate-200">
+      <section
+        data-living-section="about-mission"
+        data-living-label-en="Mission"
+        data-living-label-bn="লক্ষ্য"
+        className="relative mx-auto max-w-7xl px-5 md:px-10"
+      >
+        <div className="living-rise my-16 grid grid-cols-1 border-y border-slate-200 md:my-24 md:grid-cols-2 md:divide-x md:divide-slate-200">
           {/* Mission */}
           <Reveal>
             <div className="py-10 md:py-14 md:pr-12">
@@ -344,9 +372,14 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
       </section>
 
       {/* 5. Core Values ("The Principles That Guide Every Brick") */}
-      <section className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24">
+      <section
+        data-living-section="about-values"
+        data-living-label-en="Values"
+        data-living-label-bn="মূল্যবোধ"
+        className="relative mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24"
+      >
         <Reveal>
-          <div className="mb-12 max-w-2xl">
+          <div className="living-heading-reveal mb-12 max-w-2xl">
             <div className="mb-2.5 flex items-center gap-2.5">
               <span aria-hidden="true" className="h-[2px] w-7 bg-[#C81E2B]" />
               <span
@@ -409,8 +442,17 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
       </section>
 
       {/* 6. Uncompromising Construction Standards (Sticky Architectural Ledger) */}
-      <section className="mx-auto max-w-7xl px-5 md:px-10">
-        <div className="grid grid-cols-1 gap-10 border-t border-slate-200 py-16 md:py-24 lg:grid-cols-12 lg:gap-16">
+      <section
+        data-living-section="about-standards"
+        data-living-label-en="Standards"
+        data-living-label-bn="নির্মাণ মান"
+        className="relative mx-auto max-w-7xl px-5 md:px-10"
+      >
+        <div className="relative grid grid-cols-1 gap-10 border-t border-slate-200 py-16 md:py-24 lg:grid-cols-12 lg:gap-16">
+          <span
+            aria-hidden="true"
+            className="living-rule-x pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C81E2B] via-[#0F2442]/20 to-transparent"
+          />
           {/* Left: Sticky Intro */}
           <div className="self-start lg:sticky lg:top-28 lg:col-span-5">
             <div className="mb-2.5 flex items-center gap-2.5">
@@ -479,8 +521,17 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
 
       {/* Conditional Engineering Team Section (Preserved) */}
       {aboutData.engineers.length > 0 && (
-        <section className="border-t border-slate-200 bg-[#F8FAFC] py-16 md:py-24">
-          <div className="mx-auto max-w-7xl px-5 md:px-10">
+        <section
+          data-living-section="about-team"
+          data-living-label-en="Team"
+          data-living-label-bn="টিম"
+          className="relative overflow-hidden border-t border-slate-200 bg-[#F8FAFC] py-16 md:py-24"
+        >
+          <span
+            aria-hidden="true"
+            className="living-rule-x pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C81E2B]/70 via-[#0F2442]/15 to-transparent"
+          />
+          <div className="living-rise mx-auto max-w-7xl px-5 md:px-10">
             <Reveal>
               <div className="mb-12 max-w-2xl">
                 <div className="mb-2.5 flex items-center gap-2.5">
@@ -549,9 +600,15 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
       )}
 
       {/* 7. Bottom Partner CTA (Solid Flat Deep Navy — Zero Gradients) */}
-      <section className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24">
+      <section
+        data-living-section="about-cta"
+        data-living-label-en="Connect"
+        data-living-label-bn="যোগাযোগ"
+        data-living-dark="true"
+        className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24"
+      >
         <Reveal>
-          <div className="flex flex-col justify-between gap-8 rounded-xl bg-[#0F2442] px-8 py-12 text-white md:px-14 md:py-16 lg:flex-row lg:items-center">
+          <div className="living-aperture flex flex-col justify-between gap-8 rounded-xl bg-[#0F2442] px-8 py-12 text-white md:px-14 md:py-16 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <span
                 className={`inline-block text-xs font-bold uppercase text-[#C81E2B] ${

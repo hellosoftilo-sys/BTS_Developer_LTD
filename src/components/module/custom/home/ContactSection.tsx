@@ -15,6 +15,8 @@ export default function ContactSection() {
     <section
       id="contact"
       data-living-section="contact"
+      data-living-label-en="Contact"
+      data-living-label-bn="যোগাযোগ"
       className="relative z-25 w-full overflow-hidden border-t border-slate-200 bg-[#F8FAFC] px-5 py-20 sm:px-8 lg:px-12"
       style={isBn ? { letterSpacing: 0 } : undefined}
     >

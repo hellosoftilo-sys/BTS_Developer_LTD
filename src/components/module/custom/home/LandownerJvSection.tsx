@@ -52,6 +52,8 @@ export default function LandownerJvSection() {
     <section
       id="landowner-jv"
       data-living-section="landowner"
+      data-living-label-en="Landowner"
+      data-living-label-bn="যৌথ উন্নয়ন"
       className="relative z-25 w-full overflow-hidden border-y border-slate-200 bg-[#F8FAFC] py-16 text-[#0F2442] md:py-24"
       style={isBn ? { letterSpacing: 0 } : undefined}
     >

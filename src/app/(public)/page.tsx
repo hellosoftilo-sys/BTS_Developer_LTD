@@ -7,7 +7,6 @@ import GlobalInspirationSection from "@/src/components/module/custom/home/Global
 import LandownerJvSection from "@/src/components/module/custom/home/LandownerJvSection";
 import ClientClaritySection from "@/src/components/module/custom/home/ClientClaritySection";
 import ContactSection from "@/src/components/module/custom/home/ContactSection";
-import LivingScrollEngine from "@/src/components/module/custom/home/LivingScrollEngine";
 import { getPropertiesList } from "@/src/services/custom/property.service";
 
 async function PropertiesSectionLoader() {
@@ -41,7 +40,6 @@ function PropertiesSectionFallback() {
 export default function Home() {
   return (
     <div>
-      <LivingScrollEngine />
       <Hero />
       <LegacyCredentialsStrip />
       <Suspense fallback={<PropertiesSectionFallback />}>

@@ -142,7 +142,16 @@ export default function PropertiesPageView({
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F2442]">
       {/* 1. White-Mode Architectural Split-Editorial Header */}
-      <section className="border-b border-slate-200 bg-white">
+      <section
+        data-living-section="properties-hero"
+        data-living-label-en="Overview"
+        data-living-label-bn="পরিচিতি"
+        className="relative overflow-hidden border-b border-slate-200 bg-white"
+      >
+        <span
+          aria-hidden="true"
+          className="living-rule-x pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-full bg-gradient-to-r from-[#C81E2B]/70 via-[#0F2442]/15 to-transparent"
+        />
         <div className="mx-auto max-w-7xl px-5 pt-10 pb-12 md:px-10 md:pt-14 md:pb-16">
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left Column: Editorial Identity */}
@@ -250,7 +259,12 @@ export default function PropertiesPageView({
       </section>
 
       {/* 2. Interactive Filter & Search Bar + Grid */}
-      <section className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
+      <section
+        data-living-section="properties-catalog"
+        data-living-label-en="Listings"
+        data-living-label-bn="প্রকল্পসমূহ"
+        className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14"
+      >
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Status Tabs */}
@@ -830,9 +844,15 @@ export default function PropertiesPageView({
       </section>
 
       {/* 4. Bottom Consultation CTA */}
-      <section className="mx-auto max-w-7xl px-5 pb-14 md:px-12 md:pb-20">
+      <section
+        data-living-section="properties-cta"
+        data-living-label-en="Consult"
+        data-living-label-bn="পরামর্শ"
+        data-living-dark="true"
+        className="mx-auto max-w-7xl px-5 pb-14 md:px-12 md:pb-20"
+      >
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl bg-[#0F2442] px-6 py-10 text-white shadow-xl sm:px-10 md:px-14 md:py-12">
+          <div className="living-aperture relative overflow-hidden rounded-3xl bg-[#0F2442] px-6 py-10 text-white shadow-xl sm:px-10 md:px-14 md:py-12">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_right,rgba(200,30,43,0.2),transparent_55%)]"

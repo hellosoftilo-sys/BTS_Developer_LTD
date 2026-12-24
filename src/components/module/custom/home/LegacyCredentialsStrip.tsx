@@ -165,6 +165,8 @@ export default function LegacyCredentialsStrip() {
     <section
       ref={stripRef}
       data-living-section="legacy"
+      data-living-label-en="Legacy"
+      data-living-label-bn="ঐতিহ্য"
       aria-label={isBn ? "কোম্পানির ঐতিহ্য ও অর্জন" : "Company Legacy and Credentials"}
       className="relative z-25 w-full overflow-hidden border-y border-slate-200/80 bg-white"
     >

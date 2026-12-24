@@ -1,6 +1,7 @@
 import Footer from "@/src/components/module/custom/common/Footer";
 import Navbar from "@/src/components/module/custom/common/Navbar";
 import ScrollProgressBar from "@/src/components/module/custom/common/ScrollProgressBar";
+import LivingScrollEngine from "@/src/components/module/custom/common/LivingScrollEngine";
 import React, { Suspense } from "react";
 
 export default function PublicLayout({
@@ -11,6 +12,7 @@ export default function PublicLayout({
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <ScrollProgressBar />
+      <LivingScrollEngine />
       <Suspense
         fallback={
           <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-200/80 bg-white/95" />

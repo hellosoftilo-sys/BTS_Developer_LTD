@@ -1,67 +1,16 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useLanguage } from "@/src/context/LanguageContext";
 
-interface RailItem {
-  id: string;
-  selector: string;
+interface DynamicRailItem {
+  key: string;
   num: string;
   labelEn: string;
   labelBn: string;
+  isDark: boolean;
 }
-
-const RAIL_ITEMS: RailItem[] = [
-  {
-    id: "legacy",
-    selector: '[data-living-section="legacy"]',
-    num: "01",
-    labelEn: "Legacy",
-    labelBn: "ঐতিহ্য",
-  },
-  {
-    id: "residences",
-    selector: "#residences",
-    num: "02",
-    labelEn: "Residences",
-    labelBn: "প্রপার্টি",
-  },
-  {
-    id: "statement",
-    selector: '[data-living-section="statement"]',
-    num: "03",
-    labelEn: "Philosophy",
-    labelBn: "দর্শন",
-  },
-  {
-    id: "inspirations",
-    selector: "#inspirations",
-    num: "04",
-    labelEn: "Global",
-    labelBn: "অনুপ্রেরণা",
-  },
-  {
-    id: "landowner",
-    selector: "#landowner-jv",
-    num: "05",
-    labelEn: "Landowner",
-    labelBn: "যৌথ উন্নয়ন",
-  },
-  {
-    id: "clarity",
-    selector: "#clarity-guide",
-    num: "06",
-    labelEn: "Process",
-    labelBn: "প্রক্রিয়া",
-  },
-  {
-    id: "contact",
-    selector: "#contact",
-    num: "07",
-    labelEn: "Contact",
-    labelBn: "যোগাযোগ",
-  },
-];
 
 interface SectionTrackState {
   el: HTMLElement;
@@ -77,18 +26,35 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const clamp11 = (v: number) => Math.max(-1, Math.min(1, v));
 
 /**
- * Lightweight 60fps scroll-scrubbed living motion controller.
- * Drives damped CSS custom properties (--lp, --le, --ls) on every
- * [data-living-section] element and a continuous pixel-smooth progress rail
- * with zero React re-renders during scroll.
+ * Returns true only for elements that are actually rendered and visible in the
+ * active route (filters out Next.js hidden cached/Activity route trees).
+ */
+function isElementVisibleInLayout(el: HTMLElement): boolean {
+  if (!el.isConnected) return false;
+  if (el.offsetParent === null) return false;
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height >= 16;
+}
+
+/**
+ * Route-aware 60fps scroll-scrubbed living motion controller for all public pages.
+ * Automatically discovers visible [data-living-section] elements inside <main>
+ * on the active route, drives damped CSS custom properties (--lp, --le, --ls)
+ * with zero React re-renders during scroll, and renders a continuous
+ * pixel-smooth section connector rail.
  */
 export default function LivingScrollEngine() {
+  const pathname = usePathname();
   const { lang } = useLanguage();
   const isBn = lang === "bn";
+
+  const [railItems, setRailItems] = useState<DynamicRailItem[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [railVisible, setRailVisible] = useState(false);
   const [isOverDark, setIsOverDark] = useState(false);
+
   const railFillRef = useRef<HTMLSpanElement | null>(null);
+  const sectionElementsRef = useRef<HTMLElement[]>([]);
 
   useEffect(() => {
     const prefersReduced =
@@ -97,18 +63,40 @@ export default function LivingScrollEngine() {
 
     const states = new Map<HTMLElement, SectionTrackState>();
     let rafId = 0;
+    let settleTimer = 0;
     let isRunning = false;
     let lastActiveIdx = -1;
     let lastRailVisible = false;
     let lastOverDark = false;
+    let lastRailSignature = "";
     let currentRailProgress = 0;
     let targetRailProgress = 0;
 
     const collectSections = () => {
-      const nodes = document.querySelectorAll<HTMLElement>("[data-living-section]");
-      nodes.forEach((el) => {
+      const mainEl = document.querySelector("main") ?? document.body;
+      const allNodes = Array.from(
+        mainEl.querySelectorAll<HTMLElement>("[data-living-section]")
+      );
+      const visibleNodes = allNodes.filter(isElementVisibleInLayout);
+      const visibleSet = new Set(visibleNodes);
+
+      // Remove detached or hidden elements from state map
+      states.forEach((_, el) => {
+        if (!visibleSet.has(el)) {
+          states.delete(el);
+        }
+      });
+
+      const labeledElements: HTMLElement[] = [];
+      const nextRail: DynamicRailItem[] = [];
+      const seenKeys = new Set<string>();
+
+      visibleNodes.forEach((el) => {
         if (!states.has(el)) {
-          const initVal = prefersReduced ? 1 : 0;
+          const rect = el.getBoundingClientRect();
+          const vh = window.innerHeight || 1;
+          const alreadyVisible = prefersReduced || rect.top < vh * 0.85;
+          const initVal = alreadyVisible ? 1 : 0;
           el.style.setProperty("--lp", String(initVal));
           el.style.setProperty("--le", String(initVal));
           el.style.setProperty("--ls", "0");
@@ -122,7 +110,30 @@ export default function LivingScrollEngine() {
             ts: 0,
           });
         }
+
+        const key = el.dataset.livingSection || "";
+        const labelEn = el.dataset.livingLabelEn;
+        if (labelEn && !seenKeys.has(key)) {
+          seenKeys.add(key);
+          const idx = nextRail.length;
+          labeledElements.push(el);
+          nextRail.push({
+            key: key || `section-${idx}`,
+            num: String(idx + 1).padStart(2, "0"),
+            labelEn,
+            labelBn: el.dataset.livingLabelBn || labelEn,
+            isDark: el.dataset.livingDark === "true",
+          });
+        }
       });
+
+      sectionElementsRef.current = labeledElements;
+
+      const sig = `${pathname}|${nextRail.map((r) => `${r.key}:${r.labelEn}`).join("|")}`;
+      if (sig !== lastRailSignature) {
+        lastRailSignature = sig;
+        setRailItems(nextRail);
+      }
     };
 
     const computeTargets = () => {
@@ -132,7 +143,7 @@ export default function LivingScrollEngine() {
       const midY = vh * 0.5;
 
       states.forEach((st) => {
-        if (!document.body.contains(st.el)) {
+        if (!isElementVisibleInLayout(st.el)) {
           states.delete(st.el);
           return;
         }
@@ -153,34 +164,41 @@ export default function LivingScrollEngine() {
         st.ts = clamp11((midY - centerY) / (vh * 0.85));
       });
 
-      const showcaseEl = document.getElementById("showcase");
+      const labeledEls = sectionElementsRef.current;
+      const showcaseCandidate = document.getElementById("showcase");
+      const showcaseEl =
+        showcaseCandidate && isElementVisibleInLayout(showcaseCandidate)
+          ? showcaseCandidate
+          : null;
       const footerEl = document.querySelector("footer");
-      let showRail = true;
+
+      let showRail = labeledEls.length >= 2;
       if (showcaseEl) {
         const sRect = showcaseEl.getBoundingClientRect();
         if (sRect.bottom > vh * 0.65) showRail = false;
+      } else if (scrollY < 48) {
+        showRail = false;
       }
-      if (footerEl) {
+
+      if (footerEl && isElementVisibleInLayout(footerEl)) {
         const fRect = footerEl.getBoundingClientRect();
         if (fRect.top < vh * 0.45) showRail = false;
       }
+
       if (showRail !== lastRailVisible) {
         lastRailVisible = showRail;
         setRailVisible(showRail);
       }
 
-      // Active rail section + continuous rail fill calculation
+      if (labeledEls.length === 0) return;
+
       let closestIdx = 0;
       let closestDist = Infinity;
       let darkHit = false;
       const centers: number[] = [];
 
-      for (let i = 0; i < RAIL_ITEMS.length; i++) {
-        const el = document.querySelector<HTMLElement>(RAIL_ITEMS[i].selector);
-        if (!el) {
-          centers.push(centers.length > 0 ? centers[centers.length - 1] + vh : vh);
-          continue;
-        }
+      for (let i = 0; i < labeledEls.length; i++) {
+        const el = labeledEls[i];
         const r = el.getBoundingClientRect();
         const c = r.top + r.height * 0.5;
         centers.push(scrollY + c);
@@ -189,13 +207,13 @@ export default function LivingScrollEngine() {
           closestDist = dist;
           closestIdx = i;
         }
-        if (RAIL_ITEMS[i].id === "statement" && r.top <= midY && r.bottom >= midY) {
+        if (el.dataset.livingDark === "true" && r.top <= midY && r.bottom >= midY) {
           darkHit = true;
         }
       }
 
       const focusY = scrollY + midY;
-      const maxSteps = Math.max(1, RAIL_ITEMS.length - 1);
+      const maxSteps = Math.max(1, labeledEls.length - 1);
       if (focusY <= centers[0]) {
         targetRailProgress = 0;
       } else if (focusY >= centers[centers.length - 1]) {
@@ -277,29 +295,43 @@ export default function LivingScrollEngine() {
       }
     };
 
+    // Sync immediately and once more after route transition paints
     kick();
+    settleTimer = window.setTimeout(kick, 120);
+
+    const mainEl = document.querySelector("main") ?? document.body;
     const mutationObserver = new MutationObserver(() => {
       kick();
     });
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    mutationObserver.observe(mainEl, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "hidden", "class"],
+    });
 
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", kick, { passive: true });
 
     return () => {
+      window.clearTimeout(settleTimer);
       window.cancelAnimationFrame(rafId);
       mutationObserver.disconnect();
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", kick);
     };
-  }, []);
+  }, [pathname]);
 
-  const handleJump = (selector: string) => {
-    const el = document.querySelector(selector);
+  const handleJump = (index: number) => {
+    const el = sectionElementsRef.current[index];
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  if (railItems.length < 2) {
+    return null;
+  }
 
   return (
     <aside
@@ -310,8 +342,8 @@ export default function LivingScrollEngine() {
           : "pointer-events-none translate-x-4 opacity-0"
       }`}
     >
-      <div className="relative flex flex-col items-end gap-3.5 py-2">
-        {/* Continuous vertical connector track */}
+      <div className="relative flex flex-col items-end gap-2.5">
+        {/* Continuous vertical connector track — starts at center of first dot, ends at center of last dot */}
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute right-[5px] top-3 bottom-3 w-[1px] transition-colors duration-300 ${
@@ -326,15 +358,15 @@ export default function LivingScrollEngine() {
           style={{ transform: "scaleY(0)" }}
         />
 
-        {RAIL_ITEMS.map((item, idx) => {
+        {railItems.map((item, idx) => {
           const isActive = idx === activeIndex;
           const isPassed = idx < activeIndex;
           return (
             <button
-              key={item.id}
+              key={item.key}
               type="button"
-              onClick={() => handleJump(item.selector)}
-              className="group relative flex items-center gap-2.5 text-right focus:outline-none"
+              onClick={() => handleJump(idx)}
+              className="group relative flex h-6 items-center gap-2.5 text-right focus:outline-none"
               aria-current={isActive ? "step" : undefined}
             >
               <span
@@ -355,7 +387,7 @@ export default function LivingScrollEngine() {
               </span>
 
               <span
-                className={`relative z-10 flex h-[11px] w-[11px] items-center justify-center rounded-full border transition-all duration-300 ${
+                className={`relative z-10 flex h-[11px] w-[11px] shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
                   isActive
                     ? "scale-110 border-[#C81E2B] bg-[#C81E2B] shadow-[0_0_0_4px_rgba(200,30,43,0.16)]"
                     : isPassed

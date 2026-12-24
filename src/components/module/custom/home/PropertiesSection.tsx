@@ -50,6 +50,8 @@ export default function PropertiesSection({
     <section
       id="residences"
       data-living-section="residences"
+      data-living-label-en="Residences"
+      data-living-label-bn="প্রপার্টি"
       className={`relative z-25 w-full scroll-mt-[64px] overflow-hidden bg-white py-16 text-[#0F2442] md:py-24 ${
         isBn ? "font-[var(--font-bn)] tracking-normal" : ""
       }`}

@@ -54,6 +54,8 @@ export default function GlobalInspirationSection() {
     <section
       id="inspirations"
       data-living-section="inspirations"
+      data-living-label-en="Global"
+      data-living-label-bn="অনুপ্রেরণা"
       className="relative z-25 w-full scroll-mt-16 overflow-hidden bg-white px-5 py-16 text-[#0F2442] sm:px-8 md:py-24 lg:px-12"
     >
       {/* Living top architectural connector hairline */}
