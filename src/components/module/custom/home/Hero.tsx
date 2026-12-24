@@ -686,10 +686,10 @@ export default function Hero() {
           </p>
 
           {/* 2 Solid CTAs */}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <Link
               href="/properties"
-              className="inline-flex items-center gap-2.5 rounded-lg bg-[#C81E2B] px-7 py-3.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#A61722]"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#C81E2B] px-7 py-3.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#A61722] sm:w-auto"
             >
               <span>{isBn ? 'প্রজেক্ট দেখুন' : 'Explore Properties'}</span>
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -697,7 +697,7 @@ export default function Hero() {
 
             <Link
               href="/about"
-              className="inline-flex items-center rounded-lg border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/20"
+              className="inline-flex w-full items-center justify-center rounded-lg border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/20 sm:w-auto"
             >
               {isBn ? 'আমাদের সম্পর্কে' : 'About Us'}
             </Link>

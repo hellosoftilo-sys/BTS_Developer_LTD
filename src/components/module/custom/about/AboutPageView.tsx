@@ -572,10 +572,10 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <Link
                 href="/properties"
-                className="inline-flex items-center gap-2 rounded-full bg-[#C81E2B] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C81E2B] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:w-auto"
               >
                 <span>
                   {pick(aboutData.cta.primaryBtnEn, aboutData.cta.primaryBtnBn)}
@@ -584,7 +584,7 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
               </Link>
               <Link
                 href="/#contact"
-                className="inline-flex items-center justify-center rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className="inline-flex w-full items-center justify-center rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:w-auto"
               >
                 {pick(
                   aboutData.cta.secondaryBtnEn,

@@ -50,7 +50,7 @@ export default function ContactSection() {
           <div className="mt-8 flex justify-center">
             <Link
               href="/contact"
-              className="group inline-flex items-center gap-3 rounded-full bg-[#C81E2B] px-8 py-4 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#A61722] sm:text-base"
+              className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#C81E2B] px-8 py-4 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#A61722] sm:w-auto sm:text-base"
             >
               <span>{isBn ? "যোগাযোগ করতে প্রস্তুত" : "Ready to Contact"}</span>
               <ArrowRight

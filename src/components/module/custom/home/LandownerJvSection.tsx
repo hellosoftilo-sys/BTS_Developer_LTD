@@ -97,7 +97,7 @@ export default function LandownerJvSection() {
               <div className="mt-8">
                 <Link
                   href="/contact?type=jv"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#C81E2B] px-7 py-3.5 font-medium text-white transition-colors hover:bg-[#A61722]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E2B] px-7 py-3.5 font-medium text-white transition-colors hover:bg-[#A61722] sm:w-auto"
                 >
                   <span>
                     {pick("Submit Land Details →", "জমির তথ্য জমা দিন →")}

@@ -208,7 +208,7 @@ export default function PropertiesSection({
         <div className="mt-14 flex justify-center md:mt-16">
           <Link
             href="/properties"
-            className="group inline-flex items-center gap-3 rounded-full bg-[#0F2442] px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#C81E2B]"
+            className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#0F2442] px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#C81E2B] sm:w-auto"
           >
             <span>
               {isBn ? "সকল প্রপার্টি দেখুন" : "View All Properties"}

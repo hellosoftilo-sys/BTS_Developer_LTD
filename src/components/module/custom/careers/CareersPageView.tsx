@@ -404,11 +404,11 @@ export default function CareersPageView({
                 )}
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <button
                   type="button"
                   onClick={scrollToPositions}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#C81E2B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]/40"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E2B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]/40 sm:w-auto"
                 >
                   <span>
                     {pick("View Open Positions", "খোলা পদসমূহ দেখুন")}
@@ -419,7 +419,7 @@ export default function CareersPageView({
                 <button
                   type="button"
                   onClick={() => openApplicationModal(GENERAL_APPLICATION_VALUE)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#0F2442] bg-white px-5 py-3 text-sm font-semibold text-[#0F2442] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/30"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#0F2442] bg-white px-5 py-3 text-sm font-semibold text-[#0F2442] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/30 sm:w-auto"
                 >
                   <span>{pick("Send General CV", "সাধারণ সিভি পাঠান")}</span>
                 </button>
@@ -632,12 +632,12 @@ export default function CareersPageView({
                         </p>
                       </div>
 
-                      <div className="flex shrink-0 flex-wrap items-center gap-3 lg:pt-1">
+                      <div className="flex w-full shrink-0 flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 lg:pt-1">
                         <button
                           type="button"
                           onClick={() => toggleJobDetails(job.id)}
                           aria-expanded={isExpanded}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-[#0F2442] transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/30 sm:text-sm"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-[#0F2442] transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/30 sm:w-auto sm:text-sm"
                         >
                           <span>
                             {isExpanded
@@ -657,7 +657,7 @@ export default function CareersPageView({
                         <button
                           type="button"
                           onClick={() => openApplicationModal(job.titleEn, job.id)}
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#C81E2B] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]/40 sm:text-sm"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E2B] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]/40 sm:w-auto sm:text-sm"
                         >
                           <span>{pick("Apply Now", "আবেদন করুন")}</span>
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -794,7 +794,7 @@ export default function CareersPageView({
             <button
               type="button"
               onClick={() => openApplicationModal(GENERAL_APPLICATION_VALUE)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0F2442] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1648]/40"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0B1648] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0F2442] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1648]/40 sm:w-auto"
             >
               <span>{pick("Send General CV", "সাধারণ সিভি পাঠান")}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1154,18 +1154,18 @@ export default function CareersPageView({
                     />
                   </div>
 
-                  <div className="flex items-center justify-end gap-3 pt-2">
+                  <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
                     <button
                       type="button"
                       onClick={closeModal}
-                      className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50"
+                      className="inline-flex w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 sm:w-auto"
                     >
                       {pick("Cancel", "বাতিল")}
                     </button>
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#C81E2B] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#A61722] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E2B] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#A61722] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                     >
                       <span>
                         {isSubmitting
