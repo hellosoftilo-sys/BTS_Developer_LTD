@@ -548,4 +548,65 @@ html {
     transition: none !important;
     transform: none !important;
   }
+  .whatsapp-attention,
+  .whatsapp-ring {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   Floating WhatsApp Button — 4-Second Periodic Focus Attention Nudge
+   ============================================================================ */
+@keyframes whatsappNudge {
+  0%,
+  72%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  77% {
+    transform: translate3d(0, -6px, 0) rotate(-9deg) scale(1.06);
+  }
+  82% {
+    transform: translate3d(0, -5px, 0) rotate(8deg) scale(1.06);
+  }
+  87% {
+    transform: translate3d(0, -3px, 0) rotate(-5deg) scale(1.03);
+  }
+  92% {
+    transform: translate3d(0, -1px, 0) rotate(3deg) scale(1.01);
+  }
+}
+
+@keyframes whatsappRing {
+  0%,
+  72% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  77% {
+    transform: scale(1.05);
+    opacity: 0.65;
+  }
+  96%,
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.whatsapp-attention {
+  animation: whatsappNudge 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.whatsapp-attention:hover {
+  animation-play-state: paused;
+}
+
+.whatsapp-ring {
+  animation: whatsappRing 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.whatsapp-attention:hover .whatsapp-ring {
+  animation: none;
+  opacity: 0;
 }

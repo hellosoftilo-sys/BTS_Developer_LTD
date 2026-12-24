@@ -2,6 +2,7 @@ import Footer from "@/src/components/module/custom/common/Footer";
 import Navbar from "@/src/components/module/custom/common/Navbar";
 import ScrollProgressBar from "@/src/components/module/custom/common/ScrollProgressBar";
 import LivingScrollEngine from "@/src/components/module/custom/common/LivingScrollEngine";
+import FloatingWhatsAppButton from "@/src/components/module/custom/common/FloatingWhatsAppButton";
 import React, { Suspense } from "react";
 
 export default function PublicLayout({
@@ -24,6 +25,7 @@ export default function PublicLayout({
       </Suspense>
       <main className="flex-1">{children}</main>
       <Footer />
+      <FloatingWhatsAppButton />
     </div>
   );
 }
