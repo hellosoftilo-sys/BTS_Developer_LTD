@@ -118,6 +118,7 @@ export function PropertiesManager({
       category?: PropertyCategory | "";
       status?: PropertyStatus | "";
       featured?: "" | "true" | "false";
+      silent?: boolean;
     }) => {
       const nextPage = overrides?.page ?? page;
       const nextSearch = overrides?.searchTerm ?? searchTerm;
@@ -125,8 +126,9 @@ export function PropertiesManager({
       const nextCategory = overrides?.category ?? categoryFilter;
       const nextStatus = overrides?.status ?? statusFilter;
       const nextFeatured = overrides?.featured ?? featuredFilter;
+      const silent = Boolean(overrides?.silent);
 
-      setIsLoading(true);
+      if (!silent) setIsLoading(true);
       try {
         const res = await getAdminPropertiesList({
           page: nextPage,
@@ -142,19 +144,21 @@ export function PropertiesManager({
         if (res.success && Array.isArray(res.data)) {
           setProperties(res.data);
           setTotal(res.meta?.total ?? res.data.length);
-        } else {
+        } else if (!silent) {
           setFeedback({
             type: "error",
             text: res.message || "Failed to load properties.",
           });
         }
       } catch {
-        setFeedback({
-          type: "error",
-          text: "Failed to load properties from server.",
-        });
+        if (!silent) {
+          setFeedback({
+            type: "error",
+            text: "Failed to load properties from server.",
+          });
+        }
       } finally {
-        setIsLoading(false);
+        if (!silent) setIsLoading(false);
       }
     },
     [
@@ -213,24 +217,36 @@ export function PropertiesManager({
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    const target = deleteTarget;
+    const prevProperties = properties;
+    const prevTotal = total;
+
+    // Optimistic instant removal & modal close
+    setDeleteTarget(null);
     setIsDeleting(true);
+    setProperties((prev) => prev.filter((p) => p.id !== target.id));
+    setTotal((prev) => Math.max(0, prev - 1));
+
     try {
-      const res = await deletePropertyAction(deleteTarget.id);
+      const res = await deletePropertyAction(target.id);
       if (res.success) {
         setFeedback({
           type: "success",
-          text: `Property "${deleteTarget.titleEn || "Untitled Draft"}" deleted successfully.`,
+          text: `Property "${target.titleEn || "Untitled Draft"}" deleted successfully.`,
         });
-        setDeleteTarget(null);
-        await fetchProperties({ page: 1 });
-        setPage(1);
+        void fetchProperties({ silent: true });
+        router.refresh();
       } else {
+        setProperties(prevProperties);
+        setTotal(prevTotal);
         setFeedback({
           type: "error",
           text: res.message || "Failed to delete property.",
         });
       }
     } catch {
+      setProperties(prevProperties);
+      setTotal(prevTotal);
       setFeedback({
         type: "error",
         text: "Unexpected error while deleting property.",

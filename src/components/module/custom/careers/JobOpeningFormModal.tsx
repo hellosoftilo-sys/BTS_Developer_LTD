@@ -101,7 +101,7 @@ const buildInitialState = (job?: IJobOpening | null): JobFormState => ({
 export interface JobOpeningFormModalProps {
   job: IJobOpening | null;
   onClose: () => void;
-  onSaved: (message: string) => void;
+  onSaved: (message: string, savedJob?: IJobOpening) => void;
 }
 
 export function JobOpeningFormModal({
@@ -216,7 +216,8 @@ export function JobOpeningFormModal({
       onSaved(
         isEdit
           ? `Job opening "${payload.titleEn}" updated.`
-          : `Job opening "${payload.titleEn}" created.`
+          : `Job opening "${payload.titleEn}" created.`,
+        res.data
       );
       onClose();
     } catch {

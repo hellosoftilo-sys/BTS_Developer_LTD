@@ -273,54 +273,106 @@ export const buildInitialPropertyFormState = (
 
 const serializeNestedItems = (form: PropertyFormState) => ({
   gallery: {
-    exterior: form.exteriorGallery.map((g, idx) => ({
-      url: g.url.trim(),
-      captionEn: g.captionEn.trim(),
-      captionBn: g.captionBn.trim(),
-      sortOrder: idx,
-    })),
-    interior: form.interiorGallery.map((g, idx) => ({
-      url: g.url.trim(),
-      captionEn: g.captionEn.trim(),
-      captionBn: g.captionBn.trim(),
-      sortOrder: idx,
-    })),
+    exterior: form.exteriorGallery
+      .filter((g) => g.url.trim())
+      .map((g, idx) => {
+        const capEn = g.captionEn.trim() || g.captionBn.trim() || "Exterior view";
+        const capBn = g.captionBn.trim() || capEn;
+        return {
+          url: g.url.trim(),
+          captionEn: capEn,
+          captionBn: capBn,
+          sortOrder: idx,
+        };
+      }),
+    interior: form.interiorGallery
+      .filter((g) => g.url.trim())
+      .map((g, idx) => {
+        const capEn = g.captionEn.trim() || g.captionBn.trim() || "Interior view";
+        const capBn = g.captionBn.trim() || capEn;
+        return {
+          url: g.url.trim(),
+          captionEn: capEn,
+          captionBn: capBn,
+          sortOrder: idx,
+        };
+      }),
   },
-  floorPlans: form.floorPlans.map((fp, idx) => ({
-    labelEn: fp.labelEn.trim(),
-    labelBn: fp.labelBn.trim(),
-    sizeSqFt: fp.sizeSqFt.trim(),
-    sizeSqFtBn: fp.sizeSqFtBn.trim(),
-    bedrooms: fp.bedrooms.trim(),
-    bedroomsBn: fp.bedroomsBn.trim(),
-    bathrooms: fp.bathrooms.trim(),
-    bathroomsBn: fp.bathroomsBn.trim(),
-    balconies: fp.balconies.trim(),
-    balconiesBn: fp.balconiesBn.trim(),
-    image: fp.image.trim(),
-    highlightsEn: fp.highlightsEn.filter(Boolean),
-    highlightsBn: fp.highlightsBn.filter(Boolean),
-    sortOrder: idx,
-  })),
-  specifications: form.specifications.map((s, idx) => ({
-    categoryKey: s.categoryKey,
-    categoryTitleEn:
-      s.categoryTitleEn || SPEC_CATEGORY_META[s.categoryKey].titleEn,
-    categoryTitleBn:
-      s.categoryTitleBn || SPEC_CATEGORY_META[s.categoryKey].titleBn,
-    labelEn: s.labelEn.trim(),
-    labelBn: s.labelBn.trim(),
-    detailEn: s.detailEn.trim(),
-    detailBn: s.detailBn.trim(),
-    sortOrder: idx,
-  })),
-  nearbyLandmarks: form.nearbyLandmarks.map((l, idx) => ({
-    nameEn: l.nameEn.trim(),
-    nameBn: l.nameBn.trim(),
-    distanceEn: l.distanceEn.trim(),
-    distanceBn: l.distanceBn.trim(),
-    sortOrder: idx,
-  })),
+  floorPlans: form.floorPlans
+    .filter((fp) => fp.image.trim() && (fp.labelEn.trim() || fp.labelBn.trim()))
+    .map((fp, idx) => {
+      const labelEn = fp.labelEn.trim() || fp.labelBn.trim();
+      const labelBn = fp.labelBn.trim() || labelEn;
+      const sizeSqFt = fp.sizeSqFt.trim() || fp.sizeSqFtBn.trim() || "-";
+      const sizeSqFtBn = fp.sizeSqFtBn.trim() || sizeSqFt;
+      const bedrooms = fp.bedrooms.trim() || fp.bedroomsBn.trim() || "-";
+      const bedroomsBn = fp.bedroomsBn.trim() || bedrooms;
+      const bathrooms = fp.bathrooms.trim() || fp.bathroomsBn.trim() || "-";
+      const bathroomsBn = fp.bathroomsBn.trim() || bathrooms;
+      const balconies = fp.balconies.trim() || fp.balconiesBn.trim() || "-";
+      const balconiesBn = fp.balconiesBn.trim() || balconies;
+      const highlightsEn = fp.highlightsEn.filter(Boolean);
+      const highlightsBn = fp.highlightsBn.filter(Boolean);
+      const safeEn =
+        highlightsEn.length > 0
+          ? highlightsEn
+          : highlightsBn.length > 0
+            ? highlightsBn
+            : [labelEn];
+      const safeBn = highlightsBn.length > 0 ? highlightsBn : safeEn;
+
+      return {
+        labelEn,
+        labelBn,
+        sizeSqFt,
+        sizeSqFtBn,
+        bedrooms,
+        bedroomsBn,
+        bathrooms,
+        bathroomsBn,
+        balconies,
+        balconiesBn,
+        image: fp.image.trim(),
+        highlightsEn: safeEn,
+        highlightsBn: safeBn,
+        sortOrder: idx,
+      };
+    }),
+  specifications: form.specifications
+    .filter((s) => (s.labelEn.trim() || s.labelBn.trim()) && (s.detailEn.trim() || s.detailBn.trim()))
+    .map((s, idx) => {
+      const labelEn = s.labelEn.trim() || s.labelBn.trim();
+      const labelBn = s.labelBn.trim() || labelEn;
+      const detailEn = s.detailEn.trim() || s.detailBn.trim();
+      const detailBn = s.detailBn.trim() || detailEn;
+      return {
+        categoryKey: s.categoryKey,
+        categoryTitleEn:
+          s.categoryTitleEn || SPEC_CATEGORY_META[s.categoryKey].titleEn,
+        categoryTitleBn:
+          s.categoryTitleBn || SPEC_CATEGORY_META[s.categoryKey].titleBn,
+        labelEn,
+        labelBn,
+        detailEn,
+        detailBn,
+        sortOrder: idx,
+      };
+    }),
+  nearbyLandmarks: form.nearbyLandmarks
+    .filter((l) => (l.nameEn.trim() || l.nameBn.trim()) && (l.distanceEn.trim() || l.distanceBn.trim()))
+    .map((l, idx) => {
+      const nameEn = l.nameEn.trim() || l.nameBn.trim();
+      const nameBn = l.nameBn.trim() || nameEn;
+      const distanceEn = l.distanceEn.trim() || l.distanceBn.trim();
+      const distanceBn = l.distanceBn.trim() || distanceEn;
+      return {
+        nameEn,
+        nameBn,
+        distanceEn,
+        distanceBn,
+        sortOrder: idx,
+      };
+    }),
 });
 
 export const buildDraftPatchPayload = (
@@ -385,85 +437,54 @@ export const validateAndBuildPublishPayload = (
 ):
   | { payload: IUpsertPropertyPayload; error?: never }
   | { error: string; sectionId: SectionId; payload?: never } => {
-  const requiredText: Array<[string, string, SectionId]> = [
-    [form.titleEn, "Title (EN)", "basic-info"],
-    [form.titleBn, "Title (BN)", "basic-info"],
-    [form.slug, "Slug", "basic-info"],
-    [form.locationEn, "Location (EN)", "basic-info"],
-    [form.locationBn, "Location (BN)", "basic-info"],
-    [form.addressEn, "Full Address (EN)", "basic-info"],
-    [form.addressBn, "Full Address (BN)", "basic-info"],
-    [form.handoverDateEn, "Handover Date (EN)", "basic-info"],
-    [form.handoverDateBn, "Handover Date (BN)", "basic-info"],
-    [form.storiesEn, "Stories (EN)", "pricing-specs"],
-    [form.storiesBn, "Stories (BN)", "pricing-specs"],
-    [form.unitSizeEn, "Unit Size (EN)", "pricing-specs"],
-    [form.unitSizeBn, "Unit Size (BN)", "pricing-specs"],
-    [form.landAreaEn, "Land Area (EN)", "pricing-specs"],
-    [form.landAreaBn, "Land Area (BN)", "pricing-specs"],
-    [form.buildingHeightEn, "Building Height (EN)", "pricing-specs"],
-    [form.buildingHeightBn, "Building Height (BN)", "pricing-specs"],
-    [form.totalUnitsEn, "Total Units (EN)", "pricing-specs"],
-    [form.totalUnitsBn, "Total Units (BN)", "pricing-specs"],
-    [form.apartmentSizeEn, "Apartment Size (EN)", "pricing-specs"],
-    [form.apartmentSizeBn, "Apartment Size (BN)", "pricing-specs"],
-    [form.facingEn, "Facing (EN)", "pricing-specs"],
-    [form.facingBn, "Facing (BN)", "pricing-specs"],
-    [form.seismicStandardEn, "Seismic Standard (EN)", "pricing-specs"],
-    [form.seismicStandardBn, "Seismic Standard (BN)", "pricing-specs"],
-    [form.summaryEn, "Summary (EN)", "description-amenities"],
-    [form.summaryBn, "Summary (BN)", "description-amenities"],
-    [form.descriptionEn, "Description (EN)", "description-amenities"],
-    [form.descriptionBn, "Description (BN)", "description-amenities"],
-    [form.image, "Cover Image URL", "media-floor-plans"],
-  ];
-
-  for (const [val, label, sectionId] of requiredText) {
-    if (!val.trim()) {
-      return { error: `${label} is required before publishing.`, sectionId };
-    }
-  }
-
-  if (!/^[a-z0-9-]+$/.test(form.slug.trim())) {
+  const titleEn = form.titleEn.trim();
+  if (!titleEn || titleEn.toLowerCase() === "untitled property") {
     return {
-      error: "Slug must be lowercase kebab-case (a-z, 0-9, hyphens).",
+      error: "Project Title is required before publishing.",
       sectionId: "basic-info",
     };
   }
 
-  const lat = Number(form.lat);
-  const lng = Number(form.lng);
-  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+  const slug = (form.slug.trim() || slugify(titleEn)).trim();
+  if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
+    return {
+      error: "URL Slug must contain only lowercase letters, numbers, and hyphens.",
+      sectionId: "basic-info",
+    };
+  }
+
+  if (!form.image.trim()) {
+    return {
+      error: "Cover Photo is required before publishing.",
+      sectionId: "basic-info",
+    };
+  }
+
+  if (!form.locationEn.trim()) {
+    return {
+      error: "Location is required before publishing.",
+      sectionId: "basic-info",
+    };
+  }
+
+  const latParsed = form.lat.trim() ? Number(form.lat) : 23.0159;
+  const lngParsed = form.lng.trim() ? Number(form.lng) : 91.3976;
+  if (!Number.isFinite(latParsed) || latParsed < -90 || latParsed > 90) {
     return {
       error: "Latitude must be a number between -90 and 90.",
       sectionId: "basic-info",
     };
   }
-  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+  if (!Number.isFinite(lngParsed) || lngParsed < -180 || lngParsed > 180) {
     return {
       error: "Longitude must be a number between -180 and 180.",
       sectionId: "basic-info",
     };
   }
 
-  if (
-    form.specsEn.length === 0 ||
-    form.specsBn.length === 0 ||
-    form.floorHighlightsEn.length === 0 ||
-    form.floorHighlightsBn.length === 0 ||
-    form.amenitiesEn.length === 0 ||
-    form.amenitiesBn.length === 0
-  ) {
-    return {
-      error:
-        "Key Specs, Floor Highlights, and Amenities (both EN and BN) each require at least 1 tag.",
-      sectionId: "description-amenities",
-    };
-  }
-
   return {
     payload: {
-      slug: form.slug.trim(),
+      slug,
       category: form.category,
       status: form.status,
       publishStatus: "PUBLISHED",
@@ -472,7 +493,7 @@ export const validateAndBuildPublishPayload = (
       sortOrder: Number.isFinite(Number(form.sortOrder))
         ? Number(form.sortOrder)
         : 0,
-      titleEn: form.titleEn.trim(),
+      titleEn,
       titleBn: form.titleBn.trim(),
       locationEn: form.locationEn.trim(),
       locationBn: form.locationBn.trim(),
@@ -506,8 +527,8 @@ export const validateAndBuildPublishPayload = (
       facingBn: form.facingBn.trim(),
       addressEn: form.addressEn.trim(),
       addressBn: form.addressBn.trim(),
-      lat,
-      lng,
+      lat: latParsed,
+      lng: lngParsed,
       googleMapsEmbedUrl: form.googleMapsEmbedUrl.trim() || undefined,
       googleMapsDirectUrl: form.googleMapsDirectUrl.trim() || undefined,
       ...serializeNestedItems(form),

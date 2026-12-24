@@ -22,7 +22,7 @@ const APPLICATION_STATUS_OPTIONS: ISelectOption[] = [
 export interface ApplicationReviewModalProps {
   application: IJobApplication;
   onClose: () => void;
-  onSaved: (message: string) => void;
+  onSaved: (message: string, updatedApp?: IJobApplication) => void;
 }
 
 export function ApplicationReviewModal({
@@ -53,7 +53,8 @@ export function ApplicationReviewModal({
         return;
       }
       onSaved(
-        `Application from "${application.fullName}" marked as ${status}.`
+        `Application from "${application.fullName}" marked as ${status}.`,
+        res.data ?? { ...application, status }
       );
       onClose();
     } catch {

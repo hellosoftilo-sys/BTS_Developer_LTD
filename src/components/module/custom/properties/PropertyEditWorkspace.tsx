@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -9,19 +10,24 @@ import {
   Building2,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Copy,
   FileText,
+  Globe,
   Hammer,
   Home,
   Image as ImageIcon,
   Layers,
   Loader2,
   Map as MapIcon,
+  MapPin,
   Pencil,
   Plus,
   RefreshCw,
   Send,
+  Star,
   Trash2,
   X,
 } from "lucide-react";
@@ -58,36 +64,41 @@ export interface PropertyEditWorkspaceProps {
 }
 
 type AutoSaveStatus = "idle" | "dirty" | "saving" | "saved" | "error";
-type LanguageMode = "side-by-side" | "en" | "bn";
+type ActiveLang = "en" | "bn";
 
 const SECTIONS: Array<{
   id: SectionId;
   label: string;
+  badge?: string;
   subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
     id: "basic-info",
-    label: "Basic Info",
-    subtitle: "Project identity, type, location, coordinates & handover",
+    label: "Essentials",
+    badge: "Required",
+    subtitle: "Add the required details below to publish immediately. Everything else can be added anytime.",
     icon: Building2,
   },
   {
     id: "pricing-specs",
-    label: "Pricing & Specs",
-    subtitle: "Unit dimensions, pricing, technical specs & nearby landmarks",
+    label: "Specs & Size",
+    badge: "Optional",
+    subtitle: "Unit dimensions, building metrics, technical specs, and nearby landmarks.",
     icon: Layers,
   },
   {
     id: "description-amenities",
     label: "Description & Amenities",
-    subtitle: "Bilingual narratives, amenities, specs & floor highlights",
+    badge: "Optional",
+    subtitle: "Project summary, detailed overview, amenities, and highlight tags.",
     icon: FileText,
   },
   {
     id: "media-floor-plans",
     label: "Gallery & Floor Plans",
-    subtitle: "Exterior & interior photo galleries and unit floor plans",
+    badge: "Optional",
+    subtitle: "Exterior & interior photo galleries and unit floor plan layouts.",
     icon: ImageIcon,
   },
 ];
@@ -112,22 +123,91 @@ const CONSTRUCTION_STAGE_PILLS: Array<{
   { value: "ready", label: "Ready", icon: CheckCircle2 },
 ];
 
-const textareaCls =
-  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13.5px] leading-relaxed text-slate-700 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-2 focus:ring-[#0B1648]/15";
+const SPEC_KEY_METRICS = [
+  {
+    label: "Unit Size",
+    enKey: "unitSizeEn",
+    bnKey: "unitSizeBn",
+    phEn: "e.g. 1,450 – 1,850 Sq. Ft.",
+    phBn: "যেমন: ১,৪৫০ – ১,৮৫০ বর্গফুট",
+  },
+  {
+    label: "Stories / Floors",
+    enKey: "storiesEn",
+    bnKey: "storiesBn",
+    phEn: "e.g. G + 9 Stories",
+    phBn: "যেমন: জি + ৯ তলা",
+  },
+  {
+    label: "Total Units",
+    enKey: "totalUnitsEn",
+    bnKey: "totalUnitsBn",
+    phEn: "e.g. 27 Apartments",
+    phBn: "যেমন: ২৭টি অ্যাপার্টমেন্ট",
+  },
+  {
+    label: "Land Area",
+    enKey: "landAreaEn",
+    bnKey: "landAreaBn",
+    phEn: "e.g. 10 Katha",
+    phBn: "যেমন: ১০ কাঠা",
+  },
+  {
+    label: "Price / Sq. Ft.",
+    enKey: "pricePerSqftEn",
+    bnKey: "pricePerSqftBn",
+    phEn: "e.g. BDT 6,500 / Sq. Ft.",
+    phBn: "যেমন: ৬,৫০০ টাকা / বর্গফুট",
+  },
+  {
+    label: "Bedrooms",
+    enKey: "bedroomsEn",
+    bnKey: "bedroomsBn",
+    phEn: "e.g. 3 & 4 Beds",
+    phBn: "যেমন: ৩ ও ৪ বেড",
+  },
+  {
+    label: "Bathrooms",
+    enKey: "bathroomsEn",
+    bnKey: "bathroomsBn",
+    phEn: "e.g. 3 Baths",
+    phBn: "যেমন: ৩ বাথ",
+  },
+  {
+    label: "Apartment Size Range",
+    enKey: "apartmentSizeEn",
+    bnKey: "apartmentSizeBn",
+    phEn: "e.g. 1,450 Sq. Ft.",
+    phBn: "যেমন: ১,৪৫০ বর্গফুট",
+  },
+  {
+    label: "Building Height",
+    enKey: "buildingHeightEn",
+    bnKey: "buildingHeightBn",
+    phEn: "e.g. 10 Storied",
+    phBn: "যেমন: ১০ তলা",
+  },
+  {
+    label: "Facing",
+    enKey: "facingEn",
+    bnKey: "facingBn",
+    phEn: "e.g. South-East Facing",
+    phBn: "যেমন: দক্ষিণ-পূর্ব মুখী",
+  },
+  {
+    label: "Seismic Standard",
+    enKey: "seismicStandardEn",
+    bnKey: "seismicStandardBn",
+    phEn: "e.g. BNBC Compliant Structure",
+    phBn: "যেমন: বিএনবিসি মানদণ্ড অনুসরণকৃত",
+  },
+] as const;
 
-function LangBadge({ lang }: { lang: "en" | "bn" }) {
-  return lang === "en" ? (
-    <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-[#0B1648]">
-      EN
-    </span>
-  ) : (
-    <span className="font-bn inline-flex items-center rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-[#C81E2B]">
-      বাংলা
-    </span>
-  );
-}
+const textareaCls =
+  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-[#0B1648] focus:outline-none focus:ring-2 focus:ring-[#0B1648]/15";
 
 export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps) {
+  const router = useRouter();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -138,10 +218,11 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
     useState<PropertyPublicationStatus>("DRAFT");
   const [slugTouched, setSlugTouched] = useState(false);
   const [isEditingSlug, setIsEditingSlug] = useState(false);
+  const [showMapOptions, setShowMapOptions] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
 
   const [activeSection, setActiveSection] = useState<SectionId>("basic-info");
-  const [languageMode, setLanguageMode] = useState<LanguageMode>("side-by-side");
+  const [activeLang, setActiveLang] = useState<ActiveLang>("en");
   const [autoSaveStatus, setAutoSaveStatus] = useState<AutoSaveStatus>("idle");
   const [saveErrorText, setSaveErrorText] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -162,12 +243,7 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
   const debounceTimerRef = useRef<number | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const showEn = languageMode === "side-by-side" || languageMode === "en";
-  const showBn = languageMode === "side-by-side" || languageMode === "bn";
-  const bilingualGridCls =
-    languageMode === "side-by-side"
-      ? "grid grid-cols-1 gap-4 sm:grid-cols-2"
-      : "grid grid-cols-1 gap-4";
+  const isBn = activeLang === "bn";
 
   const showToast = useCallback((type: "success" | "error", text: string) => {
     setToast({ type, text });
@@ -179,59 +255,63 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const fetchProperty = useCallback(async (showLoader = false) => {
-    if (showLoader) {
-      setIsInitialLoading(true);
-      setLoadError(null);
-    }
-    try {
-      const res = await fetch(`/api/properties/${encodeURIComponent(propertyId)}`, {
-        cache: "no-store",
-      });
-      const json = (await res.json()) as {
-        success?: boolean;
-        message?: string;
-        data?: IProperty;
-      };
-
-      if (!res.ok || !json.success || !json.data) {
-        try {
-          const cached = sessionStorage.getItem(
-            `bts_property_draft_${propertyId}`
-          );
-          if (cached) {
-            const parsed = JSON.parse(cached) as IProperty;
-            setForm(buildInitialPropertyFormState(parsed));
-            setPublicationStatus(resolvePublicationStatus(parsed));
-            setSlugTouched(Boolean(parsed.slug));
-            isDirtyRef.current = false;
-            setAutoSaveStatus("idle");
-            return;
-          }
-        } catch {
-          // Ignore storage parse errors
-        }
-        setLoadError(json.message || "Failed to load property details.");
-        return;
+  const fetchProperty = useCallback(
+    async (showLoader = false) => {
+      if (showLoader) {
+        setIsInitialLoading(true);
+        setLoadError(null);
       }
-
-      const loaded = json.data;
       try {
-        sessionStorage.removeItem(`bts_property_draft_${propertyId}`);
+        const res = await fetch(
+          `/api/properties/${encodeURIComponent(propertyId)}`,
+          { cache: "no-store" }
+        );
+        const json = (await res.json()) as {
+          success?: boolean;
+          message?: string;
+          data?: IProperty;
+        };
+
+        if (!res.ok || !json.success || !json.data) {
+          try {
+            const cached = sessionStorage.getItem(
+              `bts_property_draft_${propertyId}`
+            );
+            if (cached) {
+              const parsed = JSON.parse(cached) as IProperty;
+              setForm(buildInitialPropertyFormState(parsed));
+              setPublicationStatus(resolvePublicationStatus(parsed));
+              setSlugTouched(Boolean(parsed.slug && !parsed.slug.startsWith("draft-")));
+              isDirtyRef.current = false;
+              setAutoSaveStatus("idle");
+              return;
+            }
+          } catch {
+            // Ignore storage parse errors
+          }
+          setLoadError(json.message || "Failed to load property details.");
+          return;
+        }
+
+        const loaded = json.data;
+        try {
+          sessionStorage.removeItem(`bts_property_draft_${propertyId}`);
+        } catch {
+          // Ignore storage errors
+        }
+        setForm(buildInitialPropertyFormState(loaded));
+        setPublicationStatus(resolvePublicationStatus(loaded));
+        setSlugTouched(Boolean(loaded.slug && !loaded.slug.startsWith("draft-")));
+        isDirtyRef.current = false;
+        setAutoSaveStatus("idle");
       } catch {
-        // Ignore storage errors
+        setLoadError("Unable to reach server while loading property.");
+      } finally {
+        setIsInitialLoading(false);
       }
-      setForm(buildInitialPropertyFormState(loaded));
-      setPublicationStatus(resolvePublicationStatus(loaded));
-      setSlugTouched(Boolean(loaded.slug));
-      isDirtyRef.current = false;
-      setAutoSaveStatus("idle");
-    } catch {
-      setLoadError("Unable to reach server while loading property.");
-    } finally {
-      setIsInitialLoading(false);
-    }
-  }, [propertyId]);
+    },
+    [propertyId]
+  );
 
   useEffect(() => {
     let active = true;
@@ -262,12 +342,15 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
 
     try {
       const payload = buildDraftPatchPayload(formRef.current);
-      const res = await fetch(`/api/properties/${encodeURIComponent(propertyId)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
-      });
+      const res = await fetch(
+        `/api/properties/${encodeURIComponent(propertyId)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        }
+      );
 
       const json = (await res.json().catch(() => ({}))) as {
         success?: boolean;
@@ -280,7 +363,6 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
         return;
       }
 
-      // Never overwrite user input with response; only clear dirty if no newer edits occurred
       if (editSeqRef.current === capturedEditSeq) {
         isDirtyRef.current = false;
         setAutoSaveStatus("saved");
@@ -298,7 +380,6 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
     }
   }, [propertyId]);
 
-  // Debounced 1,500ms auto-save trigger
   const scheduleAutoSave = useCallback(() => {
     if (debounceTimerRef.current !== null) {
       window.clearTimeout(debounceTimerRef.current);
@@ -309,7 +390,6 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
     }, 1500);
   }, [performAutoSave]);
 
-  // Cleanup timers and in-flight requests on unmount
   useEffect(() => {
     return () => {
       if (debounceTimerRef.current !== null) {
@@ -321,7 +401,6 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
     };
   }, []);
 
-  // Lightweight beforeunload warning ONLY when a save is currently in-flight
   const isSaving = autoSaveStatus === "saving";
   useEffect(() => {
     if (!isSaving) return;
@@ -370,9 +449,9 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
     }
   };
 
-  const switchSection = (sectionId: SectionId, scrollToCard = true) => {
+  const switchSection = (sectionId: SectionId, scrollToTop = true) => {
     setActiveSection(sectionId);
-    if (scrollToCard) {
+    if (scrollToTop) {
       window.requestAnimationFrame(() => {
         const el = document.getElementById("section-workspace-card");
         if (el) {
@@ -388,28 +467,41 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
       setCopiedId(true);
       window.setTimeout(() => setCopiedId(false), 2000);
     } catch {
-      // Ignore clipboard errors in restricted contexts
+      // Ignore clipboard errors
     }
   };
+
+  const publishChecklist = useMemo(() => {
+    const hasTitle =
+      Boolean(form.titleEn.trim()) &&
+      form.titleEn.trim().toLowerCase() !== "untitled property";
+    const hasCover = Boolean(form.image.trim());
+    const hasLocation = Boolean(form.locationEn.trim());
+    const hasTypeAndStage = Boolean(form.category && form.status);
+    return {
+      items: [
+        { key: "cover", label: "Cover Photo", done: hasCover },
+        { key: "title", label: "Project Title", done: hasTitle },
+        { key: "location", label: "Location", done: hasLocation },
+        { key: "type", label: "Type & Stage", done: hasTypeAndStage },
+      ],
+      ready: hasTitle && hasCover && hasLocation && hasTypeAndStage,
+    };
+  }, [form.titleEn, form.image, form.locationEn, form.category, form.status]);
 
   const handlePublishOrUpdate = async () => {
     setValidationError(null);
     const result = validateAndBuildPublishPayload(formRef.current);
     if ("error" in result && result.error) {
       setValidationError(result.error);
-      if (!formRef.current.image.trim()) {
-        const hero = document.getElementById("cover-hero");
-        hero?.scrollIntoView({ behavior: "smooth", block: "center" });
-      } else {
-        switchSection(result.sectionId);
-      }
+      setActiveLang("en");
+      switchSection(result.sectionId);
       showToast("error", result.error);
       return;
     }
 
     if (!result.payload) return;
 
-    // Cancel pending auto-save and abort any in-flight PATCH before publishing
     if (debounceTimerRef.current !== null) {
       window.clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
@@ -426,11 +518,12 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
         isDirtyRef.current = false;
         setAutoSaveStatus("saved");
         setPublicationStatus("PUBLISHED");
+        router.refresh();
         showToast(
           "success",
           publicationStatus === "PUBLISHED"
-            ? "Property updated and published."
-            : "Property published successfully."
+            ? "Property updated successfully."
+            : "Property published! You can add more details anytime."
         );
       } else {
         const msg = res.message || "Failed to publish property.";
@@ -459,7 +552,6 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
           <div className="h-6 w-56 animate-pulse rounded bg-slate-200" />
           <div className="h-9 w-36 animate-pulse rounded-lg bg-slate-200" />
         </div>
-        <div className="h-56 animate-pulse rounded-2xl border border-slate-200 bg-white sm:h-72" />
         <div className="h-96 animate-pulse rounded-2xl border border-slate-200 bg-white" />
       </div>
     );
@@ -494,9 +586,12 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
     );
   }
 
+  const displayTitle =
+    (isBn ? form.titleBn || form.titleEn : form.titleEn) || "Untitled Property";
+
   return (
     <div className="relative pb-20">
-      {/* Sticky Top Action Bar + Horizontal Section Tabs */}
+      {/* Clean Sticky Header */}
       <header className="sticky -top-10 z-20 -mx-5 -mt-5 mb-6 border-b border-slate-200 bg-white sm:-mx-6 sm:-mt-6 lg:-mx-7 lg:-mt-7">
         {/* Top Action Row */}
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-3">
@@ -510,14 +605,9 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
             </Link>
 
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              <input
-                type="text"
-                aria-label="Project title"
-                value={form.titleEn}
-                onChange={(e) => handleTitleEnChange(e.target.value)}
-                placeholder="Untitled Property Draft"
-                className="min-w-0 flex-1 truncate rounded-lg border border-transparent bg-transparent px-2 py-1 text-base font-bold text-[#0B1648] placeholder:text-slate-400 hover:border-slate-200 focus:border-[#0B1648] focus:bg-white focus:outline-none sm:text-lg"
-              />
+              <h1 className="truncate text-base font-bold text-[#0B1648] sm:text-lg">
+                {displayTitle}
+              </h1>
 
               <span
                 className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${
@@ -546,17 +636,17 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Live Auto-Save Status Indicator */}
+            {/* Auto-Save Status */}
             <div className="flex items-center text-xs font-medium">
               {autoSaveStatus === "saving" && (
-                <span className="inline-flex items-center gap-1.5 text-slate-600">
+                <span className="inline-flex items-center gap-1.5 text-slate-500">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0B1648]" />
                   Saving...
                 </span>
               )}
               {autoSaveStatus === "dirty" && (
-                <span className="inline-flex items-center gap-1.5 text-slate-500">
-                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                <span className="inline-flex items-center gap-1.5 text-slate-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                   Unsaved
                 </span>
               )}
@@ -583,7 +673,11 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
               type="button"
               disabled={isPublishing}
               onClick={() => void handlePublishOrUpdate()}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0B1648]/90 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                publishChecklist.ready
+                  ? "bg-[#0B1648] hover:bg-[#0B1648]/90"
+                  : "bg-slate-400 hover:bg-slate-500"
+              }`}
             >
               {isPublishing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -599,7 +693,7 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
           </div>
         </div>
 
-        {/* Sticky Horizontal Section Tabs + Language Mode Toggle */}
+        {/* Section Tabs + Clean 2-Way Language Switcher */}
         <div className="border-t border-slate-100 bg-slate-50/70">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6">
             <nav
@@ -625,48 +719,105 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                         isActive ? "text-[#C81E2B]" : "text-slate-400"
                       }`}
                     />
-                    {sec.label}
+                    <span>{sec.label}</span>
                   </button>
                 );
               })}
             </nav>
 
-            {/* Language Toggle */}
-            <div
-              role="group"
-              aria-label="Form language view"
-              className="my-1.5 inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 text-[11px] font-semibold"
-            >
-              {(
-                [
-                  { id: "side-by-side", label: "Side-by-Side" },
-                  { id: "en", label: "EN" },
-                  { id: "bn", label: "বাংলা" },
-                ] as const
-              ).map((mode) => {
-                const active = languageMode === mode.id;
-                return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setLanguageMode(mode.id)}
-                    className={`rounded-md px-2.5 py-1 transition-colors ${
-                      active
-                        ? "bg-[#0B1648] text-white"
-                        : "text-slate-600 hover:text-[#0B1648]"
-                    }`}
-                  >
-                    {mode.label}
-                  </button>
-                );
-              })}
+            {/* Clean English / Bangla Switcher (Never Mixed) */}
+            <div className="my-1.5 flex items-center gap-2">
+              <Globe className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              <div
+                role="group"
+                aria-label="Content language"
+                className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 text-xs font-semibold"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveLang("en")}
+                  className={`rounded-md px-3 py-1 transition-colors ${
+                    activeLang === "en"
+                      ? "bg-[#0B1648] text-white"
+                      : "text-slate-600 hover:text-[#0B1648]"
+                  }`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveLang("bn")}
+                  className={`font-bn rounded-md px-3 py-1 transition-colors ${
+                    activeLang === "bn"
+                      ? "bg-[#C81E2B] text-white"
+                      : "text-slate-600 hover:text-[#C81E2B]"
+                  }`}
+                >
+                  বাংলা
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Centered Workspace */}
-      <div className="mx-auto max-w-5xl space-y-6">
+      {/* Main Workspace */}
+      <div className="mx-auto max-w-5xl space-y-5">
+        {/* Publish Readiness Strip (shown for Drafts so user knows exact required items) */}
+        {publicationStatus === "DRAFT" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500">
+                Required to Publish:
+              </span>
+              {publishChecklist.items.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    setActiveLang("en");
+                    switchSection("basic-info", true);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                    item.done
+                      ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {item.done ? (
+                    <Check className="h-3 w-3" />
+                  ) : (
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  )}
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {publishChecklist.ready && (
+              <span className="text-xs font-semibold text-emerald-700">
+                Ready to publish!
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Bangla Mode Helper Banner */}
+        {isBn && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-100 bg-red-50/50 px-4 py-2.5 text-xs text-slate-700">
+            <span>
+              <strong className="font-semibold text-[#C81E2B]">বাংলা মোড:</strong>{" "}
+              Bangla translations are optional — you can publish in English first and add Bangla anytime.
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveLang("en")}
+              className="font-semibold text-[#0B1648] underline-offset-2 hover:underline"
+            >
+              Switch to English
+            </button>
+          </div>
+        )}
+
         {/* Validation Error Banner */}
         {validationError && (
           <div
@@ -685,516 +836,365 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
           </div>
         )}
 
-        {/* Compact Cover Image + Side-by-Side Quick Controls */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
-          <div className="lg:col-span-5">
-            <CoverHeroUpload
-              value={form.image}
-              onChange={(url) => setField("image", url)}
-              propertyId={propertyId}
-              projectTitle={form.titleEn}
-            />
-          </div>
-
-          <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 lg:col-span-7">
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <FormSelect
-                label="Project Type"
-                required
-                value={form.category}
-                onChange={(e) =>
-                  setField("category", e.target.value as PropertyCategory)
-                }
-                options={PROJECT_TYPE_PILLS.map((opt) => ({
-                  label: opt.label,
-                  value: opt.value,
-                }))}
-              />
-
-              <FormSelect
-                label="Construction Stage"
-                required
-                value={form.status}
-                onChange={(e) =>
-                  setField("status", e.target.value as PropertyStatus)
-                }
-                options={CONSTRUCTION_STAGE_PILLS.map((opt) => ({
-                  label: opt.label,
-                  value: opt.value,
-                }))}
-              />
-
-              <FormInput
-                label="Handover Date (EN)"
-                value={form.handoverDateEn}
-                onChange={(e) => setField("handoverDateEn", e.target.value)}
-                placeholder="e.g. December 2027"
-              />
-
-              <div className="flex flex-col justify-end">
-                <label className="mb-1.5 text-[13px] font-medium text-slate-700">
-                  Homepage Highlight
-                </label>
-                <label className="flex h-[38px] cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-[13.5px] font-medium text-slate-700 transition-colors hover:bg-slate-100/70">
-                  <span>Featured Project</span>
-                  <input
-                    type="checkbox"
-                    checked={form.isFeatured}
-                    onChange={(e) => setField("isFeatured", e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-[#0B1648] focus:ring-[#0B1648]"
-                  />
-                </label>
-              </div>
-            </div>
-
-            <p className="text-[12px] text-slate-500">
-              Display order is managed from the Properties table using the up/down arrows.
-            </p>
-          </div>
-        </div>
-
         {/* Focused Section Card */}
         <section
           id="section-workspace-card"
           className="scroll-mt-32 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
         >
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-[#0B1648]">
-                {activeSectionMeta.label}
-              </h2>
-              <p className="text-xs text-slate-500">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-bold text-[#0B1648]">
+                  {activeSectionMeta.label}
+                </h2>
+                {activeSectionMeta.badge && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      activeSectionMeta.badge === "Required"
+                        ? "bg-red-50 text-[#C81E2B]"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {activeSectionMeta.badge}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-slate-500">
                 {activeSectionMeta.subtitle}
               </p>
             </div>
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600">
-              Step {activeSectionIdx + 1} of {SECTIONS.length}
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-500">
+              {isBn ? "বাংলা" : "English"}
             </span>
           </div>
 
-          {/* TAB 1: BASIC INFO */}
+          {/* ── TAB 1: ESSENTIALS (REQUIRED TO PUBLISH) ── */}
           {activeSection === "basic-info" && (
-            <div className="space-y-6">
-              {/* Project Title (Bilingual) + Auto-generated Slug */}
-              <div className="space-y-2.5">
-                <div className={bilingualGridCls}>
-                  {showEn && (
-                    <div className="space-y-1.5">
-                      <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                        <span>
-                          Project Title <span className="text-[#C81E2B]">*</span>
-                        </span>
-                        <LangBadge lang="en" />
-                      </label>
+            <div className="space-y-8">
+              {/* Top Row: Cover Photo + Core Identity */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+                <div className="lg:col-span-5">
+                  <CoverHeroUpload
+                    value={form.image}
+                    onChange={(url) => setField("image", url)}
+                    propertyId={propertyId}
+                    projectTitle={form.titleEn}
+                  />
+                </div>
+
+                <div className="space-y-5 lg:col-span-7">
+                  {/* Project Title */}
+                  {!isBn ? (
+                    <div className="space-y-2">
                       <FormInput
+                        label="Project Title"
+                        required
                         value={form.titleEn}
                         onChange={(e) => handleTitleEnChange(e.target.value)}
                         placeholder="e.g. BTS Home Garden"
                       />
-                    </div>
-                  )}
-                  {showBn && (
-                    <div className="space-y-1.5">
-                      <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                        <span>
-                          Project Title <span className="text-[#C81E2B]">*</span>
-                        </span>
-                        <LangBadge lang="bn" />
-                      </label>
-                      <FormInput
-                        value={form.titleBn}
-                        onChange={(e) => setField("titleBn", e.target.value)}
-                        placeholder="e.g. বিটিএস হোম গার্ডেন"
-                      />
-                    </div>
-                  )}
-                </div>
 
-                {/* Compact Auto-Generated URL Slug Preview + Edit Toggle */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-                  {!isEditingSlug ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2 text-xs">
-                        <span className="font-semibold text-slate-500">URL Slug:</span>
-                        <code className="truncate rounded bg-white px-2 py-0.5 font-mono text-[#0B1648] ring-1 ring-slate-200">
-                          /properties/{form.slug || "auto-generated-slug"}
-                        </code>
+                      {/* Inline Compact URL Slug */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-xs">
+                        {!isEditingSlug ? (
+                          <>
+                            <span className="truncate text-slate-500">
+                              URL:{" "}
+                              <code className="font-mono text-[#0B1648]">
+                                /properties/{form.slug || "auto-generated"}
+                              </code>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setIsEditingSlug(true)}
+                              className="inline-flex items-center gap-1 font-semibold text-[#0B1648] hover:underline"
+                            >
+                              <Pencil className="h-3 w-3" />
+                              Edit slug
+                            </button>
+                          </>
+                        ) : (
+                          <div className="flex w-full items-center gap-2">
+                            <span className="text-slate-500">/properties/</span>
+                            <input
+                              type="text"
+                              value={form.slug}
+                              onChange={(e) => {
+                                setSlugTouched(true);
+                                setField("slug", slugify(e.target.value));
+                              }}
+                              placeholder="bts-home-garden"
+                              className="min-w-0 flex-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 focus:border-[#0B1648] focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSlugTouched(false);
+                                setField("slug", slugify(form.titleEn));
+                              }}
+                              className="text-slate-500 hover:text-slate-800"
+                            >
+                              Reset
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setIsEditingSlug(false)}
+                              className="rounded bg-[#0B1648] px-2.5 py-1 font-semibold text-white"
+                            >
+                              Done
+                            </button>
+                          </div>
+                        )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsEditingSlug(true)}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0B1648] hover:bg-slate-100"
-                      >
-                        <Pencil className="h-3 w-3" />
-                        Edit
-                      </button>
                     </div>
                   ) : (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-slate-600">
-                        /properties/
-                      </span>
-                      <input
-                        type="text"
-                        value={form.slug}
-                        onChange={(e) => {
-                          setSlugTouched(true);
-                          setField("slug", slugify(e.target.value));
-                        }}
-                        placeholder="bts-home-garden"
-                        className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-[#0B1648] focus:outline-none focus:ring-2 focus:ring-[#0B1648]/20"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSlugTouched(false);
-                          setField("slug", slugify(form.titleEn));
-                        }}
-                        className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
-                      >
-                        Auto
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsEditingSlug(false)}
-                        className="rounded-md bg-[#0B1648] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B1648]/90"
-                      >
-                        Done
-                      </button>
-                    </div>
+                    <FormInput
+                      label="Project Title (বাংলা)"
+                      value={form.titleBn}
+                      onChange={(e) => setField("titleBn", e.target.value)}
+                      placeholder={
+                        form.titleEn
+                          ? `English: ${form.titleEn}`
+                          : "যেমন: বিটিএস হোম গার্ডেন"
+                      }
+                    />
                   )}
+
+                  {/* Short Location */}
+                  {!isBn ? (
+                    <FormInput
+                      label="Location"
+                      required
+                      value={form.locationEn}
+                      onChange={(e) => setField("locationEn", e.target.value)}
+                      placeholder="e.g. Feni Sadar, Feni"
+                    />
+                  ) : (
+                    <FormInput
+                      label="Location (বাংলা)"
+                      value={form.locationBn}
+                      onChange={(e) => setField("locationBn", e.target.value)}
+                      placeholder={
+                        form.locationEn
+                          ? `English: ${form.locationEn}`
+                          : "যেমন: ফেনী সদর, ফেনী"
+                      }
+                    />
+                  )}
+
+                  {/* Project Type & Construction Stage Pills */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-2 block text-[13px] font-medium text-slate-700">
+                        Project Type <span className="text-[#C81E2B]">*</span>
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {PROJECT_TYPE_PILLS.map((opt) => {
+                          const Icon = opt.icon;
+                          const active = form.category === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => setField("category", opt.value)}
+                              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                active
+                                  ? "border-[#0B1648] bg-[#0B1648] text-white"
+                                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                              }`}
+                            >
+                              <Icon className="h-3.5 w-3.5" />
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-2 block text-[13px] font-medium text-slate-700">
+                        Construction Stage{" "}
+                        <span className="text-[#C81E2B]">*</span>
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {CONSTRUCTION_STAGE_PILLS.map((opt) => {
+                          const Icon = opt.icon;
+                          const active = form.status === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => setField("status", opt.value)}
+                              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                active
+                                  ? "border-[#C81E2B] bg-[#C81E2B] text-white"
+                                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                              }`}
+                            >
+                              <Icon className="h-3.5 w-3.5" />
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Featured Toggle */}
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 transition-colors hover:bg-slate-100/70">
+                    <span className="flex items-center gap-2.5 text-sm font-medium text-slate-700">
+                      <Star
+                        className={`h-4 w-4 ${
+                          form.isFeatured
+                            ? "fill-amber-400 text-amber-500"
+                            : "text-slate-400"
+                        }`}
+                      />
+                      <span>Feature this property on Homepage</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={form.isFeatured}
+                      onChange={(e) => setField("isFeatured", e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-[#0B1648] focus:ring-[#0B1648]"
+                    />
+                  </label>
                 </div>
               </div>
 
-              {/* Visual Pill Selectors: Project Type & Construction Stage */}
-              <div className="grid grid-cols-1 gap-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Project Type <span className="text-[#C81E2B]">*</span>
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {PROJECT_TYPE_PILLS.map((opt) => {
-                      const Icon = opt.icon;
-                      const active = form.category === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setField("category", opt.value)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                            active
-                              ? "border-[#0B1648] bg-[#0B1648] text-white"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Construction Stage <span className="text-[#C81E2B]">*</span>
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {CONSTRUCTION_STAGE_PILLS.map((opt) => {
-                      const Icon = opt.icon;
-                      const active = form.status === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setField("status", opt.value)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                            active
-                              ? "border-[#C81E2B] bg-[#C81E2B] text-white"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Location, Address, Handover */}
-              <div className="space-y-4">
-                <div className={bilingualGridCls}>
-                  {showEn && (
-                    <div className="space-y-1.5">
-                      <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                        <span>
-                          Short Location <span className="text-[#C81E2B]">*</span>
-                        </span>
-                        <LangBadge lang="en" />
-                      </label>
+              {/* Optional Handover & Address */}
+              <div className="space-y-4 border-t border-slate-100 pt-6">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Optional Details
+                </p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {!isBn ? (
+                    <>
                       <FormInput
-                        value={form.locationEn}
-                        onChange={(e) => setField("locationEn", e.target.value)}
-                        placeholder="e.g. Feni Sadar, Feni"
-                      />
-                    </div>
-                  )}
-                  {showBn && (
-                    <div className="space-y-1.5">
-                      <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                        <span>
-                          Short Location <span className="text-[#C81E2B]">*</span>
-                        </span>
-                        <LangBadge lang="bn" />
-                      </label>
-                      <FormInput
-                        value={form.locationBn}
-                        onChange={(e) => setField("locationBn", e.target.value)}
-                        placeholder="e.g. ফেনী সদর, ফেনী"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className={bilingualGridCls}>
-                  {showEn && (
-                    <div className="space-y-1.5">
-                      <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                        <span>
-                          Full Address <span className="text-[#C81E2B]">*</span>
-                        </span>
-                        <LangBadge lang="en" />
-                      </label>
-                      <FormInput
+                        label="Full Address"
                         value={form.addressEn}
                         onChange={(e) => setField("addressEn", e.target.value)}
                         placeholder="Plot / Road / Area"
                       />
-                    </div>
-                  )}
-                  {showBn && (
-                    <div className="space-y-1.5">
-                      <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                        <span>
-                          Full Address <span className="text-[#C81E2B]">*</span>
-                        </span>
-                        <LangBadge lang="bn" />
-                      </label>
                       <FormInput
-                        value={form.addressBn}
-                        onChange={(e) => setField("addressBn", e.target.value)}
-                        placeholder="প্লট / রোড / এলাকা"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className={bilingualGridCls}>
-                  {showEn && (
-                    <div className="space-y-1.5">
-                      <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                        <span>
-                          Handover Date <span className="text-[#C81E2B]">*</span>
-                        </span>
-                        <LangBadge lang="en" />
-                      </label>
-                      <FormInput
+                        label="Handover Date"
                         value={form.handoverDateEn}
-                        onChange={(e) => setField("handoverDateEn", e.target.value)}
+                        onChange={(e) =>
+                          setField("handoverDateEn", e.target.value)
+                        }
                         placeholder="e.g. December 2027"
                       />
-                    </div>
-                  )}
-                  {showBn && (
-                    <div className="space-y-1.5">
-                      <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                        <span>
-                          Handover Date <span className="text-[#C81E2B]">*</span>
-                        </span>
-                        <LangBadge lang="bn" />
-                      </label>
+                    </>
+                  ) : (
+                    <>
                       <FormInput
-                        value={form.handoverDateBn}
-                        onChange={(e) => setField("handoverDateBn", e.target.value)}
-                        placeholder="e.g. ডিসেম্বর ২০২৭"
+                        label="Full Address (বাংলা)"
+                        value={form.addressBn}
+                        onChange={(e) => setField("addressBn", e.target.value)}
+                        placeholder={
+                          form.addressEn
+                            ? `English: ${form.addressEn}`
+                            : "প্লট / রোড / এলাকা"
+                        }
                       />
+                      <FormInput
+                        label="Handover Date (বাংলা)"
+                        value={form.handoverDateBn}
+                        onChange={(e) =>
+                          setField("handoverDateBn", e.target.value)
+                        }
+                        placeholder={
+                          form.handoverDateEn
+                            ? `English: ${form.handoverDateEn}`
+                            : "যেমন: ডিসেম্বর ২০২৭"
+                        }
+                      />
+                    </>
+                  )}
+                </div>
+
+                {/* Collapsible Map & Coordinates */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/50">
+                  <button
+                    type="button"
+                    onClick={() => setShowMapOptions((v) => !v)}
+                    className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-700 hover:text-[#0B1648]"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <MapPin className="h-3.5 w-3.5 text-[#C81E2B]" />
+                      Map Coordinates &amp; Google Maps Links (Optional)
+                    </span>
+                    {showMapOptions ? (
+                      <ChevronUp className="h-4 w-4 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-slate-400" />
+                    )}
+                  </button>
+
+                  {showMapOptions && (
+                    <div className="space-y-4 border-t border-slate-200 bg-white p-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <FormInput
+                          label="Latitude"
+                          value={form.lat}
+                          onChange={(e) => setField("lat", e.target.value)}
+                          placeholder="23.0159"
+                        />
+                        <FormInput
+                          label="Longitude"
+                          value={form.lng}
+                          onChange={(e) => setField("lng", e.target.value)}
+                          placeholder="91.3976"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <FormInput
+                          label="Google Maps Embed URL"
+                          value={form.googleMapsEmbedUrl}
+                          onChange={(e) =>
+                            setField("googleMapsEmbedUrl", e.target.value)
+                          }
+                          placeholder="https://www.google.com/maps/embed?..."
+                        />
+                        <FormInput
+                          label="Google Maps Direct URL"
+                          value={form.googleMapsDirectUrl}
+                          onChange={(e) =>
+                            setField("googleMapsDirectUrl", e.target.value)
+                          }
+                          placeholder="https://maps.google.com/?q=..."
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
-              </div>
-
-              {/* Coordinates */}
-              <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
-                <FormInput
-                  label="Latitude"
-                  required
-                  value={form.lat}
-                  onChange={(e) => setField("lat", e.target.value)}
-                  placeholder="23.0159"
-                />
-                <FormInput
-                  label="Longitude"
-                  required
-                  value={form.lng}
-                  onChange={(e) => setField("lng", e.target.value)}
-                  placeholder="91.3976"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FormInput
-                  label="Google Maps Embed URL (Optional)"
-                  value={form.googleMapsEmbedUrl}
-                  onChange={(e) => setField("googleMapsEmbedUrl", e.target.value)}
-                  placeholder="https://www.google.com/maps/embed?..."
-                />
-                <FormInput
-                  label="Google Maps Direct URL (Optional)"
-                  value={form.googleMapsDirectUrl}
-                  onChange={(e) => setField("googleMapsDirectUrl", e.target.value)}
-                  placeholder="https://maps.google.com/?q=..."
-                />
               </div>
             </div>
           )}
 
-          {/* TAB 2: PRICING & SPECS */}
+          {/* ── TAB 2: SPECS & SIZE (OPTIONAL) ── */}
           {activeSection === "pricing-specs" && (
-            <div className="space-y-6">
-              <div className="space-y-4">
-                {(
-                  [
-                    {
-                      label: "Price / Sqft",
-                      enKey: "pricePerSqftEn",
-                      bnKey: "pricePerSqftBn",
-                      phEn: "e.g. BDT 6,500 / Sq. Ft.",
-                      phBn: "e.g. ৬,৫০০ টাকা / বর্গফুট",
-                      required: false,
-                    },
-                    {
-                      label: "Bedrooms",
-                      enKey: "bedroomsEn",
-                      bnKey: "bedroomsBn",
-                      phEn: "e.g. 3 & 4 Beds",
-                      phBn: "e.g. ৩ ও ৪ বেড",
-                      required: false,
-                    },
-                    {
-                      label: "Bathrooms",
-                      enKey: "bathroomsEn",
-                      bnKey: "bathroomsBn",
-                      phEn: "e.g. 3 Baths",
-                      phBn: "e.g. ৩ বাথ",
-                      required: false,
-                    },
-                    {
-                      label: "Unit Size",
-                      enKey: "unitSizeEn",
-                      bnKey: "unitSizeBn",
-                      phEn: "e.g. 1,450 - 1,850 Sq. Ft.",
-                      phBn: "e.g. ১,৪৫০ - ১,৮৫০ বর্গফুট",
-                      required: true,
-                    },
-                    {
-                      label: "Apartment Size Range",
-                      enKey: "apartmentSizeEn",
-                      bnKey: "apartmentSizeBn",
-                      phEn: "e.g. 1,450 Sq. Ft.",
-                      phBn: "e.g. ১,৪৫০ বর্গফুট",
-                      required: true,
-                    },
-                    {
-                      label: "Stories / Floors",
-                      enKey: "storiesEn",
-                      bnKey: "storiesBn",
-                      phEn: "e.g. G + 9 Stories",
-                      phBn: "e.g. জি + ৯ তলা",
-                      required: true,
-                    },
-                    {
-                      label: "Building Height",
-                      enKey: "buildingHeightEn",
-                      bnKey: "buildingHeightBn",
-                      phEn: "e.g. 10 Storied",
-                      phBn: "e.g. ১০ তলা",
-                      required: true,
-                    },
-                    {
-                      label: "Total Units",
-                      enKey: "totalUnitsEn",
-                      bnKey: "totalUnitsBn",
-                      phEn: "e.g. 27 Apartments",
-                      phBn: "e.g. ২৭টি অ্যাপার্টমেন্ট",
-                      required: true,
-                    },
-                    {
-                      label: "Land Area",
-                      enKey: "landAreaEn",
-                      bnKey: "landAreaBn",
-                      phEn: "e.g. 10 Katha",
-                      phBn: "e.g. ১০ কাঠা",
-                      required: true,
-                    },
-                    {
-                      label: "Facing",
-                      enKey: "facingEn",
-                      bnKey: "facingBn",
-                      phEn: "e.g. South-East Facing",
-                      phBn: "e.g. দক্ষিণ-পূর্ব মুখী",
-                      required: true,
-                    },
-                    {
-                      label: "Seismic Standard",
-                      enKey: "seismicStandardEn",
-                      bnKey: "seismicStandardBn",
-                      phEn: "e.g. BNBC Compliant Structure",
-                      phBn: "e.g. বিএনবিসি মানদণ্ড অনুসরণকৃত",
-                      required: true,
-                    },
-                  ] as const
-                ).map((field) => (
-                  <div key={field.enKey} className={bilingualGridCls}>
-                    {showEn && (
-                      <div className="space-y-1.5">
-                        <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                          <span>
-                            {field.label}{" "}
-                            {field.required && (
-                              <span className="text-[#C81E2B]">*</span>
-                            )}
-                          </span>
-                          <LangBadge lang="en" />
-                        </label>
-                        <FormInput
-                          value={form[field.enKey]}
-                          onChange={(e) => setField(field.enKey, e.target.value)}
-                          placeholder={field.phEn}
-                        />
-                      </div>
-                    )}
-                    {showBn && (
-                      <div className="space-y-1.5">
-                        <label className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                          <span>
-                            {field.label}{" "}
-                            {field.required && (
-                              <span className="text-[#C81E2B]">*</span>
-                            )}
-                          </span>
-                          <LangBadge lang="bn" />
-                        </label>
-                        <FormInput
-                          value={form[field.bnKey]}
-                          onChange={(e) => setField(field.bnKey, e.target.value)}
-                          placeholder={field.phBn}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {SPEC_KEY_METRICS.map((field) => {
+                  const activeKey = isBn ? field.bnKey : field.enKey;
+                  const enRef = form[field.enKey];
+                  return (
+                    <FormInput
+                      key={field.enKey}
+                      label={isBn ? `${field.label} (বাংলা)` : field.label}
+                      value={form[activeKey]}
+                      onChange={(e) => setField(activeKey, e.target.value)}
+                      placeholder={
+                        isBn
+                          ? enRef
+                            ? `English: ${enRef}`
+                            : field.phBn
+                          : field.phEn
+                      }
+                    />
+                  );
+                })}
               </div>
 
               {/* Technical Specifications */}
@@ -1227,106 +1227,126 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                   </button>
                 </div>
 
-                <div className="space-y-3">
-                  {form.specifications.map((spec, idx) => (
-                    <div
-                      key={idx}
-                      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <FormSelect
-                          label="Category"
-                          value={spec.categoryKey}
-                          onChange={(e) => {
-                            const key = e.target
-                              .value as SpecificationCategoryKey;
-                            const next = [...form.specifications];
-                            next[idx] = {
-                              ...next[idx],
-                              categoryKey: key,
-                              categoryTitleEn: SPEC_CATEGORY_META[key].titleEn,
-                              categoryTitleBn: SPEC_CATEGORY_META[key].titleBn,
-                            };
-                            setField("specifications", next);
-                          }}
-                          options={SPEC_CATEGORY_OPTIONS}
-                          containerClassName="flex-1"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setField(
-                              "specifications",
-                              form.specifications.filter((_, i) => i !== idx)
-                            )
-                          }
-                          className="mt-5 rounded-lg p-2 text-[#C81E2B] hover:bg-red-50"
-                          aria-label="Remove specification"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                {form.specifications.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center text-xs text-slate-500">
+                    No technical specifications added yet. You can add them anytime.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {form.specifications.map((spec, idx) => (
+                      <div
+                        key={idx}
+                        className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <FormSelect
+                            label="Category"
+                            value={spec.categoryKey}
+                            onChange={(e) => {
+                              const key = e.target
+                                .value as SpecificationCategoryKey;
+                              const next = [...form.specifications];
+                              next[idx] = {
+                                ...next[idx],
+                                categoryKey: key,
+                                categoryTitleEn:
+                                  SPEC_CATEGORY_META[key].titleEn,
+                                categoryTitleBn:
+                                  SPEC_CATEGORY_META[key].titleBn,
+                              };
+                              setField("specifications", next);
+                            }}
+                            options={SPEC_CATEGORY_OPTIONS}
+                            containerClassName="flex-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setField(
+                                "specifications",
+                                form.specifications.filter((_, i) => i !== idx)
+                              )
+                            }
+                            className="mt-5 rounded-lg p-2 text-[#C81E2B] hover:bg-red-50"
+                            aria-label="Remove specification"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {!isBn ? (
+                            <>
+                              <FormInput
+                                label="Label"
+                                value={spec.labelEn}
+                                placeholder="e.g. Foundation"
+                                onChange={(e) => {
+                                  const next = [...form.specifications];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    labelEn: e.target.value,
+                                  };
+                                  setField("specifications", next);
+                                }}
+                              />
+                              <FormInput
+                                label="Detail"
+                                value={spec.detailEn}
+                                placeholder="e.g. Cast-in-situ RCC Pile"
+                                onChange={(e) => {
+                                  const next = [...form.specifications];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    detailEn: e.target.value,
+                                  };
+                                  setField("specifications", next);
+                                }}
+                              />
+                            </>
+                          ) : (
+                            <>
+                              <FormInput
+                                label="Label (বাংলা)"
+                                value={spec.labelBn}
+                                placeholder={
+                                  spec.labelEn
+                                    ? `English: ${spec.labelEn}`
+                                    : "যেমন: ফাউন্ডেশন"
+                                }
+                                onChange={(e) => {
+                                  const next = [...form.specifications];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    labelBn: e.target.value,
+                                  };
+                                  setField("specifications", next);
+                                }}
+                              />
+                              <FormInput
+                                label="Detail (বাংলা)"
+                                value={spec.detailBn}
+                                placeholder={
+                                  spec.detailEn
+                                    ? `English: ${spec.detailEn}`
+                                    : "বিস্তারিত..."
+                                }
+                                onChange={(e) => {
+                                  const next = [...form.specifications];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    detailBn: e.target.value,
+                                  };
+                                  setField("specifications", next);
+                                }}
+                              />
+                            </>
+                          )}
+                        </div>
                       </div>
-                      <div className={bilingualGridCls}>
-                        {showEn && (
-                          <FormInput
-                            label="Label (EN)"
-                            value={spec.labelEn}
-                            onChange={(e) => {
-                              const next = [...form.specifications];
-                              next[idx] = {
-                                ...next[idx],
-                                labelEn: e.target.value,
-                              };
-                              setField("specifications", next);
-                            }}
-                          />
-                        )}
-                        {showBn && (
-                          <FormInput
-                            label="Label (বাংলা)"
-                            value={spec.labelBn}
-                            onChange={(e) => {
-                              const next = [...form.specifications];
-                              next[idx] = {
-                                ...next[idx],
-                                labelBn: e.target.value,
-                              };
-                              setField("specifications", next);
-                            }}
-                          />
-                        )}
-                        {showEn && (
-                          <FormInput
-                            label="Detail (EN)"
-                            value={spec.detailEn}
-                            onChange={(e) => {
-                              const next = [...form.specifications];
-                              next[idx] = {
-                                ...next[idx],
-                                detailEn: e.target.value,
-                              };
-                              setField("specifications", next);
-                            }}
-                          />
-                        )}
-                        {showBn && (
-                          <FormInput
-                            label="Detail (বাংলা)"
-                            value={spec.detailBn}
-                            onChange={(e) => {
-                              const next = [...form.specifications];
-                              next[idx] = {
-                                ...next[idx],
-                                detailBn: e.target.value,
-                              };
-                              setField("specifications", next);
-                            }}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Nearby Landmarks */}
@@ -1340,7 +1360,12 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                     onClick={() =>
                       setField("nearbyLandmarks", [
                         ...form.nearbyLandmarks,
-                        { nameEn: "", nameBn: "", distanceEn: "", distanceBn: "" },
+                        {
+                          nameEn: "",
+                          nameBn: "",
+                          distanceEn: "",
+                          distanceBn: "",
+                        },
                       ])
                     }
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1648] hover:bg-slate-50"
@@ -1349,229 +1374,210 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                   </button>
                 </div>
 
-                <div className="space-y-3">
-                  {form.nearbyLandmarks.map((lm, idx) => (
-                    <div
-                      key={idx}
-                      className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:flex-row sm:items-end"
-                    >
-                      <div className={`flex-1 ${bilingualGridCls}`}>
-                        {showEn && (
-                          <FormInput
-                            label="Name (EN)"
-                            value={lm.nameEn}
-                            onChange={(e) => {
-                              const next = [...form.nearbyLandmarks];
-                              next[idx] = { ...next[idx], nameEn: e.target.value };
-                              setField("nearbyLandmarks", next);
-                            }}
-                          />
-                        )}
-                        {showBn && (
-                          <FormInput
-                            label="Name (বাংলা)"
-                            value={lm.nameBn}
-                            onChange={(e) => {
-                              const next = [...form.nearbyLandmarks];
-                              next[idx] = { ...next[idx], nameBn: e.target.value };
-                              setField("nearbyLandmarks", next);
-                            }}
-                          />
-                        )}
-                        {showEn && (
-                          <FormInput
-                            label="Distance (EN)"
-                            value={lm.distanceEn}
-                            onChange={(e) => {
-                              const next = [...form.nearbyLandmarks];
-                              next[idx] = {
-                                ...next[idx],
-                                distanceEn: e.target.value,
-                              };
-                              setField("nearbyLandmarks", next);
-                            }}
-                          />
-                        )}
-                        {showBn && (
-                          <FormInput
-                            label="Distance (বাংলা)"
-                            value={lm.distanceBn}
-                            onChange={(e) => {
-                              const next = [...form.nearbyLandmarks];
-                              next[idx] = {
-                                ...next[idx],
-                                distanceBn: e.target.value,
-                              };
-                              setField("nearbyLandmarks", next);
-                            }}
-                          />
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setField(
-                            "nearbyLandmarks",
-                            form.nearbyLandmarks.filter((_, i) => i !== idx)
-                          )
-                        }
-                        className="self-end rounded-lg border border-red-200 bg-white p-2 text-[#C81E2B] hover:bg-red-50"
-                        aria-label="Remove landmark"
+                {form.nearbyLandmarks.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center text-xs text-slate-500">
+                    No nearby landmarks added yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {form.nearbyLandmarks.map((lm, idx) => (
+                      <div
+                        key={idx}
+                        className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:flex-row sm:items-end"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+                          {!isBn ? (
+                            <>
+                              <FormInput
+                                label="Landmark Name"
+                                value={lm.nameEn}
+                                placeholder="e.g. Feni Government College"
+                                onChange={(e) => {
+                                  const next = [...form.nearbyLandmarks];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    nameEn: e.target.value,
+                                  };
+                                  setField("nearbyLandmarks", next);
+                                }}
+                              />
+                              <FormInput
+                                label="Distance"
+                                value={lm.distanceEn}
+                                placeholder="e.g. 5 mins walk"
+                                onChange={(e) => {
+                                  const next = [...form.nearbyLandmarks];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    distanceEn: e.target.value,
+                                  };
+                                  setField("nearbyLandmarks", next);
+                                }}
+                              />
+                            </>
+                          ) : (
+                            <>
+                              <FormInput
+                                label="Landmark Name (বাংলা)"
+                                value={lm.nameBn}
+                                placeholder={
+                                  lm.nameEn
+                                    ? `English: ${lm.nameEn}`
+                                    : "যেমন: ফেনী সরকারি কলেজ"
+                                }
+                                onChange={(e) => {
+                                  const next = [...form.nearbyLandmarks];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    nameBn: e.target.value,
+                                  };
+                                  setField("nearbyLandmarks", next);
+                                }}
+                              />
+                              <FormInput
+                                label="Distance (বাংলা)"
+                                value={lm.distanceBn}
+                                placeholder={
+                                  lm.distanceEn
+                                    ? `English: ${lm.distanceEn}`
+                                    : "যেমন: ৫ মিনিট হাঁটার পথ"
+                                }
+                                onChange={(e) => {
+                                  const next = [...form.nearbyLandmarks];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    distanceBn: e.target.value,
+                                  };
+                                  setField("nearbyLandmarks", next);
+                                }}
+                              />
+                            </>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setField(
+                              "nearbyLandmarks",
+                              form.nearbyLandmarks.filter((_, i) => i !== idx)
+                            )
+                          }
+                          className="self-end rounded-lg border border-red-200 bg-white p-2 text-[#C81E2B] hover:bg-red-50"
+                          aria-label="Remove landmark"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}
 
-          {/* TAB 3: DESCRIPTION & AMENITIES */}
+          {/* ── TAB 3: DESCRIPTION & AMENITIES (OPTIONAL) ── */}
           {activeSection === "description-amenities" && (
             <div className="space-y-6">
-              <div className={bilingualGridCls}>
-                {showEn && (
-                  <div>
-                    <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                      <span>
-                        Summary <span className="text-[#C81E2B]">*</span>
-                      </span>
-                      <LangBadge lang="en" />
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={form.summaryEn}
-                      onChange={(e) => setField("summaryEn", e.target.value)}
-                      placeholder="Concise summary for property cards..."
-                      className={textareaCls}
-                    />
-                  </div>
-                )}
-                {showBn && (
-                  <div>
-                    <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                      <span>
-                        Summary <span className="text-[#C81E2B]">*</span>
-                      </span>
-                      <LangBadge lang="bn" />
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={form.summaryBn}
-                      onChange={(e) => setField("summaryBn", e.target.value)}
-                      placeholder="সংক্ষিপ্ত সারসংক্ষেপ..."
-                      className={textareaCls}
-                    />
-                  </div>
-                )}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  {isBn ? "Short Summary (বাংলা)" : "Short Summary"}
+                </label>
+                <textarea
+                  rows={3}
+                  value={isBn ? form.summaryBn : form.summaryEn}
+                  onChange={(e) =>
+                    setField(isBn ? "summaryBn" : "summaryEn", e.target.value)
+                  }
+                  placeholder={
+                    isBn
+                      ? form.summaryEn
+                        ? `English: ${form.summaryEn}`
+                        : "প্রকল্পের সংক্ষিপ্ত সারসংক্ষেপ..."
+                      : "Concise summary shown on property cards..."
+                  }
+                  className={textareaCls}
+                />
               </div>
 
-              <div className={bilingualGridCls}>
-                {showEn && (
-                  <div>
-                    <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                      <span>
-                        Full Description <span className="text-[#C81E2B]">*</span>
-                      </span>
-                      <LangBadge lang="en" />
-                    </label>
-                    <textarea
-                      rows={5}
-                      value={form.descriptionEn}
-                      onChange={(e) => setField("descriptionEn", e.target.value)}
-                      placeholder="Detailed architectural & lifestyle description..."
-                      className={textareaCls}
-                    />
-                  </div>
-                )}
-                {showBn && (
-                  <div>
-                    <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                      <span>
-                        Full Description <span className="text-[#C81E2B]">*</span>
-                      </span>
-                      <LangBadge lang="bn" />
-                    </label>
-                    <textarea
-                      rows={5}
-                      value={form.descriptionBn}
-                      onChange={(e) => setField("descriptionBn", e.target.value)}
-                      placeholder="বিস্তারিত বিবরণ..."
-                      className={textareaCls}
-                    />
-                  </div>
-                )}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  {isBn ? "Full Description (বাংলা)" : "Full Description"}
+                </label>
+                <textarea
+                  rows={5}
+                  value={isBn ? form.descriptionBn : form.descriptionEn}
+                  onChange={(e) =>
+                    setField(
+                      isBn ? "descriptionBn" : "descriptionEn",
+                      e.target.value
+                    )
+                  }
+                  placeholder={
+                    isBn
+                      ? form.descriptionEn
+                        ? `English: ${form.descriptionEn}`
+                        : "প্রকল্পের বিস্তারিত বিবরণ..."
+                      : "Detailed architectural & lifestyle description..."
+                  }
+                  className={textareaCls}
+                />
               </div>
 
               <div className="space-y-5 border-t border-slate-100 pt-6">
-                <div className={bilingualGridCls}>
-                  {showEn && (
-                    <TagListInput
-                      label="Amenities & Feature Tags (EN)"
-                      required
-                      values={form.amenitiesEn}
-                      onChange={(next) => setField("amenitiesEn", next)}
-                      placeholder="e.g. 24/7 Security, Rooftop Garden..."
-                    />
-                  )}
-                  {showBn && (
-                    <TagListInput
-                      label="Amenities & Feature Tags (বাংলা)"
-                      required
-                      values={form.amenitiesBn}
-                      onChange={(next) => setField("amenitiesBn", next)}
-                      placeholder="যেমন: ২৪/৭ নিরাপত্তা, ছাদ বাগান..."
-                    />
-                  )}
-                </div>
+                <TagListInput
+                  label={
+                    isBn
+                      ? "Amenities & Features (বাংলা)"
+                      : "Amenities & Features"
+                  }
+                  values={isBn ? form.amenitiesBn : form.amenitiesEn}
+                  onChange={(next) =>
+                    setField(isBn ? "amenitiesBn" : "amenitiesEn", next)
+                  }
+                  placeholder={
+                    isBn
+                      ? "যেমন: ২৪/৭ নিরাপত্তা, ছাদ বাগান..."
+                      : "e.g. 24/7 Security, Rooftop Garden..."
+                  }
+                />
 
-                <div className={bilingualGridCls}>
-                  {showEn && (
-                    <TagListInput
-                      label="Key Specs Highlights (EN)"
-                      required
-                      values={form.specsEn}
-                      onChange={(next) => setField("specsEn", next)}
-                      placeholder="e.g. Superior Materials..."
-                    />
-                  )}
-                  {showBn && (
-                    <TagListInput
-                      label="Key Specs Highlights (বাংলা)"
-                      required
-                      values={form.specsBn}
-                      onChange={(next) => setField("specsBn", next)}
-                      placeholder="যেমন: উন্নত নির্মাণসামগ্রী..."
-                    />
-                  )}
-                </div>
+                <TagListInput
+                  label={
+                    isBn ? "Key Specs Highlights (বাংলা)" : "Key Specs Highlights"
+                  }
+                  values={isBn ? form.specsBn : form.specsEn}
+                  onChange={(next) =>
+                    setField(isBn ? "specsBn" : "specsEn", next)
+                  }
+                  placeholder={
+                    isBn
+                      ? "যেমন: উন্নত নির্মাণসামগ্রী..."
+                      : "e.g. Superior Materials, Earthquake Resistant..."
+                  }
+                />
 
-                <div className={bilingualGridCls}>
-                  {showEn && (
-                    <TagListInput
-                      label="Floor Highlights (EN)"
-                      required
-                      values={form.floorHighlightsEn}
-                      onChange={(next) => setField("floorHighlightsEn", next)}
-                      placeholder="e.g. Cross-ventilated layout..."
-                    />
-                  )}
-                  {showBn && (
-                    <TagListInput
-                      label="Floor Highlights (বাংলা)"
-                      required
-                      values={form.floorHighlightsBn}
-                      onChange={(next) => setField("floorHighlightsBn", next)}
-                      placeholder="যেমন: পর্যাপ্ত আলো-বাতাস..."
-                    />
-                  )}
-                </div>
+                <TagListInput
+                  label={isBn ? "Floor Highlights (বাংলা)" : "Floor Highlights"}
+                  values={
+                    isBn ? form.floorHighlightsBn : form.floorHighlightsEn
+                  }
+                  onChange={(next) =>
+                    setField(
+                      isBn ? "floorHighlightsBn" : "floorHighlightsEn",
+                      next
+                    )
+                  }
+                  placeholder={
+                    isBn
+                      ? "যেমন: পর্যাপ্ত আলো-বাতাস..."
+                      : "e.g. Cross-ventilated layout, Spacious balconies..."
+                  }
+                />
               </div>
             </div>
           )}
 
-          {/* TAB 4: GALLERY & FLOOR PLANS */}
+          {/* ── TAB 4: GALLERY & FLOOR PLANS (OPTIONAL) ── */}
           {activeSection === "media-floor-plans" && (
             <div className="space-y-8">
               <GalleryDropzoneSection
@@ -1579,8 +1585,8 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                 items={form.exteriorGallery}
                 onChange={(next) => setField("exteriorGallery", next)}
                 propertyId={propertyId}
-                showEn={showEn}
-                showBn={showBn}
+                showEn={!isBn}
+                showBn={isBn}
               />
 
               <div className="border-t border-slate-100 pt-6">
@@ -1589,8 +1595,8 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                   items={form.interiorGallery}
                   onChange={(next) => setField("interiorGallery", next)}
                   propertyId={propertyId}
-                  showEn={showEn}
-                  showBn={showBn}
+                  showEn={!isBn}
+                  showBn={isBn}
                 />
               </div>
 
@@ -1605,7 +1611,7 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                       </span>
                     </h3>
                     <p className="text-xs text-slate-500">
-                      Add unit floor plan layouts, dimensions, and room counts.
+                      Add unit floor plan drawings, sizes, and room counts.
                     </p>
                   </div>
                   <button
@@ -1674,184 +1680,99 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                       />
 
                       <div className="grid grid-cols-1 gap-2.5">
-                      {showEn && (
                         <FormInput
-                          label="Label (EN)"
-                          value={fp.labelEn}
+                          label={isBn ? "Label (বাংলা)" : "Label"}
+                          value={isBn ? fp.labelBn : fp.labelEn}
                           onChange={(e) => {
                             const next = [...form.floorPlans];
-                            next[idx] = { ...next[idx], labelEn: e.target.value };
+                            next[idx] = isBn
+                              ? { ...next[idx], labelBn: e.target.value }
+                              : { ...next[idx], labelEn: e.target.value };
                             setField("floorPlans", next);
                           }}
-                          placeholder="e.g. Type A"
+                          placeholder={isBn ? "যেমন: টাইপ এ" : "e.g. Type A"}
                         />
-                      )}
-                      {showBn && (
                         <FormInput
-                          label="Label (বাংলা)"
-                          value={fp.labelBn}
+                          label={isBn ? "Size (বাংলা)" : "Size"}
+                          value={isBn ? fp.sizeSqFtBn : fp.sizeSqFt}
                           onChange={(e) => {
                             const next = [...form.floorPlans];
-                            next[idx] = { ...next[idx], labelBn: e.target.value };
+                            next[idx] = isBn
+                              ? { ...next[idx], sizeSqFtBn: e.target.value }
+                              : { ...next[idx], sizeSqFt: e.target.value };
                             setField("floorPlans", next);
                           }}
-                          placeholder="e.g. টাইপ এ"
+                          placeholder={isBn ? "১,৪৫০ বর্গফুট" : "1,450 Sq. Ft."}
                         />
-                      )}
-                      {showEn && (
-                        <FormInput
-                          label="Size (EN)"
-                          value={fp.sizeSqFt}
-                          onChange={(e) => {
-                            const next = [...form.floorPlans];
-                            next[idx] = { ...next[idx], sizeSqFt: e.target.value };
-                            setField("floorPlans", next);
-                          }}
-                          placeholder="1,450 Sq. Ft."
-                        />
-                      )}
-                      {showBn && (
-                        <FormInput
-                          label="Size (বাংলা)"
-                          value={fp.sizeSqFtBn}
-                          onChange={(e) => {
-                            const next = [...form.floorPlans];
-                            next[idx] = {
-                              ...next[idx],
-                              sizeSqFtBn: e.target.value,
-                            };
-                            setField("floorPlans", next);
-                          }}
-                          placeholder="১,৪৫০ বর্গফুট"
-                        />
-                      )}
-                      {showEn && (
-                        <FormInput
-                          label="Bedrooms (EN)"
-                          value={fp.bedrooms}
-                          onChange={(e) => {
-                            const next = [...form.floorPlans];
-                            next[idx] = { ...next[idx], bedrooms: e.target.value };
-                            setField("floorPlans", next);
-                          }}
-                        />
-                      )}
-                      {showBn && (
-                        <FormInput
-                          label="Bedrooms (বাংলা)"
-                          value={fp.bedroomsBn}
-                          onChange={(e) => {
-                            const next = [...form.floorPlans];
-                            next[idx] = {
-                              ...next[idx],
-                              bedroomsBn: e.target.value,
-                            };
-                            setField("floorPlans", next);
-                          }}
-                        />
-                      )}
-                      {showEn && (
-                        <FormInput
-                          label="Bathrooms (EN)"
-                          value={fp.bathrooms}
-                          onChange={(e) => {
-                            const next = [...form.floorPlans];
-                            next[idx] = {
-                              ...next[idx],
-                              bathrooms: e.target.value,
-                            };
-                            setField("floorPlans", next);
-                          }}
-                        />
-                      )}
-                      {showBn && (
-                        <FormInput
-                          label="Bathrooms (বাংলা)"
-                          value={fp.bathroomsBn}
-                          onChange={(e) => {
-                            const next = [...form.floorPlans];
-                            next[idx] = {
-                              ...next[idx],
-                              bathroomsBn: e.target.value,
-                            };
-                            setField("floorPlans", next);
-                          }}
-                        />
-                      )}
-                      {showEn && (
-                        <FormInput
-                          label="Balconies (EN)"
-                          value={fp.balconies}
-                          onChange={(e) => {
-                            const next = [...form.floorPlans];
-                            next[idx] = {
-                              ...next[idx],
-                              balconies: e.target.value,
-                            };
-                            setField("floorPlans", next);
-                          }}
-                        />
-                      )}
-                      {showBn && (
-                        <FormInput
-                          label="Balconies (বাংলা)"
-                          value={fp.balconiesBn}
-                          onChange={(e) => {
-                            const next = [...form.floorPlans];
-                            next[idx] = {
-                              ...next[idx],
-                              balconiesBn: e.target.value,
-                            };
-                            setField("floorPlans", next);
-                          }}
-                        />
-                      )}
-                    </div>
+                        <div className="grid grid-cols-3 gap-2">
+                          <FormInput
+                            label={isBn ? "বেড" : "Beds"}
+                            value={isBn ? fp.bedroomsBn : fp.bedrooms}
+                            onChange={(e) => {
+                              const next = [...form.floorPlans];
+                              next[idx] = isBn
+                                ? { ...next[idx], bedroomsBn: e.target.value }
+                                : { ...next[idx], bedrooms: e.target.value };
+                              setField("floorPlans", next);
+                            }}
+                            placeholder="3"
+                          />
+                          <FormInput
+                            label={isBn ? "বাথ" : "Baths"}
+                            value={isBn ? fp.bathroomsBn : fp.bathrooms}
+                            onChange={(e) => {
+                              const next = [...form.floorPlans];
+                              next[idx] = isBn
+                                ? { ...next[idx], bathroomsBn: e.target.value }
+                                : { ...next[idx], bathrooms: e.target.value };
+                              setField("floorPlans", next);
+                            }}
+                            placeholder="3"
+                          />
+                          <FormInput
+                            label={isBn ? "বারান্দা" : "Balcony"}
+                            value={isBn ? fp.balconiesBn : fp.balconies}
+                            onChange={(e) => {
+                              const next = [...form.floorPlans];
+                              next[idx] = isBn
+                                ? { ...next[idx], balconiesBn: e.target.value }
+                                : { ...next[idx], balconies: e.target.value };
+                              setField("floorPlans", next);
+                            }}
+                            placeholder="2"
+                          />
+                        </div>
+                      </div>
 
-                    <div className="grid grid-cols-1 gap-2.5">
-                      {showEn && (
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-slate-700">
-                            Highlights (EN, one per line)
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={joinLines(fp.highlightsEn)}
-                            onChange={(e) => {
-                              const next = [...form.floorPlans];
-                              next[idx] = {
-                                ...next[idx],
-                                highlightsEn: splitLines(e.target.value),
-                              };
-                              setField("floorPlans", next);
-                            }}
-                            className={textareaCls}
-                          />
-                        </div>
-                      )}
-                      {showBn && (
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-slate-700">
-                            Highlights (বাংলা, one per line)
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={joinLines(fp.highlightsBn)}
-                            onChange={(e) => {
-                              const next = [...form.floorPlans];
-                              next[idx] = {
-                                ...next[idx],
-                                highlightsBn: splitLines(e.target.value),
-                              };
-                              setField("floorPlans", next);
-                            }}
-                            className={textareaCls}
-                          />
-                        </div>
-                      )}
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-slate-700">
+                          {isBn
+                            ? "Highlights (বাংলা, প্রতি লাইনে একটি)"
+                            : "Highlights (one per line)"}
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={joinLines(
+                            isBn ? fp.highlightsBn : fp.highlightsEn
+                          )}
+                          onChange={(e) => {
+                            const next = [...form.floorPlans];
+                            next[idx] = isBn
+                              ? {
+                                  ...next[idx],
+                                  highlightsBn: splitLines(e.target.value),
+                                }
+                              : {
+                                  ...next[idx],
+                                  highlightsEn: splitLines(e.target.value),
+                                };
+                            setField("floorPlans", next);
+                          }}
+                          className={textareaCls}
+                        />
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
 
                   <button
                     type="button"
@@ -1875,7 +1796,7 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                         },
                       ])
                     }
-                    className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-4 text-center transition-colors hover:border-[#0B1648]/50 hover:bg-slate-50"
+                    className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-4 text-center transition-colors hover:border-[#0B1648]/50 hover:bg-slate-50"
                   >
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-[#0B1648] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                       <Plus className="h-4 w-4" />
@@ -1884,7 +1805,7 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                       Add Floor Plan
                     </span>
                     <span className="mt-1 inline-flex items-center rounded bg-slate-200/70 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600">
-                      4:3 Floor Plan
+                      4:3 Drawing
                     </span>
                   </button>
                 </div>
@@ -1907,21 +1828,23 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
               <span />
             )}
 
-            {nextSection ? (
-              <button
-                type="button"
-                onClick={() => switchSection(nextSection.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1648] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0B1648]/90"
-              >
-                Next: {nextSection.label}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            ) : (
+            <div className="flex items-center gap-2.5">
+              {nextSection && (
+                <button
+                  type="button"
+                  onClick={() => switchSection(nextSection.id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-[#0B1648] transition-colors hover:bg-slate-50"
+                >
+                  Optional: {nextSection.label}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+
               <button
                 type="button"
                 disabled={isPublishing}
                 onClick={() => void handlePublishOrUpdate()}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#C81E2B] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#C81E2B]/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0B1648] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0B1648]/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isPublishing ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1932,9 +1855,9 @@ export function PropertyEditWorkspace({ propertyId }: PropertyEditWorkspaceProps
                   ? "Publishing..."
                   : publicationStatus === "PUBLISHED"
                     ? "Update Property"
-                    : "Publish Property"}
+                    : "Publish Now"}
               </button>
-            )}
+            </div>
           </div>
         </section>
       </div>

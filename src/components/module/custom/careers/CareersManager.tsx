@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Briefcase,
   CheckCircle2,
@@ -84,6 +85,7 @@ export function CareersManager({
   initialApplicationsTotal = 0,
   initialError = null,
 }: CareersManagerProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<ActiveTab>("jobs");
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -125,11 +127,13 @@ export function CareersManager({
     async (overrides?: {
       department?: JobDepartment | "";
       isActive?: "" | "true" | "false";
+      silent?: boolean;
     }) => {
       const nextDept = overrides?.department ?? deptFilter;
       const nextActive = overrides?.isActive ?? activeFilter;
+      const silent = Boolean(overrides?.silent);
 
-      setIsLoadingJobs(true);
+      if (!silent) setIsLoadingJobs(true);
       try {
         const res = await getAdminJobOpeningsList({
           department: nextDept,
@@ -137,19 +141,21 @@ export function CareersManager({
         });
         if (res.success && Array.isArray(res.data)) {
           setJobs(res.data);
-        } else {
+        } else if (!silent) {
           setFeedback({
             type: "error",
             text: res.message || "Failed to load job openings.",
           });
         }
       } catch {
-        setFeedback({
-          type: "error",
-          text: "Failed to load job openings from server.",
-        });
+        if (!silent) {
+          setFeedback({
+            type: "error",
+            text: "Failed to load job openings from server.",
+          });
+        }
       } finally {
-        setIsLoadingJobs(false);
+        if (!silent) setIsLoadingJobs(false);
       }
     },
     [deptFilter, activeFilter]
@@ -160,12 +166,14 @@ export function CareersManager({
       page?: number;
       searchTerm?: string;
       status?: ApplicationStatus | "";
+      silent?: boolean;
     }) => {
       const nextPage = overrides?.page ?? appPage;
       const nextSearch = overrides?.searchTerm ?? appSearch;
       const nextStatus = overrides?.status ?? appStatusFilter;
+      const silent = Boolean(overrides?.silent);
 
-      setIsLoadingApps(true);
+      if (!silent) setIsLoadingApps(true);
       try {
         const res = await getApplicationsList({
           page: nextPage,
@@ -176,43 +184,56 @@ export function CareersManager({
         if (res.success && Array.isArray(res.data)) {
           setApplications(res.data);
           setApplicationsTotal(res.meta?.total ?? res.data.length);
-        } else {
+        } else if (!silent) {
           setFeedback({
             type: "error",
             text: res.message || "Failed to load applications.",
           });
         }
       } catch {
-        setFeedback({
-          type: "error",
-          text: "Failed to load applications from server.",
-        });
+        if (!silent) {
+          setFeedback({
+            type: "error",
+            text: "Failed to load applications from server.",
+          });
+        }
       } finally {
-        setIsLoadingApps(false);
+        if (!silent) setIsLoadingApps(false);
       }
     },
     [appPage, appSearch, appStatusFilter]
   );
 
   const handleToggleJobActive = async (job: IJobOpening) => {
+    const nextActive = !job.isActive;
+    const prevJobs = jobs;
+
+    // Optimistic UI update
     setTogglingJobId(job.id);
+    setJobs((prev) =>
+      prev.map((j) => (j.id === job.id ? { ...j, isActive: nextActive } : j))
+    );
+
     try {
       const res = await updateJobOpeningAction(job.id, {
-        isActive: !job.isActive,
+        isActive: nextActive,
       });
       if (res.success) {
         setFeedback({
           type: "success",
-          text: `"${job.titleEn}" marked as ${!job.isActive ? "Active" : "Inactive"}.`,
+          text: `"${job.titleEn}" marked as ${nextActive ? "Active" : "Inactive"}.`,
         });
-        await fetchJobs();
+        void fetchJobs({ silent: true });
+        router.refresh();
       } else {
+        setJobs(prevJobs);
         setFeedback({
           type: "error",
           text: res.message || "Failed to update job status.",
         });
       }
     } catch {
+      setJobs(prevJobs);
       setFeedback({
         type: "error",
         text: "Unexpected error while toggling job status.",
@@ -224,35 +245,59 @@ export function CareersManager({
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    const target = deleteTarget;
+    const prevJobs = jobs;
+    const prevApps = applications;
+    const prevAppsTotal = applicationsTotal;
+
+    // Optimistic removal & instant modal close
+    setDeleteTarget(null);
     setIsDeleting(true);
+    if (target.kind === "job") {
+      setJobs((prev) => prev.filter((j) => j.id !== target.id));
+    } else {
+      setApplications((prev) => prev.filter((a) => a.id !== target.id));
+      setApplicationsTotal((prev) => Math.max(0, prev - 1));
+    }
+
     try {
       const res =
-        deleteTarget.kind === "job"
-          ? await deleteJobOpeningAction(deleteTarget.id)
-          : await deleteApplicationAction(deleteTarget.id);
+        target.kind === "job"
+          ? await deleteJobOpeningAction(target.id)
+          : await deleteApplicationAction(target.id);
 
       if (res.success) {
         setFeedback({
           type: "success",
           text: `${
-            deleteTarget.kind === "job" ? "Job opening" : "Application"
-          } "${deleteTarget.label}" deleted.`,
+            target.kind === "job" ? "Job opening" : "Application"
+          } "${target.label}" deleted.`,
         });
-        const kind = deleteTarget.kind;
-        setDeleteTarget(null);
-        if (kind === "job") {
-          await fetchJobs();
+        if (target.kind === "job") {
+          void fetchJobs({ silent: true });
         } else {
-          setAppPage(1);
-          await fetchApplications({ page: 1 });
+          void fetchApplications({ silent: true });
         }
+        router.refresh();
       } else {
+        if (target.kind === "job") {
+          setJobs(prevJobs);
+        } else {
+          setApplications(prevApps);
+          setApplicationsTotal(prevAppsTotal);
+        }
         setFeedback({
           type: "error",
           text: res.message || "Failed to delete record.",
         });
       }
     } catch {
+      if (target.kind === "job") {
+        setJobs(prevJobs);
+      } else {
+        setApplications(prevApps);
+        setApplicationsTotal(prevAppsTotal);
+      }
       setFeedback({
         type: "error",
         text: "Unexpected error while deleting record.",
@@ -647,9 +692,18 @@ export function CareersManager({
           key={editingJob?.id ?? "new-job"}
           job={editingJob}
           onClose={() => setJobModalOpen(false)}
-          onSaved={(msg) => {
+          onSaved={(msg, savedJob) => {
+            if (savedJob) {
+              setJobs((prev) => {
+                const exists = prev.some((j) => j.id === savedJob.id);
+                return exists
+                  ? prev.map((j) => (j.id === savedJob.id ? savedJob : j))
+                  : [savedJob, ...prev];
+              });
+            }
             setFeedback({ type: "success", text: msg });
-            void fetchJobs();
+            void fetchJobs({ silent: true });
+            router.refresh();
           }}
         />
       )}
@@ -660,9 +714,15 @@ export function CareersManager({
           key={reviewingApp.id}
           application={reviewingApp}
           onClose={() => setReviewingApp(null)}
-          onSaved={(msg) => {
+          onSaved={(msg, updatedApp) => {
+            if (updatedApp) {
+              setApplications((prev) =>
+                prev.map((a) => (a.id === updatedApp.id ? updatedApp : a))
+              );
+            }
             setFeedback({ type: "success", text: msg });
-            void fetchApplications();
+            void fetchApplications({ silent: true });
+            router.refresh();
           }}
         />
       )}

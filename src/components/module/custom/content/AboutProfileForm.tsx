@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { aboutData } from "../../../../data/aboutData";
 import { updateAboutContentAction } from "../../../../services/custom/content.service";
@@ -46,6 +47,7 @@ export function AboutProfileForm({
   onSaved,
   onError,
 }: AboutProfileFormProps) {
+  const router = useRouter();
   const [stats, setStats] = useState<ICorporateStat[]>(
     initialAbout?.stats && initialAbout.stats.length > 0
       ? initialAbout.stats
@@ -91,6 +93,7 @@ export function AboutProfileForm({
 
       setStats(res.data.stats ?? cleanedStats);
       onSaved(res.data, "Company stats updated successfully.");
+      router.refresh();
     } catch {
       onError("Unexpected error while updating company stats.");
     } finally {

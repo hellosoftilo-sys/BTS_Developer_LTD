@@ -859,7 +859,7 @@ export default function PropertiesPageView({
               </div>
 
               <Link
-                href="/#contact"
+                href="/contact"
                 className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#C81E2B] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9F1220]"
               >
                 <span>{isBn ? "যোগাযোগ করুন" : "Contact Us"}</span>
