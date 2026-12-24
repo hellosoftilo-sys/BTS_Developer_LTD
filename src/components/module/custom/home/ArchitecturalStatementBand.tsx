@@ -26,16 +26,16 @@ export default function ArchitecturalStatementBand() {
       data-living-label-bn="দর্শন"
       data-living-dark="true"
       aria-label={isBn ? "স্থাপত্যিক দর্শন" : "Architectural Statement"}
-      className="relative z-25 w-full overflow-hidden bg-white py-12 md:py-16"
+      className="relative z-25 w-full bg-white py-12 md:py-16"
     >
       <div
-        className="living-aperture relative mx-auto flex h-[42vh] max-w-7xl items-center justify-center overflow-hidden bg-[#081426] md:h-[50vh]"
-        style={{ clipPath: "inset(0)" }}
+        className="relative mx-auto flex h-[42vh] max-w-7xl items-center justify-center bg-[#081426] md:h-[50vh]"
+        style={{ clipPath: "inset(0)", WebkitClipPath: "inset(0)" }}
       >
-        {/* Viewport-fixed image clipped strictly to this band — works on mobile & desktop */}
+        {/* Viewport-fixed image clipped strictly to this band — works on both mobile & desktop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0"
+          className="pointer-events-none fixed top-0 left-0 z-0 h-[100lvh] w-full"
         >
           <Image
             src="/architectural-statement.jpg"

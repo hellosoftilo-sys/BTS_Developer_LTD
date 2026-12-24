@@ -43,6 +43,24 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Restore tactile pointer cursor on interactive elements (Tailwind CSS v4 defaults button to default cursor) */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled {
+    cursor: not-allowed;
+  }
+}
+
 html[lang="bn"] body {
   font-family: var(--font-bn), "Noto Sans Bengali", sans-serif;
   letter-spacing: 0 !important;
