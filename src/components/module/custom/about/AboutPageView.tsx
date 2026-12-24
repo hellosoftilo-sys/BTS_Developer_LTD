@@ -640,7 +640,7 @@ export default function AboutPageView({ stats }: AboutPageViewProps) {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/#contact"
+                href="/contact"
                 className="inline-flex w-full items-center justify-center rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:w-auto"
               >
                 {pick(
