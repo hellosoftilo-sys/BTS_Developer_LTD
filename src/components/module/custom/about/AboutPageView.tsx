@@ -5,13 +5,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/src/context/LanguageContext";
-import { aboutData } from "@/src/data/aboutData";
+import { aboutData, type AboutStat } from "@/src/data/aboutData";
 import FallbackImage from "@/src/components/module/custom/common/FallbackImage";
 import Reveal from "@/src/components/module/custom/common/Reveal";
 
 const BN_NUMERALS = ["০১", "০২", "০৩", "০৪", "০৫"];
 
-export default function AboutPageView() {
+export interface AboutPageViewProps {
+  stats?: AboutStat[];
+}
+
+export default function AboutPageView({ stats }: AboutPageViewProps) {
+  const displayStats = stats && stats.length > 0 ? stats : aboutData.stats;
   const { lang } = useLanguage();
   const isBn = lang === "bn";
   const [portraitFailed, setPortraitFailed] = useState(false);
@@ -143,13 +148,13 @@ export default function AboutPageView() {
         {/* Hairline-divided 4-column Stats Ledger */}
         <Reveal delayMs={120}>
           <div className="mt-14 grid grid-cols-2 gap-y-8 border-y border-slate-200 py-8 md:mt-20 md:grid-cols-4 md:gap-y-0 md:divide-x md:divide-slate-200">
-            {aboutData.stats.map((stat, idx) => (
+            {displayStats.map((stat, idx) => (
               <div
-                key={stat.labelEn}
+                key={`${stat.labelEn}-${idx}`}
                 className={`flex flex-col justify-center ${
                   idx === 0
                     ? "pr-4 md:pr-8"
-                    : idx === aboutData.stats.length - 1
+                    : idx === displayStats.length - 1
                       ? "pl-4 md:pl-8"
                       : "px-4 md:px-8"
                 }`}

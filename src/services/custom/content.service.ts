@@ -33,6 +33,8 @@ export const updateAboutContentAction = async (
   const parsed = await parseApiResponse<IAboutContent>(res);
   if (parsed.success) {
     revalidatePath(CONTENT_ADMIN_PATH);
+    revalidatePath("/about");
+    revalidatePath("/");
   }
   return parsed;
 };

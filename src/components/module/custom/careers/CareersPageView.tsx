@@ -23,11 +23,16 @@ import {
   CULTURE_PILLARS,
   DEPARTMENTS,
   HIRING_STEPS,
-  JOB_OPENINGS,
   type CulturePillar,
   type DepartmentKey,
-  type JobOpening,
 } from "@/src/data/careers";
+import { submitApplicationAction } from "@/src/services/custom/careers.service";
+import type { IJobOpening } from "@/src/types/careers.types";
+
+export interface CareersPageViewProps {
+  initialJobs: IJobOpening[];
+  initialError?: string | null;
+}
 
 const MAX_CV_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 const ALLOWED_CV_EXTENSIONS = [".pdf", ".doc", ".docx"];
@@ -69,7 +74,10 @@ function renderCultureIcon(iconName: CulturePillar["iconName"]) {
   }
 }
 
-export default function CareersPageView() {
+export default function CareersPageView({
+  initialJobs,
+  initialError = null,
+}: CareersPageViewProps) {
   const { lang } = useLanguage();
   const isBn = lang === "bn";
   const pick = (en: string, bn: string) => (isBn ? bn : en);
@@ -78,17 +86,21 @@ export default function CareersPageView() {
   const [expandedJobs, setExpandedJobs] = useState<Record<string, boolean>>({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState<ApplicationFormState>(INITIAL_FORM);
+  const [selectedJobOpeningId, setSelectedJobOpeningId] = useState<
+    string | null
+  >(null);
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedPosition, setSubmittedPosition] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const filteredJobs = useMemo(() => {
-    if (activeDept === "all") return JOB_OPENINGS;
-    return JOB_OPENINGS.filter((job) => job.department === activeDept);
-  }, [activeDept]);
+    if (activeDept === "all") return initialJobs;
+    return initialJobs.filter((job) => job.department === activeDept);
+  }, [activeDept, initialJobs]);
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -110,13 +122,21 @@ export default function CareersPageView() {
     setExpandedJobs((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const openApplicationModal = (positionTitle: string) => {
+  const openApplicationModal = (
+    positionTitle: string,
+    jobOpeningId: string | null = null
+  ) => {
     setForm({
       ...INITIAL_FORM,
       position: positionTitle,
     });
+    setSelectedJobOpeningId(jobOpeningId);
     setCvFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     setErrors({});
+    setSubmitError(null);
     setSubmittedPosition(null);
     setIsModalOpen(true);
   };
@@ -256,38 +276,67 @@ export default function CareersPageView() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validateForm()) return;
 
     setIsSubmitting(true);
 
-    // Structured payload ready for `/api/careers/apply` integration
-    // const payload = new FormData();
-    // payload.append("fullName", form.fullName.trim());
-    // payload.append("phone", form.phone.trim());
-    // payload.append("email", form.email.trim());
-    // payload.append("position", form.position);
-    // payload.append("experienceYears", form.experienceYears.trim());
-    // payload.append("portfolioUrl", form.portfolioUrl.trim());
-    // payload.append("coverNote", form.coverNote.trim());
-    // if (cvFile) payload.append("cv", cvFile);
+    try {
+      const payload = new FormData();
+      if (selectedJobOpeningId) {
+        payload.append("jobOpeningId", selectedJobOpeningId);
+      }
+      payload.append("fullName", form.fullName.trim());
+      payload.append("phone", form.phone.trim());
+      payload.append("email", form.email.trim());
+      payload.append("position", form.position.trim());
+      payload.append("experienceYears", form.experienceYears.trim());
+      if (form.portfolioUrl.trim()) {
+        payload.append("portfolioUrl", form.portfolioUrl.trim());
+      }
+      if (form.coverNote.trim()) {
+        payload.append("coverNote", form.coverNote.trim());
+      }
+      if (cvFile) {
+        payload.append("cv", cvFile);
+      }
 
-    await new Promise((resolve) => setTimeout(resolve, 450));
+      const res = await submitApplicationAction(payload);
+      if (!res.success) {
+        setSubmitError(
+          res.message ||
+            pick(
+              "Failed to submit your application. Please try again.",
+              "আপনার আবেদন জমা দিতে ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
+            )
+        );
+        return;
+      }
 
-    setIsSubmitting(false);
-    setSubmittedPosition(form.position);
+      setSubmittedPosition(form.position);
+    } catch {
+      setSubmitError(
+        pick(
+          "An unexpected error occurred while submitting your application. Please try again.",
+          "আবেদন জমা দেওয়ার সময় একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
+        )
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const getPositionLabel = (job: JobOpening) =>
+  const getPositionLabel = (job: IJobOpening) =>
     isBn ? job.titleBn : job.titleEn;
 
   const selectedPositionDisplay = useMemo(() => {
     if (submittedPosition === GENERAL_APPLICATION_VALUE) {
       return isBn ? "সাধারণ আবেদন (General CV)" : "General Application";
     }
-    const found = JOB_OPENINGS.find((j) => j.titleEn === submittedPosition);
+    const found = initialJobs.find((j) => j.titleEn === submittedPosition);
     if (found) return isBn ? found.titleBn : found.titleEn;
     return submittedPosition ?? "";
-  }, [submittedPosition, isBn]);
+  }, [submittedPosition, isBn, initialJobs]);
 
   return (
     <div
@@ -481,121 +530,188 @@ export default function CareersPageView() {
 
           {/* Job Cards */}
           <div className="space-y-5">
-            {filteredJobs.map((job) => {
-              const isExpanded = Boolean(expandedJobs[job.id]);
-              return (
-                <article
-                  key={job.id}
-                  className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-[#0F2442]/30 sm:p-7"
+            {initialError && initialJobs.length === 0 ? (
+              <div
+                role="alert"
+                className="rounded-xl border border-[#C81E2B]/25 bg-red-50/70 p-6 text-center sm:p-8"
+              >
+                <p className="text-base font-semibold text-[#0B1648]">
+                  {pick(
+                    "Unable to load current openings right now.",
+                    "এই মুহূর্তে বর্তমান নিয়োগ বিজ্ঞপ্তিগুলো লোড করা যাচ্ছে না।"
+                  )}
+                </p>
+                <p className="mt-1.5 text-sm text-slate-600">
+                  {pick(
+                    "Please try refreshing the page or send us your General CV directly.",
+                    "অনুগ্রহ করে পেজটি রিফ্রেশ করুন অথবা সরাসরি আপনার সাধারণ সিভি পাঠান।"
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openApplicationModal(GENERAL_APPLICATION_VALUE)}
+                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#C81E2B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#A61722]"
                 >
-                  <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-[#0B1648]">
-                          {pick(job.departmentLabelEn, job.departmentLabelBn)}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                          <MapPin className="h-3.5 w-3.5 text-[#C81E2B]" aria-hidden="true" />
-                          {pick(job.locationEn, job.locationBn)}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                          <Briefcase className="h-3.5 w-3.5 text-[#0F2442]" aria-hidden="true" />
-                          {pick(job.employmentTypeEn, job.employmentTypeBn)}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                          <Clock className="h-3.5 w-3.5 text-[#0F2442]" aria-hidden="true" />
-                          {pick(job.experienceEn, job.experienceBn)}
-                        </span>
+                  <span>{pick("Send General CV", "সাধারণ সিভি পাঠান")}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            ) : filteredJobs.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
+                <p className="text-base font-semibold text-[#0B1648]">
+                  {activeDept === "all"
+                    ? pick(
+                        "No open positions listed at the moment.",
+                        "এই মুহূর্তে কোনো সক্রিয় নিয়োগ বিজ্ঞপ্তি নেই।"
+                      )
+                    : pick(
+                        "No open positions in this department right now.",
+                        "এই বিভাগে বর্তমানে কোনো খোলা পদ নেই।"
+                      )}
+                </p>
+                <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
+                  {pick(
+                    "You can still share your CV for future openings with our team in Feni.",
+                    "ভবিষ্যতের সুযোগের জন্য আপনি আমাদের ফেনী টিমের কাছে আপনার সিভি পাঠিয়ে রাখতে পারেন।"
+                  )}
+                </p>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                  {activeDept !== "all" && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveDept("all")}
+                      className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0F2442] transition-colors hover:bg-slate-100"
+                    >
+                      {pick("View All Departments", "সকল বিভাগ দেখুন")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => openApplicationModal(GENERAL_APPLICATION_VALUE)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#0B1648] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0F2442]"
+                  >
+                    <span>{pick("Send General CV", "সাধারণ সিভি পাঠান")}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              filteredJobs.map((job) => {
+                const isExpanded = Boolean(expandedJobs[job.id]);
+                return (
+                  <article
+                    key={job.id}
+                    className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-[#0F2442]/30 sm:p-7"
+                  >
+                    <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-[#0B1648]">
+                            {pick(job.departmentLabelEn, job.departmentLabelBn)}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                            <MapPin className="h-3.5 w-3.5 text-[#C81E2B]" aria-hidden="true" />
+                            {pick(job.locationEn, job.locationBn)}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                            <Briefcase className="h-3.5 w-3.5 text-[#0F2442]" aria-hidden="true" />
+                            {pick(job.employmentTypeEn, job.employmentTypeBn)}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                            <Clock className="h-3.5 w-3.5 text-[#0F2442]" aria-hidden="true" />
+                            {pick(job.experienceEn, job.experienceBn)}
+                          </span>
+                        </div>
+
+                        <h3 className="text-xl font-bold text-[#0B1648]">
+                          {getPositionLabel(job)}
+                        </h3>
+
+                        <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+                          {pick(job.summaryEn, job.summaryBn)}
+                        </p>
                       </div>
 
-                      <h3 className="text-xl font-bold text-[#0B1648]">
-                        {getPositionLabel(job)}
-                      </h3>
+                      <div className="flex shrink-0 flex-wrap items-center gap-3 lg:pt-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleJobDetails(job.id)}
+                          aria-expanded={isExpanded}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-[#0F2442] transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/30 sm:text-sm"
+                        >
+                          <span>
+                            {isExpanded
+                              ? pick("Hide Details", "বিস্তারিত লুকান")
+                              : pick(
+                                  "Responsibilities & Requirements",
+                                  "দায়িত্ব ও যোগ্যতা"
+                                )}
+                          </span>
+                          {isExpanded ? (
+                            <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
 
-                      <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
-                        {pick(job.summaryEn, job.summaryBn)}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 flex-wrap items-center gap-3 lg:pt-1">
-                      <button
-                        type="button"
-                        onClick={() => toggleJobDetails(job.id)}
-                        aria-expanded={isExpanded}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-[#0F2442] transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2442]/30 sm:text-sm"
-                      >
-                        <span>
-                          {isExpanded
-                            ? pick("Hide Details", "বিস্তারিত লুকান")
-                            : pick(
-                                "Responsibilities & Requirements",
-                                "দায়িত্ব ও যোগ্যতা"
-                              )}
-                        </span>
-                        {isExpanded ? (
-                          <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => openApplicationModal(job.titleEn)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#C81E2B] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]/40 sm:text-sm"
-                      >
-                        <span>{pick("Apply Now", "আবেদন করুন")}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Expandable Responsibilities & Requirements */}
-                  {isExpanded && (
-                    <div className="mt-6 grid grid-cols-1 gap-6 border-t border-slate-200 pt-6 md:grid-cols-2">
-                      <div>
-                        <h4 className="mb-3 text-sm font-bold uppercase text-[#0B1648]">
-                          {pick("Key Responsibilities", "প্রধান দায়িত্বসমূহ")}
-                        </h4>
-                        <ul className="space-y-2 text-sm text-slate-600">
-                          {(isBn
-                            ? job.responsibilitiesBn
-                            : job.responsibilitiesEn
-                          ).map((item) => (
-                            <li key={item} className="flex items-start gap-2.5">
-                              <span
-                                aria-hidden="true"
-                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]"
-                              />
-                              <span className="leading-relaxed">{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <button
+                          type="button"
+                          onClick={() => openApplicationModal(job.titleEn, job.id)}
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#C81E2B] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#A61722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]/40 sm:text-sm"
+                        >
+                          <span>{pick("Apply Now", "আবেদন করুন")}</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
                       </div>
+                    </div>
 
-                      <div>
-                        <h4 className="mb-3 text-sm font-bold uppercase text-[#0B1648]">
-                          {pick("Requirements", "প্রয়োজনীয় যোগ্যতা")}
-                        </h4>
-                        <ul className="space-y-2 text-sm text-slate-600">
-                          {(isBn ? job.requirementsBn : job.requirementsEn).map(
-                            (item) => (
-                              <li key={item} className="flex items-start gap-2.5">
+                    {/* Expandable Responsibilities & Requirements */}
+                    {isExpanded && (
+                      <div className="mt-6 grid grid-cols-1 gap-6 border-t border-slate-200 pt-6 md:grid-cols-2">
+                        <div>
+                          <h4 className="mb-3 text-sm font-bold uppercase text-[#0B1648]">
+                            {pick("Key Responsibilities", "প্রধান দায়িত্বসমূহ")}
+                          </h4>
+                          <ul className="space-y-2 text-sm text-slate-600">
+                            {(isBn
+                              ? job.responsibilitiesBn
+                              : job.responsibilitiesEn
+                            ).map((item, idx) => (
+                              <li key={`${job.id}-resp-${idx}`} className="flex items-start gap-2.5">
                                 <span
                                   aria-hidden="true"
-                                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F2442]"
+                                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C81E2B]"
                                 />
                                 <span className="leading-relaxed">{item}</span>
                               </li>
-                            )
-                          )}
-                        </ul>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div>
+                          <h4 className="mb-3 text-sm font-bold uppercase text-[#0B1648]">
+                            {pick("Requirements", "প্রয়োজনীয় যোগ্যতা")}
+                          </h4>
+                          <ul className="space-y-2 text-sm text-slate-600">
+                            {(isBn ? job.requirementsBn : job.requirementsEn).map(
+                              (item, idx) => (
+                                <li key={`${job.id}-req-${idx}`} className="flex items-start gap-2.5">
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F2442]"
+                                  />
+                                  <span className="leading-relaxed">{item}</span>
+                                </li>
+                              )
+                            )}
+                          </ul>
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+                    )}
+                  </article>
+                );
+              })
+            )}
           </div>
         </div>
       </section>
@@ -765,6 +881,14 @@ export default function CareersPageView() {
                 </div>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-[#C81E2B]/30 bg-red-50 px-4 py-3 text-xs font-medium text-[#C81E2B] sm:text-sm"
+                    >
+                      {submitError}
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {/* Full Name */}
                     <div>
@@ -854,12 +978,17 @@ export default function CareersPageView() {
                       <select
                         id="career-position"
                         value={form.position}
-                        onChange={(e) =>
-                          handleFieldChange("position", e.target.value)
-                        }
+                        onChange={(e) => {
+                          const nextTitle = e.target.value;
+                          handleFieldChange("position", nextTitle);
+                          const matchedJob = initialJobs.find(
+                            (job) => job.titleEn === nextTitle
+                          );
+                          setSelectedJobOpeningId(matchedJob?.id ?? null);
+                        }}
                         className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#0F2442] focus:border-[#0F2442] focus:outline-none"
                       >
-                        {JOB_OPENINGS.map((job) => (
+                        {initialJobs.map((job) => (
                           <option key={job.id} value={job.titleEn}>
                             {pick(job.titleEn, job.titleBn)}
                           </option>

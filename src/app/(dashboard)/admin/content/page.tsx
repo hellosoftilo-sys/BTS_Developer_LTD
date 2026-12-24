@@ -4,10 +4,7 @@ import { ContentManager } from "../../../../components/module/custom/content/Con
 import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
-import {
-  getAboutContent,
-  getInspirationsList,
-} from "../../../../services/custom/content.service";
+import { getAboutContent } from "../../../../services/custom/content.service";
 
 async function AdminContentInner() {
   const user = await getSessionUser();
@@ -15,29 +12,12 @@ async function AdminContentInner() {
     redirect(SIGNIN_ROUTE);
   }
 
-  const [aboutRes, inspirationsRes] = await Promise.all([
-    getAboutContent(),
-    getInspirationsList(),
-  ]);
-
+  const aboutRes = await getAboutContent();
   const initialAbout = aboutRes.success && aboutRes.data ? aboutRes.data : null;
-  const initialInspirations =
-    inspirationsRes.success && Array.isArray(inspirationsRes.data)
-      ? inspirationsRes.data
-      : [];
-
-  const initialError = !aboutRes.success
-    ? aboutRes.message
-    : !inspirationsRes.success
-      ? inspirationsRes.message
-      : null;
+  const initialError = aboutRes.success ? null : aboutRes.message;
 
   return (
-    <ContentManager
-      initialAbout={initialAbout}
-      initialInspirations={initialInspirations}
-      initialError={initialError}
-    />
+    <ContentManager initialAbout={initialAbout} initialError={initialError} />
   );
 }
 

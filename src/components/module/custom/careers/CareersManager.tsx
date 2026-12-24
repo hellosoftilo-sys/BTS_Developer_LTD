@@ -18,8 +18,8 @@ import { formatDateTime } from "../../../../lib/formatters";
 import {
   deleteApplicationAction,
   deleteJobOpeningAction,
+  getAdminJobOpeningsList,
   getApplicationsList,
-  getJobOpeningsList,
   updateJobOpeningAction,
 } from "../../../../services/custom/careers.service";
 import type {
@@ -131,7 +131,7 @@ export function CareersManager({
 
       setIsLoadingJobs(true);
       try {
-        const res = await getJobOpeningsList({
+        const res = await getAdminJobOpeningsList({
           department: nextDept,
           isActive: nextActive === "" ? "" : nextActive === "true",
         });

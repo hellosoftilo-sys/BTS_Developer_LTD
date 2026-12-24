@@ -5,8 +5,8 @@ import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPa
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
 import {
+  getAdminJobOpeningsList,
   getApplicationsList,
-  getJobOpeningsList,
 } from "../../../../services/custom/careers.service";
 
 async function AdminCareersContent() {
@@ -16,7 +16,7 @@ async function AdminCareersContent() {
   }
 
   const [jobsRes, appsRes] = await Promise.all([
-    getJobOpeningsList(),
+    getAdminJobOpeningsList(),
     getApplicationsList({ page: 1, limit: 10 }),
   ]);
 

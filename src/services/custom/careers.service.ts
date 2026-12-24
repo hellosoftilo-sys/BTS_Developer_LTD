@@ -14,6 +14,12 @@ import type {
 import { parseApiResponse, type IApiResponse } from "../core/api.types";
 
 const CAREERS_ADMIN_PATH = "/admin/careers";
+const CAREERS_PUBLIC_PATH = "/careers";
+
+const revalidateCareerPaths = () => {
+  revalidatePath(CAREERS_ADMIN_PATH);
+  revalidatePath(CAREERS_PUBLIC_PATH);
+};
 
 // ── Job Openings ────────────────────────────────────────────────────────────
 
@@ -33,6 +39,50 @@ export const getJobOpeningsList = async (
   return parseApiResponse<IJobOpening[]>(res);
 };
 
+export const getAdminJobOpeningsList = async (
+  params: IGetJobsParams = {}
+): Promise<IApiResponse<IJobOpening[]>> => {
+  if (params.isActive !== undefined && params.isActive !== "") {
+    return getJobOpeningsList({
+      department: params.department,
+      isActive: params.isActive,
+    });
+  }
+
+  const [activeRes, inactiveRes] = await Promise.all([
+    getJobOpeningsList({ department: params.department, isActive: true }),
+    getJobOpeningsList({ department: params.department, isActive: false }),
+  ]);
+
+  if (!activeRes.success && !inactiveRes.success) {
+    return {
+      success: false,
+      message: activeRes.message || inactiveRes.message,
+    };
+  }
+
+  const combined = [
+    ...(activeRes.success && Array.isArray(activeRes.data) ? activeRes.data : []),
+    ...(inactiveRes.success && Array.isArray(inactiveRes.data)
+      ? inactiveRes.data
+      : []),
+  ];
+
+  const deduped = Array.from(
+    new Map(combined.map((job) => [job.id, job])).values()
+  ).sort((a, b) => {
+    const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return bTime - aTime;
+  });
+
+  return {
+    success: true,
+    message: activeRes.message || inactiveRes.message || "Job openings retrieved",
+    data: deduped,
+  };
+};
+
 export const createJobOpeningAction = async (
   payload: IUpsertJobOpeningPayload
 ): Promise<IApiResponse<IJobOpening>> => {
@@ -42,7 +92,7 @@ export const createJobOpeningAction = async (
   });
   const parsed = await parseApiResponse<IJobOpening>(res);
   if (parsed.success) {
-    revalidatePath(CAREERS_ADMIN_PATH);
+    revalidateCareerPaths();
   }
   return parsed;
 };
@@ -57,7 +107,7 @@ export const updateJobOpeningAction = async (
   });
   const parsed = await parseApiResponse<IJobOpening>(res);
   if (parsed.success) {
-    revalidatePath(CAREERS_ADMIN_PATH);
+    revalidateCareerPaths();
   }
   return parsed;
 };
@@ -70,7 +120,7 @@ export const deleteJobOpeningAction = async (
   );
   const parsed = await parseApiResponse<null>(res);
   if (parsed.success) {
-    revalidatePath(CAREERS_ADMIN_PATH);
+    revalidateCareerPaths();
   }
   return parsed;
 };
