@@ -325,8 +325,52 @@ export default function LivingScrollEngine() {
       attributeFilter: ["style", "hidden", "class"],
     });
 
+    // Delegated magnetic spotlight tracking for all .arch-btn elements (fine pointers only)
+    const isFinePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: fine)").matches &&
+      !prefersReduced;
+
+    let activeBtn: HTMLElement | null = null;
+
+    const resetMagneticBtn = (btn: HTMLElement | null) => {
+      if (!btn) return;
+      btn.style.setProperty("--tx", "0px");
+      btn.style.setProperty("--ty", "0px");
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!isFinePointer) return;
+      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(".arch-btn") ?? null;
+      if (activeBtn && activeBtn !== target) {
+        resetMagneticBtn(activeBtn);
+      }
+      activeBtn = target;
+      if (!target) return;
+
+      const rect = target.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const dx = (x / Math.max(1, rect.width) - 0.5) * 8;
+      const dy = (y / Math.max(1, rect.height) - 0.5) * 5;
+
+      target.style.setProperty("--mx", `${x.toFixed(1)}px`);
+      target.style.setProperty("--my", `${y.toFixed(1)}px`);
+      target.style.setProperty("--tx", `${dx.toFixed(2)}px`);
+      target.style.setProperty("--ty", `${dy.toFixed(2)}px`);
+    };
+
+    const onPointerLeaveWindow = () => {
+      resetMagneticBtn(activeBtn);
+      activeBtn = null;
+    };
+
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", kick, { passive: true });
+    if (isFinePointer) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("pointerleave", onPointerLeaveWindow);
+    }
 
     return () => {
       window.clearTimeout(settleTimer);
@@ -334,6 +378,11 @@ export default function LivingScrollEngine() {
       mutationObserver.disconnect();
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", kick);
+      if (isFinePointer) {
+        window.removeEventListener("pointermove", onPointerMove);
+        document.removeEventListener("pointerleave", onPointerLeaveWindow);
+        resetMagneticBtn(activeBtn);
+      }
       styleEl.remove();
     };
   }, [pathname]);

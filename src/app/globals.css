@@ -216,8 +216,7 @@ html {
 }
 
 .living-img-breathe {
-  transform: scale(calc(1.07 - var(--le, 1) * 0.07))
-    translate3d(0, calc(var(--ls, 0) * -10px), 0);
+  transform: scale(calc(1.06 - var(--le, 1) * 0.06));
   will-change: transform;
 }
 
@@ -274,50 +273,87 @@ html {
    Signature Architectural Hover System (Bespoke BTS Micro-Interactions)
    ============================================================================ */
 
-/* 1. Directional Curtain-Sweep Primary Button (Crimson -> Deep Navy Sweep) */
+/* 1. Cursor-Tracking Magnetic Spotlight Button (Awwwards / Luxury Editorial) */
 .arch-btn {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  --mx: 50%;
+  --my: 50%;
+  --tx: 0px;
+  --ty: 0px;
+  transform: translate3d(var(--tx), var(--ty), 0);
   transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 320ms ease,
-    color 320ms ease;
+    border-color 260ms ease,
+    background-color 260ms ease,
+    color 260ms ease;
+  will-change: transform;
 }
 
 .arch-btn::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background-color: #0f2442;
-  transform: translateY(102%);
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    130px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.1) 42%,
+    transparent 74%
+  );
+  transition: opacity 260ms ease;
+}
+
+.arch-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+  transition: opacity 260ms ease;
 }
 
 .arch-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 28px -12px rgba(15, 36, 66, 0.38);
+  box-shadow:
+    0 14px 30px -10px rgba(200, 30, 43, 0.5),
+    0 0 0 1px rgba(200, 30, 43, 0.25);
 }
 
-.arch-btn:hover::before {
-  transform: translateY(0%);
+.arch-btn:hover::before,
+.arch-btn:hover::after {
+  opacity: 1;
 }
 
 .arch-btn:active {
-  transform: translateY(0);
+  transform: translate3d(var(--tx), var(--ty), 0) scale(0.968);
 }
 
-/* Variant: Dark/Outline Button -> Crimson Curtain Sweep */
+/* Variant: Dark / Outline Secondary Button -> Crimson Magnetic Spotlight */
 .arch-btn-crimson::before {
-  background-color: #c81e2b;
+  background: radial-gradient(
+    135px circle at var(--mx) var(--my),
+    rgba(200, 30, 43, 0.2) 0%,
+    rgba(200, 30, 43, 0.06) 46%,
+    transparent 74%
+  );
+}
+
+.arch-btn-crimson::after {
+  box-shadow: inset 0 0 0 1px rgba(200, 30, 43, 0.45);
 }
 
 .arch-btn-crimson:hover {
-  border-color: #c81e2b;
-  color: #ffffff;
-  box-shadow: 0 14px 28px -12px rgba(200, 30, 43, 0.42);
+  border-color: rgba(200, 30, 43, 0.65);
+  box-shadow:
+    0 14px 28px -12px rgba(15, 36, 66, 0.28),
+    0 0 0 1px rgba(200, 30, 43, 0.18);
 }
 
 /* 2. Architectural Corner Drafting Brackets on Image Frames */

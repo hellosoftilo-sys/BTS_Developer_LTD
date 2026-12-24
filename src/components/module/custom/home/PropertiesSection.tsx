@@ -149,13 +149,7 @@ export default function PropertiesSection({
               )}`;
 
               return (
-                <Link
-                  key={item.id}
-                  href={href}
-                  className={`group block ${
-                    idx % 2 === 0 ? "living-parallax-left" : "living-parallax-right"
-                  }`}
-                >
+                <Link key={item.id} href={href} className="group block">
                   {/* Image Frame with living scroll-scrubbed depth + architectural corner brackets */}
                   <div className="arch-card-frame relative aspect-[5/4] w-full overflow-hidden rounded-xl bg-slate-100">
                     <div className="living-img-breathe absolute inset-0">

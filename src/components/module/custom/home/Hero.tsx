@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/src/context/LanguageContext';
+import ArchitecturalGridLines from '@/src/components/module/custom/common/ArchitecturalGridLines';
 
 const HERO_SERVICES = [
   {
@@ -214,26 +215,44 @@ export default function Hero() {
     });
   };
 
-  // 60fps WebP Image Sequence Scroll-Scrubber
+  // Zero-Lag 60fps ImageBitmap Scroll-Scrubber (Desktop + Mobile Optimized)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     if (!ctx) return;
 
     let isCancelled = false;
-    const frames: (HTMLImageElement | null)[] = new Array(TOTAL_FRAMES + 1).fill(null);
-    const loadedFlags: boolean[] = new Array(TOTAL_FRAMES + 1).fill(false);
+    const isMobileViewport = () => window.innerWidth < 768;
+    // On mobile, step by 2 frames (120 frames total) to halve RAM/bandwidth and eliminate GC stutter
+    const frameStep = isMobileViewport() ? 2 : 1;
+    const snapToActiveFrame = (f: number) => {
+      const clamped = Math.max(1, Math.min(TOTAL_FRAMES, Math.round(f)));
+      if (frameStep === 1) return clamped;
+      return Math.min(TOTAL_FRAMES, Math.max(1, Math.floor((clamped - 1) / frameStep) * frameStep + 1));
+    };
 
-    let desiredExactFrame = 1;
-    let lastDrawnExactFrame = -1;
-    let lastDrawnBaseCandidate = -1;
-    let lastDrawnNextCandidate = -1;
+    type DecodedFrame = ImageBitmap | HTMLImageElement;
+    const frames: (DecodedFrame | null)[] = new Array(TOTAL_FRAMES + 1).fill(null);
+    const loadingFlags: boolean[] = new Array(TOTAL_FRAMES + 1).fill(false);
+    const loadedFlags: boolean[] = new Array(TOTAL_FRAMES + 1).fill(false);
+    const supportsImageBitmap = typeof window.createImageBitmap === 'function';
+
+    let desiredFrame = 1;
+    let lastDrawnFrame = -1;
+    let lastDrawnHighQuality = false;
     let cachedCoverRect: CoverRect | null = null;
     let bgPreloadTimer: number | null = null;
+    let cachedMaxScroll = 1;
+    let rafId = 0;
+    let isInView = true;
+    let isLoopRunning = false;
+    let lastTs = performance.now();
 
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const mobile = isMobileViewport();
+      // Keep crisp native sharpness (up to 1.5x mobile, 2.0x desktop) so resting frames are razor-sharp
+      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2.0);
       const w = window.innerWidth;
       const h = Math.max(1, window.innerHeight);
       canvas.width = Math.round(w * dpr);
@@ -241,14 +260,24 @@ export default function Hero() {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       cachedCoverRect = null;
-      lastDrawnExactFrame = -1;
-      lastDrawnBaseCandidate = -1;
-      lastDrawnNextCandidate = -1;
+      lastDrawnFrame = -1;
+      lastDrawnHighQuality = false;
+
+      const track = scrollTrackRef.current;
+      if (track) {
+        cachedMaxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+      }
     };
 
-    const getCoverRectForImage = (img: HTMLImageElement): CoverRect | null => {
-      const imgW = img.naturalWidth;
-      const imgH = img.naturalHeight;
+    const getFrameDimensions = (frame: DecodedFrame): [number, number] => {
+      if (frame instanceof HTMLImageElement) {
+        return [frame.naturalWidth, frame.naturalHeight];
+      }
+      return [frame.width, frame.height];
+    };
+
+    const getCoverRectForFrame = (frame: DecodedFrame): CoverRect | null => {
+      const [imgW, imgH] = getFrameDimensions(frame);
       if (!imgW || !imgH || !canvas.width || !canvas.height) return null;
       if (
         cachedCoverRect &&
@@ -274,138 +303,133 @@ export default function Hero() {
       return null;
     };
 
-    const drawExactFrameIfNeeded = (exactFrame: number, force = false) => {
-      if (!force && Math.abs(exactFrame - lastDrawnExactFrame) <= 0.005) return;
+    const drawFrameIfNeeded = (
+      targetFrame: number,
+      force = false,
+      highQuality = false
+    ) => {
+      const snapped = snapToActiveFrame(targetFrame);
+      const candidate = loadedFlags[snapped]
+        ? snapped
+        : findNearestLoadedFrame(snapped);
 
-      const baseFrame = Math.floor(exactFrame);
-      const nextFrame = Math.min(TOTAL_FRAMES, Math.ceil(exactFrame));
-      const frac = exactFrame - baseFrame;
-
-      const baseCandidate = loadedFlags[baseFrame]
-        ? baseFrame
-        : findNearestLoadedFrame(baseFrame);
-
-      if (baseCandidate === null) return;
-
-      const canCrossfade =
-        baseFrame !== nextFrame &&
-        loadedFlags[baseFrame] &&
-        loadedFlags[nextFrame] &&
-        frac > 0.02 &&
-        frac < 0.98;
-
+      if (candidate === null) return;
       if (
         !force &&
-        lastDrawnBaseCandidate === baseCandidate &&
-        lastDrawnNextCandidate === (canCrossfade ? nextFrame : -1) &&
-        !canCrossfade
+        lastDrawnFrame === candidate &&
+        (!highQuality || lastDrawnHighQuality)
       ) {
         return;
       }
 
-      const baseImg = frames[baseCandidate];
-      if (!baseImg || !baseImg.complete || baseImg.naturalWidth === 0) return;
+      const frame = frames[candidate];
+      if (!frame) return;
 
-      const baseRect = getCoverRectForImage(baseImg);
-      if (!baseRect) return;
+      const rect = getCoverRectForFrame(frame);
+      if (!rect) return;
 
-      ctx.globalAlpha = 1;
+      ctx.imageSmoothingQuality = highQuality ? 'high' : 'medium';
+      // Single-pass opaque draw — zero ghosted crossfade, razor-sharp at rest
       ctx.drawImage(
-        baseImg,
-        baseRect.offsetX,
-        baseRect.offsetY,
-        baseRect.drawWidth,
-        baseRect.drawHeight
+        frame,
+        rect.offsetX,
+        rect.offsetY,
+        rect.drawWidth,
+        rect.drawHeight
       );
+      lastDrawnFrame = candidate;
+      lastDrawnHighQuality = highQuality;
+    };
 
-      if (canCrossfade) {
-        const nextImg = frames[nextFrame];
-        if (nextImg && nextImg.complete && nextImg.naturalWidth > 0) {
-          const nextRect = getCoverRectForImage(nextImg);
-          if (nextRect) {
-            ctx.globalAlpha = frac;
-            ctx.drawImage(
-              nextImg,
-              nextRect.offsetX,
-              nextRect.offsetY,
-              nextRect.drawWidth,
-              nextRect.drawHeight
-            );
-            ctx.globalAlpha = 1;
-          }
+    const markFrameReady = (frameNumber: number, decoded: DecodedFrame, onReady?: () => void) => {
+      if (isCancelled) {
+        if ('close' in decoded && typeof decoded.close === 'function') {
+          decoded.close();
         }
+        return;
       }
-
-      lastDrawnExactFrame = exactFrame;
-      lastDrawnBaseCandidate = baseCandidate;
-      lastDrawnNextCandidate = canCrossfade ? nextFrame : -1;
+      frames[frameNumber] = decoded;
+      loadedFlags[frameNumber] = true;
+      const snappedDesired = snapToActiveFrame(desiredFrame);
+      if (frameNumber === snappedDesired || lastDrawnFrame === -1) {
+        drawFrameIfNeeded(desiredFrame, true, !isLoopRunning);
+      }
+      onReady?.();
     };
 
     const preloadFrame = (frameNumber: number, onReady?: () => void) => {
-      if (isCancelled || frames[frameNumber]) {
+      if (isCancelled || loadedFlags[frameNumber] || loadingFlags[frameNumber]) {
         onReady?.();
         return;
       }
+      loadingFlags[frameNumber] = true;
+      const src = getFrameSrc(frameNumber);
+
+      if (supportsImageBitmap) {
+        fetch(src, { cache: 'force-cache' })
+          .then((res) => (res.ok ? res.blob() : Promise.reject(new Error('HTTP'))))
+          .then((blob) => createImageBitmap(blob))
+          .then((bitmap) => markFrameReady(frameNumber, bitmap, onReady))
+          .catch(() => {
+            if (isCancelled) return;
+            loadingFlags[frameNumber] = false;
+            onReady?.();
+          });
+        return;
+      }
+
       const img = new window.Image();
       img.decoding = 'async';
       img.onload = () => {
         if (isCancelled) return;
-        const finishReady = () => {
-          if (isCancelled) return;
-          loadedFlags[frameNumber] = true;
-          const base = Math.floor(desiredExactFrame);
-          const next = Math.min(TOTAL_FRAMES, Math.ceil(desiredExactFrame));
-          if (
-            frameNumber === base ||
-            frameNumber === next ||
-            lastDrawnExactFrame === -1
-          ) {
-            drawExactFrameIfNeeded(desiredExactFrame, true);
-          }
-          onReady?.();
-        };
+        const finish = () => markFrameReady(frameNumber, img, onReady);
         if (typeof img.decode === 'function') {
-          img.decode().catch(() => {}).finally(finishReady);
+          img.decode().catch(() => {}).finally(finish);
         } else {
-          finishReady();
+          finish();
         }
       };
       img.onerror = () => {
         if (isCancelled) return;
+        loadingFlags[frameNumber] = false;
         onReady?.();
       };
-      frames[frameNumber] = img;
-      img.src = getFrameSrc(frameNumber);
+      img.src = src;
     };
 
     resizeCanvas();
 
-    // Priority preload: starting 15 frames forward (frame_0001 through frame_0015)
-    // and draw frame_0001 immediately on load.
-    const priorityMax = Math.min(TOTAL_FRAMES, PRIORITY_FRAME_COUNT);
-    let priorityRemaining = priorityMax;
+    // Priority preload: starting frames forward and draw frame_0001 immediately
+    const priorityList: number[] = [];
+    for (let f = 1; f <= Math.min(TOTAL_FRAMES, PRIORITY_FRAME_COUNT * frameStep); f += frameStep) {
+      priorityList.push(f);
+    }
+    let priorityRemaining = priorityList.length;
     let backgroundStarted = false;
 
     const startBackgroundPreload = () => {
       if (isCancelled || backgroundStarted) return;
       backgroundStarted = true;
 
-      // Stride-first queue: every 4th frame (16, 20, 24, ...) for fast scrollers,
-      // followed by the remaining in-between frames, processed with concurrency 6.
+      // Stride-first queue so fast scrollers immediately hit loaded keyframes
       const queue: number[] = [];
-      const enqueued = new Set<number>();
+      const enqueued = new Set<number>(priorityList);
+      const coarseStride = frameStep * 4;
 
-      for (let f = priorityMax + 1; f <= TOTAL_FRAMES; f += 4) {
-        queue.push(f);
-        enqueued.add(f);
-      }
-      for (let f = priorityMax + 1; f <= TOTAL_FRAMES; f++) {
+      for (let f = 1; f <= TOTAL_FRAMES; f += coarseStride) {
         if (!enqueued.has(f)) {
           queue.push(f);
+          enqueued.add(f);
+        }
+      }
+      for (let f = 1; f <= TOTAL_FRAMES; f += frameStep) {
+        if (!enqueued.has(f)) {
+          queue.push(f);
+          enqueued.add(f);
         }
       }
 
-      const MAX_CONCURRENT_PRELOADS = 6;
+      const MAX_CONCURRENT_PRELOADS = isMobileViewport() ? 4 : 6;
       let cursor = 0;
 
       const pumpNext = () => {
@@ -420,7 +444,7 @@ export default function Hero() {
       }
     };
 
-    for (let f = 1; f <= priorityMax; f++) {
+    for (const f of priorityList) {
       preloadFrame(f, () => {
         priorityRemaining -= 1;
         if (priorityRemaining <= 0) {
@@ -429,64 +453,37 @@ export default function Hero() {
       });
     }
 
-    // Fallback: start background preload asynchronously even if a priority frame stalls
-    bgPreloadTimer = window.setTimeout(startBackgroundPreload, 350);
+    // Fallback: start background preload even if a priority frame stalls
+    bgPreloadTimer = window.setTimeout(startBackgroundPreload, 300);
 
-    // Scroll & Resize listeners
-    const onScroll = () => {
-      const track = scrollTrackRef.current;
-      if (!track) return;
-      const rect = track.getBoundingClientRect();
-      const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-      // Map all key transforms to complete within scroll progress [0, 0.88]
-      const rawProgress = clamp01(-rect.top / maxScroll);
-      const animProgress = clamp01(rawProgress / 0.88);
-
-      introTargetRef.current = clamp01(animProgress / 0.18);
-      targetTRef.current = clamp01((animProgress - 0.12) / 0.88) * DURATION;
-      hudVisibleRef.current = -rect.top <= maxScroll + 80;
-    };
-
-    onScroll();
-
-    const onResize = () => {
-      resizeCanvas();
-      drawExactFrameIfNeeded(desiredExactFrame, true);
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
-
-    // 60fps Animation Loop (paused automatically when Hero is scrolled out of view)
-    let rafId = 0;
-    let isInView = true;
-    let lastTs = performance.now();
     let lastIntroDismissed = false;
     let lastHudInteractive = false;
     let lastProgressPct = -1;
 
     const animate = (ts: number) => {
-      if (!isInView) {
+      if (!isInView || isCancelled) {
         rafId = 0;
+        isLoopRunning = false;
         return;
       }
-      rafId = requestAnimationFrame(animate);
+
       const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
       lastTs = ts;
 
-      // Frame-rate-independent LERP: responsive intro (8.5) + weighty cinematic timeline glide (6.5)
-      const introSmoothFactor = 1 - Math.exp(-8.5 * dt);
-      const timelineSmoothFactor = 1 - Math.exp(-6.5 * dt);
-      introCurrentRef.current +=
-        (introTargetRef.current - introCurrentRef.current) * introSmoothFactor;
-      currentTRef.current +=
-        (targetTRef.current - currentTRef.current) * timelineSmoothFactor;
+      // Crisp, responsive frame-rate-independent LERP (snappy, zero sluggishness)
+      const introSmoothFactor = 1 - Math.exp(-11.5 * dt);
+      const timelineSmoothFactor = 1 - Math.exp(-10.5 * dt);
+      const introDelta = introTargetRef.current - introCurrentRef.current;
+      const timeDelta = targetTRef.current - currentTRef.current;
+
+      introCurrentRef.current += introDelta * introSmoothFactor;
+      currentTRef.current += timeDelta * timelineSmoothFactor;
 
       const easedIntro = clamp01(introCurrentRef.current);
       const progress = clamp01(currentTRef.current / DURATION);
       const t = progress * DURATION;
 
-      // Update GPU-composited intro & HUD styles directly (zero React re-renders per frame)
+      // Update GPU-composited intro & HUD styles directly (zero React re-renders)
       if (introOverlayRef.current) {
         introOverlayRef.current.style.opacity = String(Math.max(0, 1 - easedIntro * 1.15));
       }
@@ -524,10 +521,12 @@ export default function Hero() {
         }
       }
 
-      // Forward sub-frame playback mapping: progress 0 -> frame_0001, progress 1 -> frame_0240
+      // Skip canvas drawing while opaque Hero overlay still covers 100% of screen
       const exactFrame = clampExactFrame(1 + progress * (TOTAL_FRAMES - 1));
-      desiredExactFrame = exactFrame;
-      drawExactFrameIfNeeded(exactFrame);
+      desiredFrame = exactFrame;
+      if (easedIntro > 0.02 || lastDrawnFrame === -1) {
+        drawFrameIfNeeded(exactFrame);
+      }
 
       const pct = Math.round(progress * 100);
       if (pct !== lastProgressPct) {
@@ -557,17 +556,82 @@ export default function Hero() {
           }`;
         });
       }
+
+      // Auto-sleep loop when settled and perform one final high-quality crisp frame pass
+      const isSettled =
+        Math.abs(introDelta) < 0.0005 && Math.abs(timeDelta) < 0.005;
+      if (isSettled) {
+        if (easedIntro > 0.02 || lastDrawnFrame === -1) {
+          drawFrameIfNeeded(exactFrame, false, true);
+        }
+        rafId = 0;
+        isLoopRunning = false;
+      } else {
+        rafId = requestAnimationFrame(animate);
+      }
     };
+
+    const wakeLoop = () => {
+      if (!isInView || isCancelled || isLoopRunning) return;
+      isLoopRunning = true;
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(animate);
+    };
+
+    let settleSnapTimer: number | null = null;
+
+    // Scroll & Resize listeners
+    const onScroll = () => {
+      const track = scrollTrackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const rawProgress = clamp01(-rect.top / cachedMaxScroll);
+      const animProgress = clamp01(rawProgress / 0.88);
+
+      // Snap intro cleanly past half-faded ghosting: crisp transition window
+      const rawIntro = clamp01(animProgress / 0.14);
+      introTargetRef.current = rawIntro < 0.12 ? 0 : rawIntro > 0.72 ? 1 : rawIntro;
+      targetTRef.current = clamp01((animProgress - 0.1) / 0.9) * DURATION;
+      hudVisibleRef.current = -rect.top <= cachedMaxScroll + 80;
+
+      // On fast scroll jumps, immediately prioritize loading the target frame
+      const targetF = snapToActiveFrame(1 + (targetTRef.current / DURATION) * (TOTAL_FRAMES - 1));
+      if (!loadedFlags[targetF] && !loadingFlags[targetF]) {
+        preloadFrame(targetF);
+      }
+
+      // If user stops scrolling mid-fade, cleanly settle intro to 0 or 1 (never stuck half-transparent)
+      if (settleSnapTimer !== null) window.clearTimeout(settleSnapTimer);
+      settleSnapTimer = window.setTimeout(() => {
+        if (introTargetRef.current > 0 && introTargetRef.current < 1) {
+          introTargetRef.current = introTargetRef.current >= 0.4 ? 1 : 0;
+          wakeLoop();
+        }
+      }, 140);
+
+      wakeLoop();
+    };
+
+    onScroll();
+
+    const onResize = () => {
+      resizeCanvas();
+      drawFrameIfNeeded(desiredFrame, true);
+      wakeLoop();
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         isInView = entry.isIntersecting;
-        if (isInView && rafId === 0) {
-          lastTs = performance.now();
-          rafId = requestAnimationFrame(animate);
-        } else if (!isInView && rafId !== 0) {
+        if (isInView) {
+          wakeLoop();
+        } else if (rafId !== 0) {
           cancelAnimationFrame(rafId);
           rafId = 0;
+          isLoopRunning = false;
         }
       },
       { threshold: 0 }
@@ -576,26 +640,31 @@ export default function Hero() {
       observer.observe(showcaseRef.current);
     }
 
-    rafId = requestAnimationFrame(animate);
+    wakeLoop();
 
     return () => {
       isCancelled = true;
       if (bgPreloadTimer !== null) window.clearTimeout(bgPreloadTimer);
+      if (settleSnapTimer !== null) window.clearTimeout(settleSnapTimer);
       observer.disconnect();
       if (rafId !== 0) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       for (let i = 1; i <= TOTAL_FRAMES; i++) {
-        const img = frames[i];
-        if (img) {
-          img.onload = null;
-          img.onerror = null;
+        const frame = frames[i];
+        if (!frame) continue;
+        if (frame instanceof HTMLImageElement) {
+          frame.onload = null;
+          frame.onerror = null;
+        } else if (typeof frame.close === 'function') {
+          frame.close();
         }
+        frames[i] = null;
       }
     };
   }, []);
 
-  const initialBeat = localizedBeatsRef.current[0] ?? BEATS[0];
+  const initialBeat = (t.hero.beats ?? BEATS)[0] ?? BEATS[0];
 
   return (
     <div
@@ -618,110 +687,143 @@ export default function Hero() {
         <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
       </div>
 
-      {/* 1. Opening Full-Bleed Architectural Hero */}
+      {/* 1. Opening Bright Editorial Split Architectural Hero */}
       <div
         ref={introOverlayRef}
         aria-hidden={false}
-        className="pointer-events-auto fixed inset-0 z-30 flex flex-col justify-between bg-[#0A1320] pt-16 will-change-[opacity]"
+        className="pointer-events-auto fixed inset-0 z-30 flex h-[100dvh] flex-col justify-between overflow-hidden bg-white pt-16 will-change-[opacity]"
         style={{ opacity: 1 }}
       >
-        {/* Full-Bleed Architectural Tower Photograph (gently scales 1 -> 1.06 on scroll) */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0A1320]">
-          <Image
-            ref={introImageRef}
-            src="/flagship-tower.jpg"
-            alt="BTS Developer's LTD Flagship Architectural Tower"
-            fill
-            preload
-            quality={95}
-            sizes="100vw"
-            className="object-cover object-[50%_25%] will-change-transform md:object-center"
-            style={{
-              transform: 'translate3d(0, 0, 0) scale(1)',
-              transformOrigin: 'center center',
-            }}
-          />
-          {/* Flat Solid Dark Overlay (Strictly NO Gradients) */}
-          <div className="pointer-events-none absolute inset-0 z-10 bg-black/55" />
-        </div>
+        <ArchitecturalGridLines />
 
-        {/* Foreground Content (relative z-20) */}
+        {/* Main Split Editorial Grid */}
         <div
           ref={introTextRef}
-          className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 py-10 will-change-transform md:px-10 md:py-14"
+          className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center px-4 py-3 will-change-transform sm:px-6 md:px-10 md:py-4"
           style={{
             transform: 'translate3d(0, 0, 0)',
           }}
         >
-          {/* Identity Tag */}
-          <div className="mb-4 flex items-center gap-2.5 sm:mb-5">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-[#C81E2B]" />
-            <span
-              className={`text-xs font-semibold uppercase text-white/90 ${
-                isBn ? 'tracking-normal' : 'tracking-[0.2em]'
-              }`}
-            >
-              {isBn
-                ? 'বিটিএস ডেভেলপারস লিমিটেড — রিয়েল এস্টেট ও কনস্ট্রাকশন'
-                : "BTS DEVELOPER'S LTD — REAL ESTATE & CONSTRUCTION"}
-            </span>
-          </div>
+          <div className="grid w-full grid-cols-1 items-center gap-4 sm:gap-5 lg:grid-cols-12 lg:gap-10 xl:gap-12">
+            {/* Left Column: Editorial Typography & Signature CTAs */}
+            <div className="lg:col-span-6 xl:col-span-7">
+              {/* Identity Tag */}
+              <div className="mb-2 inline-flex items-center gap-2 sm:mb-3">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#C81E2B]" />
+                <span
+                  className={`text-[10px] font-semibold uppercase text-slate-500 sm:text-xs ${
+                    isBn ? 'tracking-normal' : 'font-mono tracking-[0.2em]'
+                  }`}
+                >
+                  {isBn
+                    ? 'বিটিএস ডেভেলপারস লিমিটেড — রিয়েল এস্টেট ও কনস্ট্রাকশন'
+                    : "BTS DEVELOPER'S LTD — REAL ESTATE & CONSTRUCTION"}
+                </span>
+              </div>
 
-          {/* Main Headline */}
-          <h1
-            className={`max-w-4xl text-3xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl ${
-              isBn ? 'tracking-normal' : 'tracking-tight'
-            }`}
-          >
-            {isBn
-              ? 'আমরা গড়ি আপনার নিরাপদ ঠিকানা ও আগামী প্রজন্মের স্থাপত্য।'
-              : 'We Build Your Future Landmarks & Safe Living Spaces.'}
-          </h1>
+              {/* Main Headline */}
+              <h1
+                className={`font-bold text-[#0F2442] ${
+                  isBn
+                    ? 'text-[23px] leading-[1.28] tracking-normal sm:text-3xl lg:text-[36px] xl:text-[42px]'
+                    : 'text-[26px] leading-[1.08] tracking-tight sm:text-4xl lg:text-[44px] xl:text-[52px]'
+                }`}
+              >
+                {isBn
+                  ? 'আমরা গড়ি আপনার নিরাপদ ঠিকানা ও আগামী প্রজন্মের স্থাপত্য।'
+                  : 'We Build Your Future Landmarks & Safe Living Spaces.'}
+              </h1>
 
-          {/* Short Company Introduction */}
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
-            {isBn
-              ? '২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে দীর্ঘ ১৯ বছরের অভিজ্ঞতায় নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন নির্মাণে আপনার বিশ্বস্ত পার্টনার।'
-              : 'Starting from Feni in 2007, your trusted partner with 19 years of experience in building safe, comfortable, and quality housing.'}
-          </p>
+              {/* Short Company Introduction */}
+              <p className="mt-2.5 max-w-xl text-xs leading-relaxed text-slate-600 sm:mt-3.5 sm:text-sm lg:mt-4 lg:text-base">
+                {isBn
+                  ? '২০০৭ সালে ফেনী থেকে যাত্রা শুরু করে দীর্ঘ ১৯ বছরের অভিজ্ঞতায় নিরাপদ, আরামদায়ক ও মানসম্মত আবাসন নির্মাণে আপনার বিশ্বস্ত পার্টনার।'
+                  : 'Starting from Feni in 2007, your trusted partner with 19 years of experience in building safe, comfortable, and quality housing.'}
+              </p>
 
-          {/* 2 Solid CTAs */}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-            <Link
-              href="/properties"
-              className="inline-flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#C81E2B] px-7 py-3.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#A61722] sm:w-auto"
-            >
-              <span>{isBn ? 'প্রজেক্ট দেখুন' : 'Explore Properties'}</span>
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
+              {/* 2 Signature Architectural CTAs (side-by-side on mobile to preserve viewport space) */}
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5 lg:mt-6">
+                <Link
+                  href="/properties"
+                  className="arch-btn group inline-flex items-center justify-center gap-2 rounded-full bg-[#C81E2B] px-4 py-2.5 text-xs font-semibold text-white sm:px-7 sm:py-3.5 sm:text-sm"
+                >
+                  <span>{isBn ? 'প্রজেক্ট দেখুন' : 'Explore Properties'}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 sm:h-4 sm:w-4"
+                  />
+                </Link>
 
-            <Link
-              href="/about"
-              className="inline-flex w-full items-center justify-center rounded-lg border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/20 sm:w-auto"
-            >
-              {isBn ? 'আমাদের সম্পর্কে' : 'About Us'}
-            </Link>
+                <Link
+                  href="/about"
+                  className="arch-btn arch-btn-crimson inline-flex items-center justify-center rounded-full border border-[#0F2442]/20 bg-white px-4 py-2.5 text-xs font-semibold text-[#0F2442] sm:px-7 sm:py-3.5 sm:text-sm"
+                >
+                  {isBn ? 'আমাদের সম্পর্কে' : 'About Us'}
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Column: Clean, Un-darkened Framed Architectural Showcase */}
+            <div className="group lg:col-span-6 xl:col-span-5">
+              <div className="arch-card-frame relative aspect-[16/9] max-h-[26dvh] w-full overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100 shadow-[0_20px_50px_-24px_rgba(15,36,66,0.28)] sm:max-h-[34dvh] sm:rounded-2xl lg:aspect-[4/3.3] lg:max-h-[48dvh]">
+                <Image
+                  ref={introImageRef}
+                  src="/flagship-tower.jpg"
+                  alt="BTS Developer's LTD Flagship Architectural Tower"
+                  fill
+                  preload
+                  quality={95}
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className="object-cover object-[50%_22%] will-change-transform"
+                  style={{
+                    transform: 'translate3d(0, 0, 0) scale(1)',
+                    transformOrigin: 'center center',
+                  }}
+                />
+
+                {/* Minimal Frosted Architectural Credential Pill */}
+                <div className="pointer-events-none absolute right-2.5 bottom-2.5 left-2.5 z-10 flex items-center justify-between gap-2 rounded-lg border border-white/60 bg-white/90 px-3 py-1.5 backdrop-blur-md sm:right-3.5 sm:bottom-3.5 sm:left-3.5 sm:rounded-xl sm:px-4 sm:py-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C81E2B] sm:h-2 sm:w-2" />
+                    <span
+                      className={`text-[10px] font-semibold uppercase text-[#0F2442] sm:text-[11px] ${
+                        isBn ? 'tracking-normal' : 'font-mono tracking-[0.14em]'
+                      }`}
+                    >
+                      {isBn ? 'প্রতিষ্ঠিত ২০০৭ • ফেনী' : 'EST. 2007 • FENI'}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-[10px] font-medium text-slate-600 sm:text-[11px] ${
+                      isBn ? 'tracking-normal' : 'font-mono'
+                    }`}
+                  >
+                    {isBn ? 'স্ক্রল করে ৩ডি দেখুন ↓' : 'SCROLL TO EXPLORE ↓'}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Bottom 3-Column Service Strip */}
-        <div className="relative z-20 w-full border-t border-white/20 bg-black/55">
-          <div className="mx-auto max-w-7xl px-5 md:px-10">
-            <div className="grid grid-cols-1 divide-y divide-white/15 md:grid-cols-3 md:divide-x md:divide-y-0">
+        {/* Bottom 3-Column Light Editorial Service Strip (visible on both mobile & desktop) */}
+        <div className="relative z-20 w-full shrink-0 border-t border-slate-200 bg-[#F8FAFC]/95">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
+            <div className="grid grid-cols-3 divide-x divide-slate-200">
               {HERO_SERVICES.map((service) => (
                 <div
                   key={service.num}
-                  className="py-3.5 md:px-6 md:py-5 first:md:pl-0 last:md:pr-0"
+                  className="arch-step px-2.5 py-2.5 first:pl-0 last:pr-0 sm:px-4 sm:py-3 md:px-6 md:py-3.5"
                 >
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-xs font-bold text-[#C81E2B]">
+                  <div className="flex items-baseline gap-1.5 sm:gap-2.5">
+                    <span className="font-mono text-[10px] font-bold text-[#C81E2B] sm:text-xs">
                       {service.num}
                     </span>
-                    <h2 className="text-sm font-semibold text-white sm:text-base">
+                    <h2 className="truncate text-[11px] font-semibold text-[#0F2442] sm:text-sm lg:text-base">
                       {isBn ? service.titleBn : service.titleEn}
                     </h2>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-white/75 sm:text-sm">
+                  <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 md:block lg:text-[13px]">
                     {isBn ? service.descBn : service.descEn}
                   </p>
                 </div>

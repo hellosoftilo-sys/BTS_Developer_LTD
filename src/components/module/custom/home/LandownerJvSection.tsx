@@ -65,7 +65,7 @@ export default function LandownerJvSection() {
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Core Value Proposition & CTA */}
-          <Reveal className="living-parallax-left lg:col-span-5">
+          <Reveal className="lg:col-span-5">
             <div>
               <div className="flex items-center gap-2.5">
                 <span
@@ -123,7 +123,7 @@ export default function LandownerJvSection() {
           </Reveal>
 
           {/* Right Column: 3 Hairline-Divided Guarantees with living vertical spine */}
-          <Reveal className="living-parallax-right lg:col-span-7" delayMs={100}>
+          <Reveal className="lg:col-span-7" delayMs={100}>
             <div className="relative pl-5 sm:pl-6">
               <span
                 aria-hidden="true"
