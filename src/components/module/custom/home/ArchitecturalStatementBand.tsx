@@ -11,8 +11,9 @@ const STATEMENT_COPY = {
 };
 
 /**
- * Full-width cinematic architectural statement band with desktop-only fixed parallax
- * and a crisp responsive Next.js Image on mobile.
+ * Full-width cinematic architectural statement band with a true fixed parallax
+ * window effect that works smoothly on both mobile (iOS/Android) and desktop
+ * via `clip-path: inset(0)` + viewport-fixed `<Image />`.
  */
 export default function ArchitecturalStatementBand() {
   const { lang } = useLanguage();
@@ -21,11 +22,17 @@ export default function ArchitecturalStatementBand() {
   return (
     <section
       aria-label={isBn ? "স্থাপত্যিক দর্শন" : "Architectural Statement"}
-      className="relative z-25 w-full bg-white  py-12 md:py-16"
+      className="relative z-25 w-full bg-white py-12 md:py-16"
     >
-      <div className="relative mx-auto flex h-[42vh] max-w-7xl items-center justify-center overflow-hidden  bg-[#081426] md:h-[50vh]">
-        {/* Mobile: Responsive Next.js Image (avoids mobile bg-fixed zoom/pixelation bugs) */}
-        <div className="absolute inset-0 block md:hidden">
+      <div
+        className="relative mx-auto flex h-[42vh] max-w-7xl items-center justify-center overflow-hidden bg-[#081426] md:h-[50vh]"
+        style={{ clipPath: "inset(0)" }}
+      >
+        {/* Viewport-fixed image clipped strictly to this band — works on mobile & desktop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0"
+        >
           <Image
             src="/architectural-statement.jpg"
             alt="Luxury twilight architectural skyline"
@@ -36,17 +43,10 @@ export default function ArchitecturalStatementBand() {
           />
         </div>
 
-        {/* Desktop: Fixed Parallax Window Effect */}
-        <div
-          aria-hidden="true"
-          className="hidden md:absolute md:inset-0 md:block md:bg-cover md:bg-fixed md:bg-center"
-          style={{ backgroundImage: "url('/architectural-statement.jpg')" }}
-        />
-
         {/* Deep Navy Overlay */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[#081426]/60"
+          className="absolute inset-0 z-[1] bg-[#081426]/60"
         />
 
         {/* Centered Minimal Editorial Statement */}
