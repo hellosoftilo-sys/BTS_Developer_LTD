@@ -699,12 +699,12 @@ export default function Hero() {
         {/* Main Split Editorial Grid */}
         <div
           ref={introTextRef}
-          className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center px-4 py-3 will-change-transform sm:px-6 md:px-10 md:py-4"
+          className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-start px-4 pt-5 pb-3 will-change-transform sm:px-6 sm:pt-6 lg:items-center lg:px-10 lg:py-4"
           style={{
             transform: 'translate3d(0, 0, 0)',
           }}
         >
-          <div className="grid w-full grid-cols-1 items-center gap-4 sm:gap-5 lg:grid-cols-12 lg:gap-10 xl:gap-12">
+          <div className="flex h-full w-full flex-col justify-between gap-4 sm:gap-5 lg:grid lg:h-auto lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-12">
             {/* Left Column: Editorial Typography & Signature CTAs */}
             <div className="lg:col-span-6 xl:col-span-7">
               {/* Identity Tag */}
@@ -764,8 +764,8 @@ export default function Hero() {
             </div>
 
             {/* Right Column: Clean, Un-darkened Framed Architectural Showcase */}
-            <div className="group lg:col-span-6 xl:col-span-5">
-              <div className="arch-card-frame relative aspect-[16/9] max-h-[26dvh] w-full overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100 shadow-[0_20px_50px_-24px_rgba(15,36,66,0.28)] sm:max-h-[34dvh] sm:rounded-2xl lg:aspect-[4/3.3] lg:max-h-[48dvh]">
+            <div className="group flex min-h-0 flex-1 flex-col lg:col-span-6 lg:block lg:flex-none xl:col-span-5">
+              <div className="arch-card-frame relative min-h-[210px] w-full flex-1 overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100 shadow-[0_20px_50px_-24px_rgba(15,36,66,0.28)] sm:rounded-2xl lg:aspect-[4/3.3] lg:max-h-[48dvh] lg:min-h-0 lg:flex-none">
                 <Image
                   ref={introImageRef}
                   src="/flagship-tower.jpg"

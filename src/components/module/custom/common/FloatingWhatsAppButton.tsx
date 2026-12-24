@@ -22,13 +22,13 @@ export default function FloatingWhatsAppButton() {
   const label = isBn ? "হোয়াটসঅ্যাপে কথা বলুন" : "Chat on WhatsApp";
 
   return (
-    <div className="fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2.5 sm:right-6 sm:bottom-6">
+    <div className="fixed right-4 bottom-[max(3.5rem,calc(env(safe-area-inset-bottom)+3rem))] z-40 flex items-center gap-2.5 sm:right-6 sm:bottom-6">
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
-        className="whatsapp-attention group relative flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_28px_-6px_rgba(37,211,102,0.55)] transition-transform duration-300 hover:scale-105 hover:bg-[#20BD5A] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40 sm:h-14 sm:w-14"
+        className="whatsapp-attention group relative flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_28px_-6px_rgba(37,211,102,0.55)] transition-transform duration-300 hover:scale-105 hover:bg-[#20BD5A] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40 sm:h-14 sm:w-14"
       >
         {/* Expanding 7-second focus pulse ring */}
         <span
