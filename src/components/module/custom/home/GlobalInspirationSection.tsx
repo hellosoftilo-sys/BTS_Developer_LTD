@@ -53,9 +53,16 @@ export default function GlobalInspirationSection() {
   return (
     <section
       id="inspirations"
+      data-living-section="inspirations"
       className="relative z-25 w-full scroll-mt-16 overflow-hidden bg-white px-5 py-16 text-[#0F2442] sm:px-8 md:py-24 lg:px-12"
     >
-      <div className="relative mx-auto max-w-7xl">
+      {/* Living top architectural connector hairline */}
+      <span
+        aria-hidden="true"
+        className="living-rule-x pointer-events-none absolute top-0 left-0 h-[1.5px] w-full bg-gradient-to-r from-transparent via-[#0F2442]/18 to-[#C81E2B]/55"
+      />
+
+      <div className="living-rise relative z-10 mx-auto max-w-7xl">
         {/* Minimal Luxury Section Header */}
         <Reveal>
           <div className="mb-8 max-w-3xl lg:mb-10">

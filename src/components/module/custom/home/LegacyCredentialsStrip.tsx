@@ -164,10 +164,16 @@ export default function LegacyCredentialsStrip() {
   return (
     <section
       ref={stripRef}
+      data-living-section="legacy"
       aria-label={isBn ? "কোম্পানির ঐতিহ্য ও অর্জন" : "Company Legacy and Credentials"}
-      className="relative z-25 w-full border-y border-slate-200/80 bg-white"
+      className="relative z-25 w-full overflow-hidden border-y border-slate-200/80 bg-white"
     >
-      <div className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
+      {/* Living architectural hairline drawing across the top boundary */}
+      <span
+        aria-hidden="true"
+        className="living-rule-x pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C81E2B] via-[#0F2442]/30 to-transparent"
+      />
+      <div className="living-rise mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
         <div className="grid grid-cols-2 md:grid-cols-4 md:divide-x md:divide-slate-200">
           {t.legacyStrip.items.map((item, idx) => (
             <CredentialItem

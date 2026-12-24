@@ -49,7 +49,8 @@ export default function PropertiesSection({
   return (
     <section
       id="residences"
-      className={`relative w-full scroll-mt-[64px] bg-white py-16 text-[#0F2442] md:py-24 ${
+      data-living-section="residences"
+      className={`relative z-25 w-full scroll-mt-[64px] overflow-hidden bg-white py-16 text-[#0F2442] md:py-24 ${
         isBn ? "font-[var(--font-bn)] tracking-normal" : ""
       }`}
       style={
@@ -58,9 +59,15 @@ export default function PropertiesSection({
           : undefined
       }
     >
-      <div className="mx-auto max-w-7xl px-5 md:px-10">
+      {/* Living top architectural connector hairline */}
+      <span
+        aria-hidden="true"
+        className="living-rule-x pointer-events-none absolute top-0 left-0 h-[1.5px] w-full bg-gradient-to-r from-[#C81E2B]/65 via-[#0F2442]/15 to-transparent"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 md:px-10">
         {/* Top Flex Header & Clean Category Filters */}
-        <div className="mb-12 flex flex-col justify-between gap-6 md:mb-16 md:flex-row md:items-end">
+        <div className="living-heading-reveal mb-12 flex flex-col justify-between gap-6 md:mb-16 md:flex-row md:items-end">
           {/* Left: Eyebrow + Bold Heading */}
           <div>
             <div className="mb-3 flex items-center gap-2.5">
@@ -140,17 +147,25 @@ export default function PropertiesSection({
               )}`;
 
               return (
-                <Link key={item.id} href={href} className="group block">
-                  {/* Image Frame */}
+                <Link
+                  key={item.id}
+                  href={href}
+                  className={`group block ${
+                    idx % 2 === 0 ? "living-parallax-left" : "living-parallax-right"
+                  }`}
+                >
+                  {/* Image Frame with living scroll-scrubbed depth */}
                   <div className="relative aspect-[5/4] w-full overflow-hidden rounded-xl bg-slate-100">
-                    <FallbackImage
-                      src={item.image}
-                      alt={title}
-                      fill
-                      sizes="(min-width: 768px) 50vw, 100vw"
-                      priority={idx < 2}
-                      className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
+                    <div className="living-img-breathe absolute inset-0">
+                      <FallbackImage
+                        src={item.image}
+                        alt={title}
+                        fill
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                        priority={idx < 2}
+                        className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      />
+                    </div>
 
                     {/* Single Minimal Floating Status Pill */}
                     <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-[#0F2442] backdrop-blur-md">

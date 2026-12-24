@@ -21,11 +21,12 @@ export default function ArchitecturalStatementBand() {
 
   return (
     <section
+      data-living-section="statement"
       aria-label={isBn ? "স্থাপত্যিক দর্শন" : "Architectural Statement"}
-      className="relative z-25 w-full bg-white py-12 md:py-16"
+      className="relative z-25 w-full overflow-hidden bg-white py-12 md:py-16"
     >
       <div
-        className="relative mx-auto flex h-[42vh] max-w-7xl items-center justify-center overflow-hidden bg-[#081426] md:h-[50vh]"
+        className="living-aperture relative mx-auto flex h-[42vh] max-w-7xl items-center justify-center overflow-hidden bg-[#081426] md:h-[50vh]"
         style={{ clipPath: "inset(0)" }}
       >
         {/* Viewport-fixed image clipped strictly to this band — works on mobile & desktop */}
@@ -50,12 +51,12 @@ export default function ArchitecturalStatementBand() {
         />
 
         {/* Centered Minimal Editorial Statement */}
-        <div className="relative z-10 mx-auto max-w-4xl px-6 text-center sm:px-8">
+        <div className="living-quote-drift relative z-10 mx-auto max-w-4xl px-6 text-center sm:px-8">
           <Reveal>
             <div className="flex flex-col items-center">
               <span
                 aria-hidden="true"
-                className="mb-6 h-[2px] w-12 bg-[#C81E2B]"
+                className="living-rule-x-center mb-6 h-[2px] w-16 bg-[#C81E2B]"
               />
               <blockquote
                 className={`text-2xl font-semibold leading-snug text-white sm:text-3xl md:text-4xl ${

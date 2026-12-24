@@ -14,11 +14,17 @@ export default function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative z-25 w-full border-t border-slate-200 bg-[#F8FAFC] px-5 py-20 sm:px-8 lg:px-12"
+      data-living-section="contact"
+      className="relative z-25 w-full overflow-hidden border-t border-slate-200 bg-[#F8FAFC] px-5 py-20 sm:px-8 lg:px-12"
       style={isBn ? { letterSpacing: 0 } : undefined}
     >
+      {/* Living converging top hairline */}
+      <span
+        aria-hidden="true"
+        className="living-rule-x-center pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-transparent via-[#C81E2B] to-transparent"
+      />
       <ArchitecturalGridLines />
-      <div className="relative z-10 mx-auto max-w-4xl text-center">
+      <div className="living-rise relative z-10 mx-auto max-w-4xl text-center">
         <Reveal>
           <div className="mb-3 inline-flex items-center justify-center gap-2.5">
             <span className="h-2 w-2 rounded-full bg-[#C81E2B]" />

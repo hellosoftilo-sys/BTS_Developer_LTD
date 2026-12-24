@@ -162,8 +162,92 @@ html {
   animation: btsPageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* ============================================================================
+   Living Scroll-Scrubbed Section Choreography (--lp, --le, --ls)
+   Driven at 60fps by LivingScrollEngine without React re-renders.
+   Zero text overlap — motion lives inside photography, framing, rules & depth.
+   ============================================================================ */
+.living-rule-x {
+  transform: scaleX(var(--le, 1));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.living-rule-x-center {
+  transform: scaleX(var(--le, 1));
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.living-rule-y {
+  transform: scaleY(var(--le, 1));
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.living-rise {
+  transform: translate3d(0, calc((1 - var(--le, 1)) * 20px), 0);
+  opacity: calc(0.35 + var(--le, 1) * 0.65);
+  will-change: transform, opacity;
+}
+
+.living-heading-reveal {
+  transform: translate3d(0, calc((1 - var(--le, 1)) * 16px), 0);
+  opacity: calc(0.4 + var(--le, 1) * 0.6);
+  will-change: transform, opacity;
+}
+
+.living-img-breathe {
+  transform: scale(calc(1.07 - var(--le, 1) * 0.07))
+    translate3d(0, calc(var(--ls, 0) * -10px), 0);
+  will-change: transform;
+}
+
+.living-parallax-left {
+  transform: translate3d(0, calc(var(--ls, 0) * -12px), 0);
+  will-change: transform;
+}
+
+.living-parallax-right {
+  transform: translate3d(0, calc(var(--ls, 0) * 16px), 0);
+  will-change: transform;
+}
+
+.living-aperture {
+  transform: scale(calc(0.94 + var(--le, 1) * 0.06));
+  border-radius: calc((1 - var(--le, 1)) * 22px);
+  will-change: transform, border-radius;
+}
+
+.living-quote-drift {
+  transform: translate3d(0, calc(var(--ls, 0) * -14px), 0);
+  will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .living-parallax-left,
+  .living-parallax-right,
+  .living-img-breathe {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter {
     animation: none;
+  }
+  .living-rule-x,
+  .living-rule-x-center,
+  .living-rule-y,
+  .living-rise,
+  .living-heading-reveal,
+  .living-img-breathe,
+  .living-parallax-left,
+  .living-parallax-right,
+  .living-aperture,
+  .living-quote-drift {
+    transform: none !important;
+    opacity: 1 !important;
+    border-radius: 0 !important;
   }
 }

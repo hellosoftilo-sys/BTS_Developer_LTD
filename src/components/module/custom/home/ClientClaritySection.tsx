@@ -159,13 +159,14 @@ export default function ClientClaritySection() {
   return (
     <section
       id="clarity-guide"
-      className="relative z-25 w-full bg-white py-16 text-[#0F2442] md:py-24"
+      data-living-section="clarity"
+      className="relative z-25 w-full overflow-hidden bg-white py-16 text-[#0F2442] md:py-24"
       style={isBn ? { letterSpacing: 0 } : undefined}
     >
-      <div className="mx-auto max-w-7xl px-5 md:px-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 md:px-10">
         {/* Part A: Dual-Track "How It Works" Step-by-Step Process */}
         <Reveal>
-          <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="living-heading-reveal mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <div className="flex items-center gap-2.5">
                 <span
@@ -229,9 +230,14 @@ export default function ClientClaritySection() {
           </div>
         </Reveal>
 
-        {/* 4-Step Horizontal Architectural Timeline */}
+        {/* 4-Step Horizontal Architectural Timeline with live scroll-drawn progress rule */}
         <Reveal delayMs={80}>
-          <div className="grid grid-cols-1 divide-y divide-slate-200 border-t border-b border-slate-200 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-slate-200">
+          <div className="relative">
+            <span
+              aria-hidden="true"
+              className="living-rule-x pointer-events-none absolute top-0 left-0 z-10 h-[2px] w-full bg-gradient-to-r from-[#C81E2B] via-[#C81E2B]/70 to-[#0F2442]/30"
+            />
+            <div className="grid grid-cols-1 divide-y divide-slate-200 border-t border-b border-slate-200 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-slate-200">
             {steps.map((step) => (
               <div
                 key={`${activeTrack}-${step.index}`}
@@ -274,6 +280,7 @@ export default function ClientClaritySection() {
                 </div>
               </div>
             ))}
+            </div>
           </div>
         </Reveal>
 

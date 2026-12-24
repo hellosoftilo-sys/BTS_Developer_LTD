@@ -51,13 +51,19 @@ export default function LandownerJvSection() {
   return (
     <section
       id="landowner-jv"
-      className="relative z-25 w-full border-y border-slate-200 bg-[#F8FAFC] py-16 text-[#0F2442] md:py-24"
+      data-living-section="landowner"
+      className="relative z-25 w-full overflow-hidden border-y border-slate-200 bg-[#F8FAFC] py-16 text-[#0F2442] md:py-24"
       style={isBn ? { letterSpacing: 0 } : undefined}
     >
+      {/* Living top architectural connector line */}
+      <span
+        aria-hidden="true"
+        className="living-rule-x pointer-events-none absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C81E2B] via-[#0F2442]/25 to-transparent"
+      />
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Core Value Proposition & CTA */}
-          <Reveal className="lg:col-span-5">
+          <Reveal className="living-parallax-left lg:col-span-5">
             <div>
               <div className="flex items-center gap-2.5">
                 <span
@@ -114,35 +120,45 @@ export default function LandownerJvSection() {
             </div>
           </Reveal>
 
-          {/* Right Column: 3 Hairline-Divided Guarantees, Zero Boxes */}
-          <Reveal className="lg:col-span-7" delayMs={100}>
-            <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
-              {JV_GUARANTEES.map((item) => (
-                <div
-                  key={item.index}
-                  className="flex items-start gap-5 py-6 sm:gap-7 sm:py-7"
-                >
-                  <span
-                    className={`shrink-0 pt-1 text-sm font-semibold text-[#C81E2B] ${
-                      isBn ? "tracking-normal" : "font-mono tracking-[0.12em]"
-                    }`}
+          {/* Right Column: 3 Hairline-Divided Guarantees with living vertical spine */}
+          <Reveal className="living-parallax-right lg:col-span-7" delayMs={100}>
+            <div className="relative pl-5 sm:pl-6">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 bottom-0 left-0 w-[1px] bg-slate-200"
+              />
+              <span
+                aria-hidden="true"
+                className="living-rule-y pointer-events-none absolute top-0 bottom-0 left-0 w-[2px] bg-[#C81E2B]"
+              />
+              <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
+                {JV_GUARANTEES.map((item) => (
+                  <div
+                    key={item.index}
+                    className="flex items-start gap-5 py-6 sm:gap-7 sm:py-7"
                   >
-                    {item.index}
-                  </span>
-                  <div>
-                    <h3
-                      className={`text-lg font-semibold text-[#0F2442] sm:text-xl ${
-                        isBn ? "tracking-normal" : "tracking-tight"
+                    <span
+                      className={`shrink-0 pt-1 text-sm font-semibold text-[#C81E2B] ${
+                        isBn ? "tracking-normal" : "font-mono tracking-[0.12em]"
                       }`}
                     >
-                      {pick(item.titleEn, item.titleBn)}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-                      {pick(item.descEn, item.descBn)}
-                    </p>
+                      {item.index}
+                    </span>
+                    <div>
+                      <h3
+                        className={`text-lg font-semibold text-[#0F2442] sm:text-xl ${
+                          isBn ? "tracking-normal" : "tracking-tight"
+                        }`}
+                      >
+                        {pick(item.titleEn, item.titleBn)}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                        {pick(item.descEn, item.descBn)}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </Reveal>
         </div>
