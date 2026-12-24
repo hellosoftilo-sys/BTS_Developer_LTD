@@ -12,7 +12,9 @@ export default function PublicLayout({
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <ScrollProgressBar />
-      <LivingScrollEngine />
+      <Suspense fallback={null}>
+        <LivingScrollEngine />
+      </Suspense>
       <Suspense
         fallback={
           <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-200/80 bg-white/95" />
