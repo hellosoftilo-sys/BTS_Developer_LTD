@@ -3,10 +3,51 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/src/context/LanguageContext';
 import ArchitecturalGridLines from '@/src/components/module/custom/common/ArchitecturalGridLines';
 import type { IHeroBanner } from '@/src/types/content.types';
+
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+function formatTwoDigits(value: number, isBn: boolean): string {
+  const str = String(Math.max(0, value)).padStart(2, '0');
+  if (!isBn) return str;
+  return str.replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
+}
+
+interface CountdownParts {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+function getCountdownParts(targetIso: string | null | undefined): CountdownParts | null {
+  if (!targetIso) return null;
+  const targetMs = new Date(targetIso).getTime();
+  if (Number.isNaN(targetMs)) return null;
+  const diffMs = targetMs - Date.now();
+  if (diffMs <= 0) return null;
+
+  const totalSeconds = Math.floor(diffMs / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return { days, hours, minutes, seconds };
+}
+
+function normalizeBannerHref(rawUrl: string | null | undefined): string | null {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) return null;
+  // Convert accidental localhost URLs into relative internal routes
+  const localMatch = trimmed.match(/^https?:\/\/localhost(?::\d+)?(\/.*)$/i);
+  if (localMatch?.[1]) {
+    return localMatch[1];
+  }
+  return trimmed;
+}
 
 const HERO_SERVICES = [
   {
@@ -53,10 +94,30 @@ export default function Hero({ heroBanner = null }: HeroProps) {
   const bannerTitle = isBn
     ? heroBanner?.titleBn || heroBanner?.titleEn || null
     : heroBanner?.titleEn || heroBanner?.titleBn || null;
-  const bannerLink = heroBanner?.linkUrl?.trim() || null;
+  const bannerLink = normalizeBannerHref(heroBanner?.linkUrl);
   const isExternalBannerLink = Boolean(
     bannerLink && /^https?:\/\//i.test(bannerLink)
   );
+  const offerEndsAt = hasPublishedBanner ? heroBanner?.offerEndsAt ?? null : null;
+  const [countdown, setCountdown] = useState<CountdownParts | null>(null);
+
+  useEffect(() => {
+    if (!offerEndsAt) {
+      return;
+    }
+
+    const updateTimer = () => {
+      setCountdown(getCountdownParts(offerEndsAt));
+    };
+
+    const initRaf = window.requestAnimationFrame(updateTimer);
+    const intervalId = window.setInterval(updateTimer, 1000);
+
+    return () => {
+      window.cancelAnimationFrame(initRaf);
+      window.clearInterval(intervalId);
+    };
+  }, [offerEndsAt]);
   const showcaseRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const scrollTrackRef = useRef<HTMLElement | null>(null);
@@ -422,6 +483,45 @@ export default function Hero({ heroBanner = null }: HeroProps) {
                           <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#C81E2B] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white shadow-md sm:top-4 sm:left-4 sm:text-[11px]">
                             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
                             <span>{bannerBadge}</span>
+                          </div>
+                        )}
+
+                        {offerEndsAt && countdown && (
+                          <div className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-[#0B1648]/88 px-2.5 py-1.5 text-white shadow-lg backdrop-blur-md sm:top-4 sm:right-4 sm:gap-2 sm:px-3">
+                            <Clock className="h-3.5 w-3.5 shrink-0 text-[#F87171]" />
+                            <div className="flex items-center gap-1 font-mono text-[11px] font-bold tabular-nums sm:text-xs">
+                              {countdown.days > 0 && (
+                                <>
+                                  <span>
+                                    {formatTwoDigits(countdown.days, isBn)}
+                                    <span className="ml-0.5 text-[9px] font-medium text-white/75">
+                                      {isBn ? 'দি' : 'd'}
+                                    </span>
+                                  </span>
+                                  <span className="text-white/40">:</span>
+                                </>
+                              )}
+                              <span>
+                                {formatTwoDigits(countdown.hours, isBn)}
+                                <span className="ml-0.5 text-[9px] font-medium text-white/75">
+                                  {isBn ? 'ঘ' : 'h'}
+                                </span>
+                              </span>
+                              <span className="text-white/40">:</span>
+                              <span>
+                                {formatTwoDigits(countdown.minutes, isBn)}
+                                <span className="ml-0.5 text-[9px] font-medium text-white/75">
+                                  {isBn ? 'মি' : 'm'}
+                                </span>
+                              </span>
+                              <span className="text-white/40">:</span>
+                              <span>
+                                {formatTwoDigits(countdown.seconds, isBn)}
+                                <span className="ml-0.5 text-[9px] font-medium text-white/75">
+                                  {isBn ? 'সে' : 's'}
+                                </span>
+                              </span>
+                            </div>
                           </div>
                         )}
 

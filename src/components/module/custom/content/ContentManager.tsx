@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import type {
   IAboutContent,
   IHeroBanner,
+  IHeroBannerProjectOption,
 } from "../../../../types/content.types";
 import { AboutProfileForm } from "./AboutProfileForm";
 import { HeroBannerForm } from "./HeroBannerForm";
@@ -12,12 +13,14 @@ import { HeroBannerForm } from "./HeroBannerForm";
 export interface ContentManagerProps {
   initialAbout: IAboutContent | null;
   initialBanner?: IHeroBanner | null;
+  projectOptions?: IHeroBannerProjectOption[];
   initialError?: string | null;
 }
 
 export function ContentManager({
   initialAbout,
   initialBanner = null,
+  projectOptions = [],
   initialError = null,
 }: ContentManagerProps) {
   const [about, setAbout] = useState<IAboutContent | null>(initialAbout);
@@ -63,6 +66,7 @@ export function ContentManager({
 
       <HeroBannerForm
         initialBanner={banner}
+        projectOptions={projectOptions}
         onSaved={(updated, msg) => {
           setBanner(updated);
           setFeedback({ type: "success", text: msg });

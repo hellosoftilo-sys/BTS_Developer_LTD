@@ -104,6 +104,7 @@ export interface IHeroBanner {
   badgeEn: string | null;
   badgeBn: string | null;
   linkUrl: string | null;
+  offerEndsAt: string | null;
   isActive: boolean;
   updatedAt?: string | null;
 }
@@ -115,7 +116,16 @@ export interface IUpdateHeroBannerPayload {
   badgeEn?: string | null;
   badgeBn?: string | null;
   linkUrl?: string | null;
+  offerEndsAt?: string | null;
   isActive: boolean;
+}
+
+export interface IHeroBannerProjectOption {
+  id: string;
+  slug: string;
+  titleEn: string;
+  titleBn?: string;
+  status?: string;
 }
 
 export interface IUpsertInspirationPayload {
@@ -146,6 +156,7 @@ export interface IHeroBanner {
   badgeEn: string | null;
   badgeBn: string | null;
   linkUrl: string | null;
+  offerEndsAt: string | null;
   isActive: boolean;
   updatedAt?: string | null;
 }
@@ -157,5 +168,14 @@ export interface IUpdateHeroBannerPayload {
   badgeEn?: string | null;
   badgeBn?: string | null;
   linkUrl?: string | null;
+  offerEndsAt?: string | null;
   isActive: boolean;
+}
+
+export interface IHeroBannerProjectOption {
+  id: string;
+  slug: string;
+  titleEn: string;
+  titleBn?: string;
+  status?: string;
 }
