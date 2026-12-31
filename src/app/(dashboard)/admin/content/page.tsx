@@ -4,10 +4,7 @@ import { ContentManager } from "../../../../components/module/custom/content/Con
 import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
-import {
-  getAboutContent,
-  getHeroBanner,
-} from "../../../../services/custom/content.service";
+import { getHeroBanner } from "../../../../services/custom/content.service";
 import { getPropertiesList } from "../../../../services/custom/property.service";
 import type { IHeroBannerProjectOption } from "../../../../types/content.types";
 
@@ -17,12 +14,10 @@ async function AdminContentInner() {
     redirect(SIGNIN_ROUTE);
   }
 
-  const [aboutRes, bannerRes, propertiesRes] = await Promise.all([
-    getAboutContent(),
+  const [bannerRes, propertiesRes] = await Promise.all([
     getHeroBanner(),
     getPropertiesList({ page: 1, limit: 100 }),
   ]);
-  const initialAbout = aboutRes.success && aboutRes.data ? aboutRes.data : null;
   const initialBanner =
     bannerRes.success && bannerRes.data ? bannerRes.data : null;
   const projectOptions: IHeroBannerProjectOption[] =
@@ -35,11 +30,10 @@ async function AdminContentInner() {
           status: p.status,
         }))
       : [];
-  const initialError = aboutRes.success ? null : aboutRes.message;
+  const initialError = bannerRes.success ? null : bannerRes.message;
 
   return (
     <ContentManager
-      initialAbout={initialAbout}
       initialBanner={initialBanner}
       projectOptions={projectOptions}
       initialError={initialError}

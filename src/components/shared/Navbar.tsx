@@ -41,7 +41,7 @@ const ROUTE_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: "/admin/properties", title: "Properties" },
   { prefix: "/admin/leads", title: "Leads & Site Visits" },
   { prefix: "/admin/careers", title: "Careers & Applications" },
-  { prefix: "/admin/content", title: "Corporate Content & Team" },
+  { prefix: "/admin/content", title: "Content" },
 ];
 
 export function Navbar({ user, onOpenSidebar }: NavbarProps) {

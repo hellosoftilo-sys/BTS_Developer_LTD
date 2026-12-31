@@ -852,7 +852,7 @@ export default function CareersPageView({
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
             <button
               type="button"
               onClick={closeModal}
@@ -1112,8 +1112,8 @@ export default function CareersPageView({
                         "সিভি / জীবনবৃত্তান্ত (.pdf, .doc, .docx, সর্বোচ্চ ৫ মেগাবাইট) *"
                       )}
                     </label>
-                    <div className="flex flex-col gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 flex-col gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0F2442]">
                           {cvFile ? (
                             <FileText className="h-4 w-4 text-[#C81E2B]" aria-hidden="true" />
@@ -1121,8 +1121,11 @@ export default function CareersPageView({
                             <Upload className="h-4 w-4" aria-hidden="true" />
                           )}
                         </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#0F2442]">
+                        <div className="min-w-0 flex-1">
+                          <p
+                            title={cvFile?.name}
+                            className="truncate text-sm font-medium text-[#0F2442]"
+                          >
                             {cvFile
                               ? cvFile.name
                               : pick(

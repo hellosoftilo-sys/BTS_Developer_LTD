@@ -122,7 +122,7 @@ export const customNavItems: INavSection[] = [
         matchPaths: ["/admin/careers"],
       },
       {
-        title: "Company Stats",
+        title: "Content",
         href: "/admin/content",
         icon: "Landmark",
         role: [IUserRole.ADMIN, IUserRole.SUPER_ADMIN],
