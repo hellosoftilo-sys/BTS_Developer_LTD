@@ -96,6 +96,28 @@ export interface IGlobalInspiration {
   sortOrder?: number;
 }
 
+export interface IHeroBanner {
+  id: string;
+  image: string;
+  titleEn: string | null;
+  titleBn: string | null;
+  badgeEn: string | null;
+  badgeBn: string | null;
+  linkUrl: string | null;
+  isActive: boolean;
+  updatedAt?: string | null;
+}
+
+export interface IUpdateHeroBannerPayload {
+  image: string;
+  titleEn?: string | null;
+  titleBn?: string | null;
+  badgeEn?: string | null;
+  badgeBn?: string | null;
+  linkUrl?: string | null;
+  isActive: boolean;
+}
+
 export interface IUpsertInspirationPayload {
   slug: string;
   nameEn: string;
@@ -114,4 +136,26 @@ export interface IUpsertInspirationPayload {
   engineeringTagEn: string;
   engineeringTagBn: string;
   sortOrder?: number;
+}
+
+export interface IHeroBanner {
+  id: string;
+  image: string;
+  titleEn: string | null;
+  titleBn: string | null;
+  badgeEn: string | null;
+  badgeBn: string | null;
+  linkUrl: string | null;
+  isActive: boolean;
+  updatedAt?: string | null;
+}
+
+export interface IUpdateHeroBannerPayload {
+  image: string;
+  titleEn?: string | null;
+  titleBn?: string | null;
+  badgeEn?: string | null;
+  badgeBn?: string | null;
+  linkUrl?: string | null;
+  isActive: boolean;
 }

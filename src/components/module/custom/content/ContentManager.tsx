@@ -2,19 +2,26 @@
 
 import React, { useState } from "react";
 import { X } from "lucide-react";
-import type { IAboutContent } from "../../../../types/content.types";
+import type {
+  IAboutContent,
+  IHeroBanner,
+} from "../../../../types/content.types";
 import { AboutProfileForm } from "./AboutProfileForm";
+import { HeroBannerForm } from "./HeroBannerForm";
 
 export interface ContentManagerProps {
   initialAbout: IAboutContent | null;
+  initialBanner?: IHeroBanner | null;
   initialError?: string | null;
 }
 
 export function ContentManager({
   initialAbout,
+  initialBanner = null,
   initialError = null,
 }: ContentManagerProps) {
   const [about, setAbout] = useState<IAboutContent | null>(initialAbout);
+  const [banner, setBanner] = useState<IHeroBanner | null>(initialBanner);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
@@ -25,10 +32,10 @@ export function ContentManager({
       {/* Header */}
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-          Company Stats
+          Site Content &amp; Hero Banner
         </h1>
         <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">
-          Manage the bilingual company statistics displayed on the public About page.
+          Publish promotional offer banners on the homepage hero and manage bilingual company statistics.
         </p>
       </div>
 
@@ -53,6 +60,15 @@ export function ContentManager({
           </button>
         </div>
       )}
+
+      <HeroBannerForm
+        initialBanner={banner}
+        onSaved={(updated, msg) => {
+          setBanner(updated);
+          setFeedback({ type: "success", text: msg });
+        }}
+        onError={(msg) => setFeedback({ type: "error", text: msg })}
+      />
 
       <AboutProfileForm
         initialAbout={about}

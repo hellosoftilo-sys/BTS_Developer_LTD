@@ -4,7 +4,10 @@ import { ContentManager } from "../../../../components/module/custom/content/Con
 import { DashboardPageSkeleton } from "../../../../components/shared/DashboardPageSkeleton";
 import { SIGNIN_ROUTE } from "../../../../lib/auth-utils";
 import { getSessionUser } from "../../../../services/core/auth.service";
-import { getAboutContent } from "../../../../services/custom/content.service";
+import {
+  getAboutContent,
+  getHeroBanner,
+} from "../../../../services/custom/content.service";
 
 async function AdminContentInner() {
   const user = await getSessionUser();
@@ -12,12 +15,21 @@ async function AdminContentInner() {
     redirect(SIGNIN_ROUTE);
   }
 
-  const aboutRes = await getAboutContent();
+  const [aboutRes, bannerRes] = await Promise.all([
+    getAboutContent(),
+    getHeroBanner(),
+  ]);
   const initialAbout = aboutRes.success && aboutRes.data ? aboutRes.data : null;
+  const initialBanner =
+    bannerRes.success && bannerRes.data ? bannerRes.data : null;
   const initialError = aboutRes.success ? null : aboutRes.message;
 
   return (
-    <ContentManager initialAbout={initialAbout} initialError={initialError} />
+    <ContentManager
+      initialAbout={initialAbout}
+      initialBanner={initialBanner}
+      initialError={initialError}
+    />
   );
 }
 

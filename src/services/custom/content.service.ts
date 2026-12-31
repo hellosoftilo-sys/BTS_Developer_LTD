@@ -5,8 +5,10 @@ import { serverFetch } from "../../lib/serverFetch";
 import type {
   IAboutContent,
   IGlobalInspiration,
+  IHeroBanner,
   ITeamEngineer,
   IUpdateAboutPayload,
+  IUpdateHeroBannerPayload,
   IUpsertEngineerPayload,
   IUpsertInspirationPayload,
 } from "../../types/content.types";
@@ -37,6 +39,68 @@ export const updateAboutContentAction = async (
     revalidatePath("/");
   }
   return parsed;
+};
+
+// ── Hero Offer Banner ───────────────────────────────────────────────────────
+
+export const getHeroBanner = async (): Promise<IApiResponse<IHeroBanner>> => {
+  try {
+    const res = await serverFetch.get("/content/hero-banner");
+    return parseApiResponse<IHeroBanner>(res);
+  } catch {
+    return {
+      success: false,
+      message: "Unable to load hero banner.",
+    };
+  }
+};
+
+export const updateHeroBannerAction = async (
+  payload: IUpdateHeroBannerPayload
+): Promise<IApiResponse<IHeroBanner>> => {
+  const res = await serverFetch.put("/content/hero-banner", {
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const parsed = await parseApiResponse<IHeroBanner>(res);
+  if (parsed.success) {
+    revalidatePath(CONTENT_ADMIN_PATH);
+    revalidatePath("/");
+  }
+  return parsed;
+};
+
+export const uploadContentMediaAction = async (
+  formData: FormData
+): Promise<IApiResponse<{ url: string }>> => {
+  const res = await serverFetch.post("/content/upload-media", {
+    body: formData,
+  });
+
+  const parsed = await parseApiResponse<{ url?: string } | string>(res);
+  if (!parsed.success) {
+    return { success: false, message: parsed.message };
+  }
+
+  const resolvedUrl =
+    typeof parsed.data === "string"
+      ? parsed.data
+      : typeof parsed.data?.url === "string"
+        ? parsed.data.url
+        : "";
+
+  if (!resolvedUrl) {
+    return {
+      success: false,
+      message: "Upload succeeded but no media URL was returned by the server.",
+    };
+  }
+
+  return {
+    success: true,
+    message: parsed.message,
+    data: { url: resolvedUrl },
+  };
 };
 
 // ── Engineering Team ────────────────────────────────────────────────────────

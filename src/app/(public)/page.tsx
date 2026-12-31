@@ -7,7 +7,14 @@ import GlobalInspirationSection from "@/src/components/module/custom/home/Global
 import LandownerJvSection from "@/src/components/module/custom/home/LandownerJvSection";
 import ClientClaritySection from "@/src/components/module/custom/home/ClientClaritySection";
 import ContactSection from "@/src/components/module/custom/home/ContactSection";
+import { getHeroBanner } from "@/src/services/custom/content.service";
 import { getPropertiesList } from "@/src/services/custom/property.service";
+
+async function HeroSectionLoader() {
+  const res = await getHeroBanner();
+  const heroBanner = res.success && res.data ? res.data : null;
+  return <Hero heroBanner={heroBanner} />;
+}
 
 async function PropertiesSectionLoader() {
   const res = await getPropertiesList({ page: 1, limit: 12 });
@@ -40,7 +47,9 @@ function PropertiesSectionFallback() {
 export default function Home() {
   return (
     <div>
-      <Hero />
+      <Suspense fallback={<Hero />}>
+        <HeroSectionLoader />
+      </Suspense>
       <LegacyCredentialsStrip />
       <Suspense fallback={<PropertiesSectionFallback />}>
         <PropertiesSectionLoader />
